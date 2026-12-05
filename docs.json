@@ -437,6 +437,26 @@
             ]
           },
           {
+            "group": "SDKs",
+            "pages": [
+              "architect-agent/sdks/overview",
+              "architect-agent/sdks/node",
+              "architect-agent/sdks/python"
+            ]
+          },
+          {
+            "group": "Agent API",
+            "pages": [
+              "agent-api/overview",
+              "agent-api/create-project",
+              "agent-api/send-message",
+              "agent-api/events",
+              "agent-api/build",
+              "agent-api/status",
+              "agent-api/stop"
+            ]
+          },
+          {
             "group": "Planning API",
             "pages": [
               "architect-agent/quickstart",
@@ -449,14 +469,6 @@
               "architect-agent/api/get-plan",
               "architect-agent/api/list-specs",
               "architect-agent/api/find-specs"
-            ]
-          },
-          {
-            "group": "SDKs",
-            "pages": [
-              "architect-agent/sdks/overview",
-              "architect-agent/sdks/node",
-              "architect-agent/sdks/python"
             ]
           },
           {

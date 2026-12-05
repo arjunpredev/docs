@@ -8,7 +8,7 @@
 
 - [Guide for agents](https://docs.pre.dev/agents.md): Interfaces, the API key, plan access, five complete recipes, polling and error rules, and limits.
 - [skill.md](https://docs.pre.dev/skill.md): Short capability summary for agents. Install it with `npx skills add https://docs.pre.dev`.
-- [REST API OpenAPI](https://docs.pre.dev/api-reference/openapi.json): Specifications, browser tasks, and the credit balance at `https://api.pre.dev`.
+- [REST API OpenAPI](https://docs.pre.dev/api-reference/openapi.json): The Agent API, specifications, browser tasks, and the credit balance at `https://api.pre.dev`.
 - [AI Gateway OpenAPI](https://docs.pre.dev/api-reference/ai-gateway.openapi.json): Every operation under `https://api.pre.dev/v1`, with error examples.
 - Product MCP server: `npx -y @predotdev/mcp setup` adds it to every local coding agent, with every pre.dev tool plus the user's own Chrome (headless: command `npx -y @predotdev/mcp`, env `PREDEV_API_KEY`). Hosted: `https://api.pre.dev/mcp` (Streamable HTTP; OAuth, or `Authorization: Bearer <key>`). Tools: https://api.pre.dev/mcp/info
 - Coding agent from a script or CI: `PREDEV_API_KEY=pdk_… predev run "<task>"` in the repository; exit code `0` done, `1` failed, `2` not signed in. See https://docs.pre.dev/cli/overview#run-one-task-without-the-app
@@ -67,16 +67,16 @@
 - [API overview](https://docs.pre.dev/api-reference/overview.md): Base URLs, the key, and every REST endpoint.
 - [Get credit balance](https://docs.pre.dev/architect-agent/api/credits-balance.md): The credit balance for the key's account or organization.
 - [Architect API](https://docs.pre.dev/architect-agent/overview.md): Specifications as Markdown, JSON, architecture graphs, and estimates.
-- [Spec inputs and outputs](https://docs.pre.dev/architect-agent/inputs-and-outputs.md): Context and files in; specifications, graphs, and documentation archives out.
+- [Spec inputs and outputs](https://docs.pre.dev/architect-agent/inputs-and-outputs.md): Context and files in; specs, graphs, and doc archives out.
 - [Generate a Fast Spec](https://docs.pre.dev/architect-agent/api/fast-spec.md): POST /fast-spec: architecture, milestones, user stories, and acceptance criteria.
 - [Generate a Deep Spec](https://docs.pre.dev/architect-agent/api/deep-spec.md): POST /deep-spec: a detailed specification with subtasks.
 - [Get specification status](https://docs.pre.dev/architect-agent/api/spec-status.md): Progress, failures, or the finished specification.
 - [Get a project's plan](https://docs.pre.dev/architect-agent/api/get-plan.md): GET /get-plan: what is built, what works, what is left, and where it lives in the code.
 - [List specifications](https://docs.pre.dev/architect-agent/api/list-specs.md): Specification summaries with filters and pagination.
 - [Search specifications](https://docs.pre.dev/architect-agent/api/find-specs.md): Search specification inputs.
-- [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Run browser workflows and extract structured data through REST, SDKs, or MCP, in the cloud or in your own Chrome.
-- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Let any local coding agent use the Chrome you already have open, with your profiles and logins. Part of the pre.dev MCP server, set up with `npx -y @predotdev/mcp setup`.
-- [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Move a coding agent from Claude in Chrome to Browser Agents Local in two steps, with a tool-by-tool map.
+- [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Browser workflows and structured extraction via REST, SDKs, or MCP.
+- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Let any local coding agent use your open Chrome, with your logins, via `npx -y @predotdev/mcp setup`.
+- [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Move to Browser Agents Local in two steps, with a tool map.
 - [Run browser tasks](https://docs.pre.dev/browser-agents/api/run-task.md): POST /browser-agent: JSON, an async run ID, or a live SSE stream.
 - [Get run status and results](https://docs.pre.dev/browser-agents/api/task-status.md): A run's task outcomes, retries, and optional timeline.
 - [Stream an existing run](https://docs.pre.dev/browser-agents/api/stream-task.md): Snapshot, live SSE updates, and terminal status.
@@ -84,8 +84,8 @@
 - [List browser runs](https://docs.pre.dev/browser-agents/api/list-tasks.md): Browser run history with filters and pagination.
 - [Get your queue status](https://docs.pre.dev/browser-agents/api/queue-status.md): Your pending and running tasks and in-flight limit.
 - [Get service capacity](https://docs.pre.dev/browser-agents/api/capacity.md): Advisory service queue statistics.
-- [Migrate a browser workflow](https://docs.pre.dev/browser-agents/migrate-from-browser-use.md): Move a locally managed browser workflow to pre.dev tasks.
-- [AI Gateway overview](https://docs.pre.dev/ai-gateway/overview.md): Hundreds of models from every major lab through api.pre.dev/v1, on your key and credits.
+- [Migrate a browser workflow](https://docs.pre.dev/browser-agents/migrate-from-browser-use.md): Move a local browser workflow to pre.dev.
+- [AI Gateway overview](https://docs.pre.dev/ai-gateway/overview.md): Hundreds of models through api.pre.dev/v1 on your key and credits.
 - [Choose a model](https://docs.pre.dev/ai-gateway/models.md): Model ids from the catalog and their credit prices.
 - [Stream responses](https://docs.pre.dev/ai-gateway/streaming.md): SSE streams, usage in the final chunk, and the charge afterwards.
 - [Tools and structured output](https://docs.pre.dev/ai-gateway/tools-and-structured-output.md): Tool calling and JSON-schema output.
@@ -116,10 +116,17 @@
 - [List video models](https://docs.pre.dev/ai-gateway/api/video-models.md): GET /v1/videos/models, with per-second prices.
 - [Usage totals](https://docs.pre.dev/ai-gateway/api/usage.md): GET /v1/usage and the per-call headers.
 - [Generation stats](https://docs.pre.dev/ai-gateway/api/generation.md): GET /v1/generation: one call's stats and charge.
-- [SDK overview](https://docs.pre.dev/architect-agent/sdks/overview.md): The Node.js and Python SDKs for specifications and browser tasks.
-- [Node.js SDK](https://docs.pre.dev/architect-agent/sdks/node.md): The predev-api TypeScript client.
-- [Python SDK](https://docs.pre.dev/architect-agent/sdks/python.md): The predev-api Python package.
-- [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): One command adds every pre.dev tool, plus the user's own Chrome, to every coding agent; or connect the hosted server.
+- [SDK overview](https://docs.pre.dev/architect-agent/sdks/overview.md): The TypeScript and Python SDKs.
+- [TypeScript SDK](https://docs.pre.dev/architect-agent/sdks/node.md): predev-api for Node.js.
+- [Python SDK](https://docs.pre.dev/architect-agent/sdks/python.md): predev-api for Python.
+- [Agent API](https://docs.pre.dev/agent-api/overview.md): Drive the coding agent over REST.
+- [Create a project via API](https://docs.pre.dev/agent-api/create-project.md): POST /agent/projects.
+- [Send a message](https://docs.pre.dev/agent-api/send-message.md): Start the agent's turn.
+- [Stream agent events](https://docs.pre.dev/agent-api/events.md): SSE, resumable with a cursor.
+- [Build the plan](https://docs.pre.dev/agent-api/build.md): Build next, a custom task, or all.
+- [Get project status](https://docs.pre.dev/agent-api/status.md): Progress, running or idle, credits.
+- [Stop the agent](https://docs.pre.dev/agent-api/stop.md): Stop a turn or build.
+- [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): One command adds every pre.dev tool and your Chrome to every coding agent, or use the hosted server.
 - [MCP tool reference](https://docs.pre.dev/mcp/tools.md): The twelve tools, including memory, exact input names, results, and deprecated aliases.
 
 ## Labs

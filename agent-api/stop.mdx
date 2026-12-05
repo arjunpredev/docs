@@ -1,0 +1,16 @@
+---
+title: "Stop the agent"
+openapi: "/api-reference/openapi.json POST /agent/projects/{id}/stop"
+description: "Stop the agent's running turn or build."
+---
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/stop" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+Send `sessionId` to stop one session. Without it, every run on the project stops. `stopped: false` means nothing was running. Work the agent already saved stays.
+
+TypeScript: `client.agent.stop(projectId)`. Python: `client.agent.stop(project_id)`.

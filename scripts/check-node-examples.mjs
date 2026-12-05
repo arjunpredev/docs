@@ -30,12 +30,38 @@ const json = value => new Response(JSON.stringify(value), {headers:{'Content-Typ
 let calls = 0;
 let uploads = 0;
 let streams = 0;
+const agentCalls = [];
+const agentProject = {projectId:id,sessionId:'507f1f77bcf86cd799439012'};
+const agentEvents = [
+  ['cursor', {cursor:'c1'}],
+  ['status', {state:'running',agentStatus:'Planning',runTitle:null}],
+  ['message.delta', {messageId:id,delta:'Planning the habit tracker. '}],
+  ['tool', {messageId:id,tool:'write_file',toolId:'t1',text:'Using tool: write_file',completed:false}],
+  ['message', {messageId:id,role:'assistant',content:'Plan ready.',completed:true}],
+  ['done', {state:'idle'}],
+];
+const agentStatus = {projectId:id,sessionId:agentProject.sessionId,state:'idle',agentStatus:null,runTitle:null,chatMode:'auto',progress:{percent:40,done:2,total:5,left:3,ready:1},summary:'2 of 5 built',features:[{id:'f1',name:'Sign in',status:'works',statusText:'Works',doneStories:2,totalStories:2}],creditsUsed:12.5};
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, options = {}) => {
   calls++;
   const parsed = new URL(url);
   assert.equal(parsed.origin, 'https://api.pre.dev');
   assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer docs-test-key');
+  if (parsed.pathname.startsWith('/agent/projects')) {
+    const route = parsed.pathname.replace(id, ':id');
+    agentCalls.push(`${options.method || 'GET'} ${route}`);
+    const body = options.body ? JSON.parse(options.body) : undefined;
+    if (route === '/agent/projects') { assert.ok(body.prompt); return json(agentProject); }
+    if (route === '/agent/projects/:id/messages') { assert.ok(body.message); return json({sessionId:agentProject.sessionId}); }
+    if (route === '/agent/projects/:id/build') { assert.equal(typeof body.all, 'boolean'); return json({sessionId:agentProject.sessionId,kind:body.all ? 'all' : 'next'}); }
+    if (route === '/agent/projects/:id/stop') return json({stopped:true,message:''});
+    if (route === '/agent/projects/:id/status') return json(agentStatus);
+    if (route === '/agent/projects/:id/events') {
+      assert.equal(new Headers(options.headers).get('Accept'), 'text/event-stream');
+      return new Response(': ping\n\n' + agentEvents.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join(''), {headers:{'Content-Type':'text/event-stream'}});
+    }
+    throw new Error(`Unmocked agent request: ${route}`);
+  }
   if (options.method === 'POST') {
     if (options.body instanceof FormData) {
       const file = options.body.get('file');
@@ -81,8 +107,12 @@ try {
   }
   assert.equal(uploads, 1);
   assert.equal(streams, 1);
+  // The agent walkthrough: create, two streams, build next, status, send, stop, and the error example's build.
+  for (const call of ['POST /agent/projects', 'GET /agent/projects/:id/events', 'POST /agent/projects/:id/build', 'GET /agent/projects/:id/status', 'POST /agent/projects/:id/messages', 'POST /agent/projects/:id/stop']) {
+    assert.ok(agentCalls.includes(call), `agent example never called ${call}`);
+  }
   assert.ok(calls >= 10);
-  console.log(`Node guide checks passed: ${sources.size} compiled guides, ${calls} mocked requests, multipart MIME and SSE verified`);
+  console.log(`Node guide checks passed: ${sources.size} compiled guides, ${calls} mocked requests (${agentCalls.length} agent), multipart MIME and SSE verified`);
 } finally {
   globalThis.fetch = realFetch;
   await fs.rm(temporary, {recursive:true,force:true});

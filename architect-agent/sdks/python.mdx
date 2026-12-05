@@ -1,23 +1,87 @@
 ---
 title: "Python SDK"
-description: "Generate specifications and run browser tasks with the published predev-api Python package."
+description: "Build with the coding agent, generate specifications, and run browser tasks with the predev-api Python package."
 icon: "python"
 ---
 
-import SdkInstall from "/snippets/sdk-install.mdx";
+## Install
 
-<SdkInstall />
+```bash
+pip install predev-api
+```
 
-Python 3.8+ is supported. This guide targets published **1.1.0**.
+Python 3.8+ is supported. This guide targets **1.2.0**. `client.agent` needs 1.2.0 or later.
 
-## Generate and wait for a specification
+## Set up the client
 
 ```python
 import os
 import time
+
 from predev_api import PredevAPI
 
 client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
+```
+
+The constructor takes `api_key` and an optional `base_url` (default `https://api.pre.dev`). Calls are ordinary blocking functions. There is no client-wide timeout or retry option. Get a key from [Integrations](/api-reference/authentication).
+
+## Build with the agent
+
+`client.agent` runs the pre.dev coding agent: create a project from a prompt, stream its work, build the plan, and check progress. Each method calls one [Agent API](/agent-api/overview) endpoint and returns a dictionary.
+
+```python
+# 1. Create a project. The agent starts planning right away.
+project = client.agent.create_project(
+    "A habit tracker with daily streaks and reminders",
+    mode="plan",  # "build" (default) builds right away
+)
+project_id = project["projectId"]
+print("Save this project ID:", project_id)
+
+# 2. Stream the agent's work until this run is done.
+for event in client.agent.stream(project_id):
+    if event["event"] == "message.delta":
+        print(event["data"]["delta"], end="", flush=True)
+    elif event["event"] == "tool":
+        print(f"\n[{event['data']['tool']}]")
+    elif event["event"] == "status":
+        print(f"\n({event['data']['agentStatus'] or event['data']['state']})")
+
+# 3. Build the next task in the plan, capped at 50 credits, and follow it.
+client.agent.build_next(project_id, max_credits=50)
+for event in client.agent.stream(project_id):
+    if event["event"] == "message":
+        print(event["data"]["content"])
+
+# 4. Check progress and spend.
+progress = client.agent.status(project_id)
+print(f"{progress['progress']['percent']}% built, {progress['creditsUsed']} credits used")
+for feature in progress["features"]:
+    print(feature["name"], feature["statusText"])
+```
+
+Steer the agent with `send`, and stop it with `stop`:
+
+```python
+client.agent.send(project_id, "Use email reminders, not push.")
+client.agent.stop(project_id)
+```
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `agent.create_project(prompt, ...)` | Optional `mode` (`"build"` or `"plan"`), `model`, `idempotency_key` | `{"projectId", "sessionId"}` |
+| `agent.send(project_id, message, ...)` | Optional `session_id`, `mode` (`"auto"` or `"plan"`), `model` | `{"sessionId", "messageId"?}` |
+| `agent.stream(project_id, ...)` | Optional `session_id`, `cursor`, `until_done=True`, `max_reconnects=5` | Iterator of events |
+| `agent.build_next(project_id, ...)` | Optional `task`, `session_id`, `max_credits` | `{"sessionId", "kind"}` |
+| `agent.build_all(project_id, ...)` | Optional `max_credits` | `{"sessionId", "kind"}` |
+| `agent.status(project_id, ...)` | Optional `session_id` | Status dictionary |
+| `agent.stop(project_id, ...)` | Optional `session_id` | `{"stopped", "message"}` |
+
+`stream` yields `{"event": ..., "data": {...}}` for `message.delta`, `message`, `tool`, `status`, `done`, and `cursor` (see [the event contract](/agent-api/events#event-contract)). It skips heartbeats and ends after `done`. If the connection drops, it reconnects from the last cursor. To pick up later in another process, save the last `cursor` event's `data["cursor"]` and pass it as `cursor=`. An `error` event raises an exception.
+
+## Specifications
+
+```python
 job = client.fast_spec_async(
     input_text="Build a team task manager with projects and assignees.",
     current_context="Use TypeScript and preserve organization-scoped access.",
@@ -41,8 +105,6 @@ else:
   Specification, status, search, list, and browser methods return **dictionaries** at runtime, despite dataclass return annotations in the package. Use `job["specId"]` and `spec["status"]`, not `job.specId` or `spec.status`. `get_credits_balance()` is the exception: it constructs a `CreditsBalanceResponse` object.
 </Note>
 
-## Method reference
-
 | Method | Parameters | Runtime return |
 | --- | --- | --- |
 | `fast_spec(...)` | `input_text`, optional `current_context`, `doc_urls`, `file` | Completed specification dictionary |
@@ -52,30 +114,22 @@ else:
 | `get_spec_status(spec_id)` | Specification ID | Specification dictionary |
 | `list_specs(...)` | Optional `limit`, `skip`, `endpoint`, `status` | Dictionary with `specs`, `total`, `hasMore` |
 | `find_specs(query, ...)` | Required regex `query`; same filters | Dictionary with `specs`, `total`, `hasMore` |
-| `get_credits_balance()` | None | `CreditsBalanceResponse` object |
-| `browser_agent(tasks, ...)` | Task list; optional `concurrency`, `stream=False`, `run_async=False` | Run dictionary, or an iterator when `stream=True` |
-| `get_browser_agent(id, ...)` | Run ID; optional `include_events=False` | Run dictionary |
-| `list_browser_agents(...)` | Optional `limit`, `skip`, `status` | Dictionary with `batches`, `total`, `hasMore` |
-| `browser_agent_status()` | None | Dictionary with your queue and `cap` |
 
-`*_async` methods and `run_async=True` submit server-side work and return its ID; they are ordinary blocking Python calls, not coroutines. Do not `await` them. Spec generation calls use a 300-second HTTP timeout and status, list, and search calls 60 seconds. Browser submissions use 300 seconds, retrieval and list 60 seconds, and queue status 30 seconds. A polling deadline is separate from an individual HTTP timeout, and there is no client-wide timeout or retry option.
+`*_async` methods submit server-side work and return its ID; they are ordinary blocking Python calls, not coroutines. Do not `await` them. Spec generation calls use a 300-second HTTP timeout and status, list, and search calls 60 seconds. A polling deadline is separate from an individual HTTP timeout.
 
-## Specification history and credits
+### History
 
 ```python
 page = client.find_specs(query="report|export", status="completed", limit=20)
 for summary in page["specs"]:
     print(summary["_id"], summary.get("input"))
-
-balance = client.get_credits_balance()
-print(balance.creditsRemaining)
 ```
 
 List and search return summaries. Fetch the ID with `get_spec_status` for full Markdown, JSON, and graphs. See [inputs and outputs](/architect-agent/inputs-and-outputs).
 
-## File uploads
+### File uploads
 
-The SDK accepts a file path or binary file object via `file`. In 1.1.0, it does not set an explicit file-part MIME type or JSON-encode multipart `doc_urls`. Use direct HTTP when uploading reference documents, especially when supplying documentation URLs:
+The SDK accepts a file path or binary file object via `file`. It does not set an explicit file-part MIME type or JSON-encode multipart `doc_urls`. Use direct HTTP when uploading reference documents, especially when supplying documentation URLs:
 
 ```python
 import json
@@ -100,7 +154,18 @@ print(job["specId"])
 
 See [accepted formats and limits](/architect-agent/inputs-and-outputs#upload-a-file).
 
-## Run browser tasks and poll
+## Browser agents
+
+| Method | Parameters | Runtime return |
+| --- | --- | --- |
+| `browser_agent(tasks, ...)` | Task list; optional `concurrency`, `stream=False`, `run_async=False` | Run dictionary, or an iterator when `stream=True` |
+| `get_browser_agent(id, ...)` | Run ID; optional `include_events=False` | Run dictionary |
+| `list_browser_agents(...)` | Optional `limit`, `skip`, `status` | Dictionary with `batches`, `total`, `hasMore` |
+| `browser_agent_status()` | None | Dictionary with your queue and `cap` |
+
+Browser submissions use a 300-second HTTP timeout, retrieval and list 60 seconds, and queue status 30 seconds. `run_async=True` returns the run ID from a blocking call.
+
+### Run tasks and poll
 
 ```python
 tasks = [{
@@ -133,9 +198,9 @@ else:
     raise TimeoutError("Polling deadline reached; retrieve the saved run later.")
 ```
 
-The SDK passes task dictionaries through to REST, including the current per-task controls such as `mode`, `maxSteps`, and `maxDurationSeconds`.
+The SDK passes task dictionaries through to REST, including the per-task controls such as `mode`, `maxSteps`, and `maxDurationSeconds`.
 
-## Stream a new browser submission
+### Stream a new submission
 
 ```python
 saw_done = False
@@ -152,7 +217,7 @@ if not saw_done:
 
 This call creates a **new run**. Streamed `error` frames raise SDK exceptions. A clean iterator exit without `done` still requires recovery; the SDK does not make EOF a terminal success. To attach to a saved async ID, use [existing-run SSE over direct HTTP](/browser-agents/api/stream-task).
 
-## Browser history and evidence
+### History and evidence
 
 ```python
 queue = client.browser_agent_status()
@@ -167,6 +232,15 @@ evidence = client.get_browser_agent(browser_job["id"], include_events=True)
 
 `include_events=True` adds available timelines and screenshots. Routine polling should omit it. [Status and results](/browser-agents/api/task-status) explains pending stubs, null slots, uppercase task statuses, and lowercase batch statuses.
 
+## Credits
+
+```python
+balance = client.get_credits_balance()
+print(balance.creditsRemaining)
+```
+
+`get_credits_balance()` reads the key's account or organization balance. For one agent project's spend, read `creditsUsed` from `client.agent.status(project_id)`.
+
 ## Errors
 
 ```python
@@ -179,24 +253,24 @@ from predev_api import (
 )
 
 try:
-    page = client.list_specs(limit=20)
-except AuthenticationError:
-    print("Check the API key and account access.")
+    client.agent.build_next(project_id)
+except InsufficientCreditsError as error:
+    print(str(error), error.action_url)
 except RateLimitError:
     print("Back off before retrying.")
+except AuthenticationError:
+    print("Check the API key and account access.")
 except PredevAPIError as error:
     print(str(error))
 
 try:
     browser_job = client.browser_agent(tasks, run_async=True)
-except InsufficientCreditsError as error:
-    print(str(error), error.action_url)
 except QueueFullError:
     print("Wait for tasks to finish before submitting more work.")
 except PredevAPIError as error:
     print(str(error))
 ```
 
-The base exception has no `status_code` attribute. Browser gate errors have typed subclasses; see [errors and retries](/api-reference/errors). An Architect `402` without a machine-readable browser gate code raises `PredevAPIError`. Use [direct REST](/browser-agents/api/run-task#idempotency) when a retry needs an idempotency key; the SDK has no idempotency or arbitrary-header option.
+The base exception has no `status_code` attribute. Errors with a machine-readable `code` (`RATE_LIMITED`, `INSUFFICIENT_CREDITS`, `SUBSCRIPTION_REQUIRED`, `QUEUE_FULL`, `BATCH_TOO_LARGE`) raise typed subclasses. Any other code, such as the Agent API's `NOT_FOUND` or `FORBIDDEN`, raises `PredevAPIError` with the server's message. See [errors and retries](/api-reference/errors). Use [direct REST](/browser-agents/api/run-task#idempotency) when a browser retry needs an idempotency key; `agent.create_project` takes its own `idempotency_key`.
 
 See the [PyPI package](https://pypi.org/project/predev-api/) or the [SDK source](https://github.com/predotdev/predev-api).
