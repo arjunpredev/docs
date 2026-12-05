@@ -167,7 +167,6 @@ export function AskAIProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={value}>
       {children}
-      <AskAIBar />
       {open ? (
         <Panel
           messages={messages}
@@ -189,11 +188,10 @@ export function AskAITrigger() {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border bg-fd-secondary/50 px-2.5 py-1.5 text-sm text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground"
+      className="lab-bl shrink-0 whitespace-nowrap text-sm"
+      aria-label="Ask AI"
     >
-      <Sparkles className="size-4" />
-      <span className="max-md:hidden">Ask AI</span>
-      <kbd className="rounded border bg-fd-background px-1 text-xs max-md:hidden">⌘I</kbd>
+      [ask]
     </button>
   );
 }
@@ -259,33 +257,6 @@ function useReadingColumn() {
     };
   }, [pathname]);
   return column;
-}
-
-function AskAIBar() {
-  const { open, setOpen } = useAskAI();
-  const column = useReadingColumn();
-  if (open) return null;
-  return (
-    <>
-      {column ? (
-        <div
-          className="fixed bottom-4 z-30 max-md:hidden"
-          style={{ left: column.center, width: `min(36rem, ${Math.max(column.width - 16, 280)}px)`, transform: 'translateX(-50%)' }}
-        >
-          <QuestionInput placeholder="Ask a question..." />
-        </div>
-      ) : null}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Ask AI"
-        className="fixed right-4 bottom-4 z-30 inline-flex items-center gap-2 rounded-full bg-fd-primary px-4 py-2.5 text-sm font-medium text-fd-primary-foreground shadow-lg md:hidden"
-      >
-        <Sparkles className="size-4" />
-        Ask AI
-      </button>
-    </>
-  );
 }
 
 function Panel({ messages, busy, onClose, onReset }: { messages: Message[]; busy: boolean; onClose: () => void; onReset: () => void }) {

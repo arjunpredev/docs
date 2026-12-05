@@ -345,49 +345,26 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Start",
+        "tab": "Docs",
         "groups": [
           {
-            "group": "Get started",
+            "group": "Start",
             "pages": [
               "overview",
-              "agents"
-            ]
-          },
-          {
-            "group": "Quickstarts",
-            "pages": [
               "coding-agent/quickstart",
-              "architect-agent/quickstart",
-              "browser-agents/quickstart",
-              "ai-gateway/quickstart"
-            ]
-          },
-          {
-            "group": "Essentials",
-            "pages": [
-              "api-reference/authentication",
-              "api-reference/errors",
-              "coding-agent/plans-and-credits"
-            ]
-          },
-          {
-            "group": "Resources",
-            "pages": [
+              "cli/overview",
+              "coding-agent/plans-and-credits",
               "changelog"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "Build with pre.dev",
-        "groups": [
+          },
           {
-            "group": "Coding Agent",
+            "group": "How it works",
             "pages": [
               "coding-agent/overview",
+              "coding-agent/memory",
               "coding-agent/workspace",
-              "coding-agent/memory"
+              "coding-agent/building/sessions-and-parallel-agents",
+              "coding-agent/building/pro-mode"
             ]
           },
           {
@@ -395,47 +372,32 @@
             "pages": [
               "coding-agent/projects/creating-a-project",
               "coding-agent/projects/importing-repos",
-              "coding-agent/projects/github-integration"
+              "coding-agent/projects/github-integration",
+              "cli/existing-repos",
+              "cli/chat-only-projects"
             ]
           },
           {
-            "group": "Work locally",
+            "group": "Plan and build",
             "pages": [
-              "cli/overview",
-              "cli/chat-only-projects",
-              "cli/commands",
-              "cli/existing-repos"
-            ]
-          },
-          {
-            "group": "Plan",
-            "pages": [
-              "coding-agent/specifications/fast-vs-deep",
-              "coding-agent/specifications/understanding-specs"
-            ]
-          },
-          {
-            "group": "Build, verify, ship",
-            "pages": [
+              "coding-agent/specifications/understanding-specs",
               "coding-agent/building/build-modes",
-              "coding-agent/building/pro-mode",
-              "coding-agent/building/sessions-and-parallel-agents",
+              "coding-agent/building/progress-tracking",
               "coding-agent/building/acceptance-criteria",
               "coding-agent/building/pull-requests",
+              "coding-agent/building/collaboration"
+            ]
+          },
+          {
+            "group": "Ship",
+            "pages": [
               "coding-agent/building/preview-and-hosting",
               "coding-agent/building/publish",
               "coding-agent/building/custom-domains"
             ]
           },
           {
-            "group": "Collaborate and track",
-            "pages": [
-              "coding-agent/building/collaboration",
-              "coding-agent/building/progress-tracking"
-            ]
-          },
-          {
-            "group": "Integrations",
+            "group": "Connect",
             "pages": [
               "coding-agent/integrations/overview",
               "coding-agent/integrations/oauth",
@@ -449,33 +411,38 @@
             "group": "In your app",
             "pages": [
               "coding-agent/built-in",
-              {
-                "group": "Payments",
-                "pages": [
-                  "payments/overview",
-                  "payments/webhooks",
-                  "payments/go-live"
-                ]
-              }
+              "payments/overview",
+              "payments/webhooks",
+              "payments/go-live"
             ]
           }
         ]
       },
       {
-        "tab": "API & SDKs",
+        "tab": "Reference",
         "groups": [
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/commands"
+            ]
+          },
           {
             "group": "API",
             "pages": [
               "api-reference/overview",
+              "api-reference/authentication",
+              "api-reference/errors",
               "architect-agent/api/credits-balance"
             ]
           },
           {
-            "group": "Specs (Architect)",
+            "group": "Planning API",
             "pages": [
+              "architect-agent/quickstart",
               "architect-agent/overview",
               "architect-agent/inputs-and-outputs",
+              "coding-agent/specifications/fast-vs-deep",
               "architect-agent/api/fast-spec",
               "architect-agent/api/deep-spec",
               "architect-agent/api/spec-status",
@@ -485,8 +452,35 @@
             ]
           },
           {
-            "group": "Browser Agents",
+            "group": "SDKs",
             "pages": [
+              "architect-agent/sdks/overview",
+              "architect-agent/sdks/node",
+              "architect-agent/sdks/python"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "architect-agent/mcp-setup",
+              "mcp/tools"
+            ]
+          },
+          {
+            "group": "For agents",
+            "pages": [
+              "agents"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Browser agents",
+        "groups": [
+          {
+            "group": "Browser agents",
+            "pages": [
+              "browser-agents/quickstart",
               "browser-agents/overview",
               "browser-agents/local",
               "browser-agents/switch-from-claude-in-chrome",
@@ -499,10 +493,16 @@
               "browser-agents/api/capacity",
               "browser-agents/migrate-from-browser-use"
             ]
-          },
+          }
+        ]
+      },
+      {
+        "tab": "AI Gateway",
+        "groups": [
           {
             "group": "AI Gateway",
             "pages": [
+              "ai-gateway/quickstart",
               "ai-gateway/overview",
               "ai-gateway/models",
               "ai-gateway/streaming",
@@ -575,21 +575,6 @@
                 ]
               }
             ]
-          },
-          {
-            "group": "SDKs",
-            "pages": [
-              "architect-agent/sdks/overview",
-              "architect-agent/sdks/node",
-              "architect-agent/sdks/python"
-            ]
-          },
-          {
-            "group": "MCP",
-            "pages": [
-              "architect-agent/mcp-setup",
-              "mcp/tools"
-            ]
           }
         ]
       },
@@ -642,10 +627,6 @@
       {
         "label": "Changelog",
         "href": "/changelog"
-      },
-      {
-        "label": "pre.dev",
-        "href": "https://pre.dev"
       }
     ],
     "primary": {
@@ -676,7 +657,7 @@
       "discord": "https://discord.gg/ejVTRJ6WXS"
     }
   },
-  "description": "Documentation for pre.dev: the Long Horizon Coding Agent on the web and in the terminal, Browser Agents, the AI Gateway (hundreds of models from every major lab through one OpenAI-compatible API), built-in payments, the REST and MCP APIs, and pre.dev Labs, which sells verified RL coding tasks to frontier AI labs.",
+  "description": "Documentation for pre.dev: one long-horizon coding agent (the pre.dev harness) you can use from the web, the CLI and your own code, plus browser agents, the AI Gateway and pre.dev labs.",
   "seo": {
     "metatags": {
       "twitter:site": "@predotdev"

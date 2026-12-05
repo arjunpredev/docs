@@ -501,7 +501,6 @@ function codebaseFlow() {
 }
 
 export default {
-  'product-map': productMap,
   'life-of-a-change': lifeOfAChange,
   'async-jobs': asyncJobs,
   'browser-task-states': browserTaskStates,

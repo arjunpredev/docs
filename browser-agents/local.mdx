@@ -332,7 +332,7 @@ Two tools use your pre.dev account to understand the page, through the key saved
 
 ### Credits
 
-Among the Chrome tools, plain-words actions are the only ones that call pre.dev. Each one costs a small fraction of a credit. Free workspaces get 10 credits of plain-words actions, enough for hundreds of them, separate from the AI Gateway trial. When they run out, your agent tells you and offers to open the billing page in your Chrome so you can subscribe; every other tool keeps working. They share the [rate limits](/coding-agent/plans-and-credits#limits) of your other API calls. Every other Chrome tool runs on your computer, never calls pre.dev, and is free.
+Among the Chrome tools, plain-words actions are the only ones that call pre.dev. Each one costs a small fraction of a credit. Before you subscribe, a workspace gets 10 credits of plain-words actions, enough for hundreds of them, separate from the AI Gateway trial. When they run out, your agent tells you and offers to open the billing page in your Chrome so you can subscribe; every other tool keeps working. They share the [rate limits](/coding-agent/plans-and-credits#limits) of your other API calls. Every other Chrome tool runs on your computer, never calls pre.dev, and is free.
 
 <CreditValue />
 
@@ -378,8 +378,8 @@ Browser Agents Local drives your real, signed-in Chrome. Read this before you tu
 | Another server already uses the name `predev` | Setup leaves it alone and registers this one as `pre-dev` |
 | You had the hosted pre.dev MCP or an older Browser Agents Local install (`chrome` or `predev-chrome`) | Setup replaced it. This server carries all of its tools |
 | Codex says a tool call timed out | Run `setup`, which sets `tool_timeout_sec = 900`, or set it in `~/.codex/config.toml` |
-| A plain-words action returns `402` with `subscription_required` | The free plan's 10 credits of plain-words actions are used up. Subscribe with the link in the error; your agent can open it in your Chrome |
-| A plain-words action returns `402` with `insufficient_credits` | Your workspace is out of credits. Open the link in the error: on the free plan, subscribe; on a paid plan, add credits or turn on auto-recharge |
+| A plain-words action returns `402` with `subscription_required` | The 10 credits of plain-words actions before subscribing are used up. Subscribe with the link in the error; your agent can open it in your Chrome |
+| A plain-words action returns `402` with `insufficient_credits` | Your workspace is out of credits. Open the link in the error: without a plan, subscribe; on a plan, add credits or turn on auto-recharge |
 | A plain-words action returns `429`, rate limited or busy | Wait a few seconds and retry, or use `chrome_snapshot` refs with `chrome_click` and `chrome_type` |
 | Anything else | Run the [setup check](#check-your-setup) and read `~/.predev/mcp/predev-mcp.log` |
 
