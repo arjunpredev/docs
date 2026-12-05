@@ -5,6 +5,24 @@ description: "Terminal commands, keys, and launch flags."
 
 Type `/` to open the command palette. Use the arrow keys to select, Enter to run, and Escape to dismiss. Commands that take text keep the composer open for the rest of the request. `/help` lists every command and key.
 
+## From scripts and the shell
+
+These run without opening the app, in the folder's project. They print text, or JSON with the flags shown.
+
+| Command | Action |
+| --- | --- |
+| `predev run "…"` | One run of the agent, then exit. `--output-format text\|json\|stream-json`, `--max-credits N`, `--model <id>`, `--resume <session>` or `--continue`, `--allow <keys>` |
+| `predev plan "…"` | Plan the project from your words (plan mode), then exit. Takes every `predev run` flag |
+| `predev build ["task"]` | Build the next roadmap task, or the task you name. `--all` builds every remaining task. Takes every `predev run` flag |
+| `predev status [--json]` | The project, its sessions and where each runs (laptop or cloud), running and paused sprints, credits |
+| `predev credits [--json]` | Credits left, used this period, and your plan |
+
+```bash
+predev plan "a tiny node CLI that adds two numbers, with a test"
+predev build --max-credits 20
+predev status --json
+```
+
 ## Work and models
 
 | Command | Action |

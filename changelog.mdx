@@ -1,11 +1,139 @@
 ---
 title: "Changelog"
-description: "What's new in the pre.dev API and SDKs."
+description: "What's new in pre.dev: the agent, the CLI, the web app, the API and SDKs."
 ---
 
-User-facing changes to the pre.dev API, SDKs, and dashboard. Subscribe via
+User-facing changes to pre.dev: the agent, the CLI, the web app, the API and SDKs. Subscribe via
 the [GitHub releases page](https://github.com/predotdev/predev-api/releases)
 to get notified on every SDK bump.
+
+## 2026-12-05
+
+### CLI
+
+- **Plan, build and check on a project from the command line.** `predev plan "..."` writes a project's architecture. `predev build` runs the next task, `predev build "task"` runs the task you name, and `predev build --all` runs every task, the same as **Build next** and **Build all** in the app. `predev status` lists the folder's project, its sessions and where each runs, the sprints that are running or paused, and your credits. `predev credits` shows your balance, this period's usage and your plan. `plan` and `build` take every `predev run` flag, and `status` and `credits` take `--json`. See [CLI commands](/cli/commands).
+- **Watch the architecture take shape.** The architecture panel ticks each stage off as the agent moves on, and each row shows what the agent is doing right now, such as `reading src/app.tsx`, `mapping 3 flows` or `writing story: Set a due date`.
+- **Sessions come back to your laptop.** If a session moved to the cloud only because your laptop quit or went offline, relaunching `predev` on the project brings it back, pulling the cloud's work first. A session you moved with `/cloud` stays there. The CLI says where the session runs in the same words as the web, and only a person's message wakes the laptop.
+- **Starting from your home folder makes a project folder.** When a chat in `~`, Desktop, Downloads or Documents starts a project, pre.dev creates `~/<project-name>`, moves the chat there and carries on. See [Chat-only and full projects](/cli/chat-only-projects).
+- **A faster first message.** Your MCP servers start when `predev` launches, so the first message no longer waits up to 8 seconds for them, and in a home folder it no longer waits on an `/undo` snapshot.
+- **Sprints on your laptop finish cleanly.** When a sprint verifies, its todos close and its checked stories show as done on the roadmap. The agent no longer asks empty placeholder questions or stops processes on a port that it does not own.
+- **Smoother scrolling.** **▼ latest** scrolls to the bottom again, clicking it no longer shows a stray "ctrl-c to copy" hint, and scrolling up while a reply streams no longer shakes.
+
+### Web app
+
+- **Answer the CLI's permission asks on the web.** When a laptop session stops on "Allow this?", the web shows it as a question card with the same choices as the terminal. Answer on either side and the other closes; a web answer carries on the run without starting a new turn.
+- **The sprint in the composer opens the roadmap.** Clicking the active sprint opens the roadmap, and the arrow beside its title shows the sprint's steps.
+
+### Website
+
+- **Harness and research pages.** [pre.dev/harness](https://pre.dev/harness) and [pre.dev/research](https://pre.dev/research) are pages of their own, and old `/#harness` and `/#research` links land on them.
+- **Redesigned docs.** These docs have a new design, with plans and credits, the allowances before you subscribe, the CLI and the APIs in one place.
+
+## 2026-12-04
+
+### Website
+
+- **A new pre.dev home page.** The home page is now pre.dev labs: one terminal set like the first page of a paper, with the harness, research, pricing, docs, install and help a click or a typed command away. Typing an idea still starts a project.
+
+### Web app
+
+- **The composer header says what the run is working on**: the todo in progress and how many are done, or a short title for the run. The live step stays by the messages.
+
+### CLI
+
+- **`predev` in your home folder replies quickly.** Running it in `~` or at `/` no longer makes every reply wait 10 seconds or more while it lists every file under it.
+
+## 2026-12-03
+
+### CLI
+
+- **A new CLI release with November's fixes.** **Esc** stops a reply at once and leaves one "interrupted" line, session tabs show a chat that is still answering as running, "done" waits for the reply's last word, and the thinking line shows as soon as you press Enter. A chat can run sub-agents in parallel, a refused login says so instead of "Can't reach pre.dev", and project keys are never written into a `.env` that git tracks.
+
+### Memory
+
+- **Where your secrets live is kept.** A note such as which secrets manager holds your keys is saved as a project rule rather than refused as a secret, and learning from your chats no longer stops for good after a stuck run.
+
+## 2026-11-24
+
+### Coding agent
+
+- **Build All doesn't stop to offer login setup** when your request describes its own sign-up and passwords, and in a scripted run with nobody to answer, it never waits on that question.
+
+## 2026-11-21
+
+### Web app
+
+- **Plan pages load for every project.** Plans for recently scoped or imported projects failed with "Could not load project plan"; their roadmap and architecture show again.
+- **File writes stream live again.** A file the agent is writing shows its path and code as it is written, instead of "Write File running..." until it is done.
+
+## 2026-11-19
+
+### Web app
+
+- **The web chat reads like the CLI.** Your messages sit on the left, full width, with a `>` marker. A status line under the latest message shows whether the agent is thinking, responding or running a command, and goes away as soon as the reply lands. Project setup shows a ready line before it moves on.
+
+## 2026-11-18
+
+### Memory
+
+- **A new request beats an old rule, and says so.** When what you ask conflicts with a rule in [memory](/coding-agent/memory) or an earlier chat, the agent does what you asked and says in one line which rule it overrides, asking whether to update it.
+
+## 2026-11-12
+
+### Integrations
+
+- **GitHub settings link works for organizations.** Configuring a GitHub installation on an organization opens the organization's settings page instead of a 404.
+
+## 2026-11-03
+
+### Plans and pricing
+
+- **pre.dev is paid only, with plans from $10.** There is no free plan or free credits, and starting a project needs a subscription; an idea typed on the home page waits for you through sign-up. Browser tasks and AI Gateway calls still work up to a small allowance before you subscribe. Credits you bought or were granted stay. See [Plans, credits, and pricing](/coding-agent/plans-and-credits).
+- **The referral bonus has ended.** Sharing pre.dev no longer earns 200 credits, and old invite links go to the home page. Credits you already earned stay.
+
+## 2026-10-27
+
+### Memory
+
+- **Memory reads the same in the CLI and on the web.** CLI memory lines use the web's words, such as `Remembered · <text> · /memory undo`, and sit under the reply they came from. `/memory pause` and `/memory resume` share one **Learn from my chats** switch with the web. On the Memory page, a preference saved in several projects shows once, and **Export** lists projects with memory first.
+
+### Website
+
+- **Link previews that move.** Links to pre.dev and Browser Agents play a short looping clip in iMessage and Discord, and show the still card everywhere else.
+
+## 2026-10-26
+
+### Memory
+
+- **Memory learns from the whole turn and respects Undo.** pre.dev learns from everything said before a long turn or a build, and a save you undo during a turn stays undone. The Memory link appears once you have a project.
+
+### Web app
+
+- **Open tabs update to new versions again** instead of running an old one until you reload.
+- **The project header fits.** On narrower windows the project name always fits and the session pill no longer covers the chat.
+- **Shared plan cards show the plan.** A shared plan link's preview shows the published plan, its milestones and stories, instead of the plan name alone.
+
+## 2026-10-25
+
+### Memory
+
+- **Memory stays in the background.** A save shows as one quiet line under the reply, `Remembered · <text> · Undo`; clicking it opens that memory to edit. Everything else lives on the Memory page.
+
+### Browser agents
+
+- pre.dev's own session recordings never capture Browser Agents answers or result data, or the coding agent's browser.
+
+## 2026-10-23
+
+### Coding agent
+
+- **Passwords pasted in chat stay out of logs.** A password or code pasted in chat is removed before it reaches pre.dev's logs or the first-message analysis, and if the check cannot run, the text is held back.
+- **The browser agent tool works for solo accounts again.** It runs on your own workspace key, so it no longer fails with "pre.dev API rejected the key".
+- **The agent never creates or uses a passkey** in the scripts it runs in its browser.
+
+### Browser agents
+
+- **No charge when tasks never start.** If a batch could not be handed off to run, it fails and the minimum charge is refunded. See [Get run status and results](/browser-agents/api/task-status).
 
 ## 2026-10-22
 
