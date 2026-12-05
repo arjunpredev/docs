@@ -75,7 +75,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const body = <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />;
 
   return (
-    <DocsPage toc={page.data.toc} full={Boolean(ref)} breadcrumb={{ enabled: false }} id="main-content">
+    <DocsPage toc={page.data.toc} full={Boolean(ref)} breadcrumb={{ enabled: false }} tableOfContentPopover={{ enabled: false }} id="main-content">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

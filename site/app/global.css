@@ -54,3 +54,50 @@ figure.shiki .fd-scroll-container {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ── pre.dev landing look (frontend Landing/Lab/lab.css): black, one monospace face, three tones, square edges,
+      structure from rules and space instead of boxes. Dark only. ── */
+:root, .dark {
+  --color-fd-background: #000000;
+  --color-fd-foreground: #e8e6e1;
+  --color-fd-muted: #0b0b0a;
+  --color-fd-muted-foreground: #8b8b87;
+  --color-fd-popover: #0b0b0a;
+  --color-fd-popover-foreground: #e8e6e1;
+  --color-fd-card: #000000;
+  --color-fd-card-foreground: #e8e6e1;
+  --color-fd-border: #2a2a28;
+  --color-fd-primary: #e8e6e1;
+  --color-fd-primary-foreground: #000000;
+  --color-fd-secondary: #0b0b0a;
+  --color-fd-secondary-foreground: #e8e6e1;
+  --color-fd-accent: #161615;
+  --color-fd-accent-foreground: #e8e6e1;
+  --color-fd-ring: #e8e6e1;
+  --radius: 0px;
+}
+body { background: #000; color: #e8e6e1; font-size: 15px; letter-spacing: -0.005em; }
+::selection { background: #e8e6e1; color: #000; }
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
+
+/* bracket links, as on the landing: [ask] [changelog] [start building] */
+.lab-bl { background: none; border: 0; padding: 0 1px; font: inherit; color: #e8e6e1; cursor: pointer; text-decoration: none; }
+.lab-bl:hover, .lab-bl:focus-visible { background: #e8e6e1; color: #000; outline: none; }
+
+/* reading: one calm column, more air, quieter headings */
+.prose { --tw-prose-body: #c9c7c2; --tw-prose-headings: #e8e6e1; --tw-prose-links: #e8e6e1; line-height: 1.75; }
+.prose :where(h1, h2, h3) { font-weight: 500; letter-spacing: -0.01em; }
+.prose :where(h2) { margin-top: 2.75em; }
+.prose a { text-decoration-color: #8b8b87; text-underline-offset: 3px; }
+.prose a:hover { text-decoration-color: #e8e6e1; }
+.prose table { font-size: 0.85em; }
+.prose :where(th) { font-weight: 500; color: #8b8b87; text-transform: lowercase; }
+.prose code:not(pre code) { background: transparent; border: 0; padding: 0; color: #e8e6e1; }
+.prose code:not(pre code)::before, .prose code:not(pre code)::after { content: '`'; color: #8b8b87; }
+
+/* sidebar: plain text list, the current page in reverse like the landing nav */
+#nd-sidebar a[data-active='true'], #nd-sidebar a[aria-current='page'] { background: #e8e6e1 !important; color: #000 !important; }
+#nd-sidebar { font-size: 13px; }
+/* header links all read as one set of bracket links */
+header a[href='/changelog'] { color: #e8e6e1; }
+header a[href='/changelog']:hover { background: #e8e6e1; color: #000; }

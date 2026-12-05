@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Inter } from 'next/font/google';
+import { JetBrains_Mono } from 'next/font/google';
 import { Provider } from '@/components/provider';
 import { Analytics } from '@/components/analytics';
 import { docsJson, siteUrl } from '@/lib/docs-config';
 import './global.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -46,7 +46,7 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const posthog = docsJson.integrations?.posthog;
   return (
-    <html lang="en" className={inter.className} suppressHydrationWarning>
+    <html lang="en" className={mono.className} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main-content"

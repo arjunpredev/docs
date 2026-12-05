@@ -342,7 +342,6 @@
   {"path":"/guides/integration-patterns","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/coding-agent/integrations/overview"}},
   {"path":"/guides/use-cases","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/coding-agent/overview"}},
   {"path":"/how-it-works","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/coding-agent/overview"}},
-  {"path":"/images/diagrams/product-map-dark.svg","kind":"file","expected":{"status":200,"type":"image/svg+xml"}},
   {"path":"/images/logo-dark.png","kind":"file","expected":{"status":200,"type":"image/png"}},
   {"path":"/images/logo-light.png","kind":"file","expected":{"status":200,"type":"image/png"}},
   {"path":"/integrations/overview","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/coding-agent/integrations/overview"}},

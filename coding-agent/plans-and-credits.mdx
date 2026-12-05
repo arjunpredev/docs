@@ -16,14 +16,13 @@ Check your balance with `/balance` in the workspace or CLI.
 
 | Plan | Monthly | Annual | Credits | Adds |
 | --- | --- | --- | --- | --- |
-| Free | $0 | $0 | 20 a month | Coding agent in the browser and terminal, browser agents, publishing for 7 days |
 | Plus | $10 | $99 | 100 a month | More monthly credits |
 | Premium | $49 | $499 | 500 a month | Model selection, published apps that stay live, custom domains |
 | Pro | $199 | $1,999 | 2,500 a month | More monthly credits |
 | Team | $499 | $4,990 | 5,000 a month, pooled | Unlimited team seats |
 | Enterprise | Custom | Custom | Per agreement | A dedicated solutions engineer |
 
-Each plan includes everything in the plans above it. A team workspace without a plan gets its 20 free credits once, not every month. See [pricing](https://pre.dev/pricing) for current offers, and manage your plan, top-ups, and auto-recharge in **Billing**.
+pre.dev is paid only: building with the agent starts with Plus. Each plan includes everything in the plans above it. See [pricing](https://pre.dev/pricing) for current offers, and manage your plan, top-ups, and auto-recharge in **Billing**.
 
 ## What uses credits
 
@@ -55,7 +54,7 @@ Worked example: a model whose row lists `credits_per_m_input: 20` and `credits_p
 
 Non-streaming responses report the charge in `x-predev-credits-charged` and the balance in `x-predev-credits-remaining`. [`GET /v1/usage`](/ai-gateway/api/usage) breaks the last 1 to 90 days down by model and path.
 
-**Free allowance.** A Free workspace can spend 5 credits on gateway calls in total, whatever its credit balance. After that, every call returns `402` with code `subscription_required` until the workspace subscribes.
+**Before you subscribe.** A workspace without a plan can spend 5 credits on gateway calls in total, whatever its credit balance. After that, every call returns `402` with code `subscription_required` until the workspace subscribes.
 
 **Out of credits.** A workspace without enough credits for a call gets `402` with code `insufficient_credits` before anything is sent to the model, so nothing is generated or charged. Turn on auto-recharge in billing to keep a live app running when the balance would otherwise reach zero. See [AI Gateway errors](/api-reference/errors#ai-gateway-errors).
 
@@ -76,6 +75,6 @@ For integrations, [GET /credits-balance](/architect-agent/api/credits-balance) r
 
 ## API and MCP access
 
-The Architect API and the MCP server are included with the Premium, Pro, Team, and Enterprise plans. Plus accounts, and team workspaces without an active plan, can connect and generate 3 specifications as a trial; after that, generation returns `403`. Free accounts cannot authenticate to the Architect API. They can connect to MCP for the [memory tools](/mcp/tools#memory_list), which work on every plan and use no credits; the other MCP tools answer with a link to subscribe.
+The Architect API and the MCP server are included with the Premium, Pro, Team, and Enterprise plans. Plus accounts, and team workspaces without an active plan, can connect and generate 3 specifications as a trial; after that, generation returns `403`. Accounts without a plan cannot authenticate to the Architect API. They can connect to MCP for the [memory tools](/mcp/tools#memory_list), which work on every plan and use no credits; the other MCP tools answer with a link to subscribe.
 
-Browser Agents REST and the AI Gateway accept every account, including Free. See [authentication](/api-reference/authentication) for how each interface checks keys and [errors and retries](/api-reference/errors) for access errors.
+Browser Agents REST and the AI Gateway accept every account, with a small allowance before you subscribe. See [authentication](/api-reference/authentication) for how each interface checks keys and [errors and retries](/api-reference/errors) for access errors.

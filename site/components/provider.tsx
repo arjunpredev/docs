@@ -9,7 +9,7 @@ const SearchDialog = dynamic(() => import('@/components/search'), { ssr: false }
 
 export function Provider({ children, defaultTheme }: { children: ReactNode; defaultTheme: string }) {
   return (
-    <RootProvider search={{ SearchDialog }} theme={{ defaultTheme }}>
+    <RootProvider search={{ SearchDialog }} theme={{ defaultTheme, forcedTheme: 'dark', enableSystem: false }}>
       <AskAIProvider>{children}</AskAIProvider>
     </RootProvider>
   );
