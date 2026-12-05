@@ -1,0 +1,25 @@
+---
+title: "Create a project"
+openapi: "/api-reference/openapi.json POST /agent/projects"
+description: "Start a project from a prompt; the coding agent begins on it right away."
+---
+
+```bash
+curl --fail-with-body https://api.pre.dev/agent/projects \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "A habit tracker with daily streaks", "mode": "plan"}'
+```
+
+The call returns `201` with `projectId` and the Main `sessionId` as soon as the project exists. Planning and building continue in the background: follow them with [the event stream](/agent-api/events) or poll [status](/agent-api/status).
+
+| Field | Meaning |
+| --- | --- |
+| `prompt` | What to build. Up to 100,000 characters. |
+| `mode` | `build` (default) builds right away. `plan` writes the plan first; build it with [build](/agent-api/build). |
+| `model` | A model key. Omit it to use the default. |
+| `idempotencyKey` | Send the same key on a retry and you get the same project back, not a second one. |
+
+Starting a project needs a paid plan (`402 SUBSCRIPTION_REQUIRED` otherwise). Limit: 10 projects per minute per account.
+
+TypeScript: `client.agent.createProject({ prompt })`. Python: `client.agent.create_project(prompt)`.

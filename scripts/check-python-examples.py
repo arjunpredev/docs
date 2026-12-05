@@ -22,6 +22,22 @@ BATCH = {
 calls = []
 uploads = []
 streams = []
+agent_calls = []
+AGENT_PROJECT = {"projectId": IDENTIFIER, "sessionId": "507f1f77bcf86cd799439012"}
+AGENT_EVENTS = [
+    ("cursor", {"cursor": "c1"}),
+    ("status", {"state": "running", "agentStatus": "Planning", "runTitle": None}),
+    ("message.delta", {"messageId": IDENTIFIER, "delta": "Planning the habit tracker. "}),
+    ("tool", {"messageId": IDENTIFIER, "tool": "write_file", "toolId": "t1", "text": "", "completed": False}),
+    ("message", {"messageId": IDENTIFIER, "role": "assistant", "content": "Plan ready.", "completed": True}),
+    ("done", {"state": "idle"}),
+]
+AGENT_STATUS = {
+    "projectId": IDENTIFIER, "sessionId": AGENT_PROJECT["sessionId"], "state": "idle", "agentStatus": None,
+    "runTitle": None, "chatMode": "auto", "progress": {"percent": 40, "done": 2, "total": 5, "left": 3, "ready": 1},
+    "summary": "2 of 5 built", "creditsUsed": 12.5,
+    "features": [{"id": "f1", "name": "Sign in", "status": "works", "statusText": "Works", "doneStories": 2, "totalStories": 2}],
+}
 
 
 def response(value):
@@ -37,6 +53,8 @@ def send(method, url, **kwargs):
     assert parsed.scheme == "https" and parsed.netloc == "api.pre.dev"
     assert kwargs["headers"]["Authorization"] == "Bearer docs-test-key"
     calls.append((method, parsed.path))
+    if parsed.path.startswith("/agent/projects"):
+        return agent(method, parsed.path.replace(IDENTIFIER, ":id"), kwargs)
     if method == "POST":
         if kwargs.get("files"):
             file = kwargs["files"]["file"]
@@ -75,6 +93,34 @@ def send(method, url, **kwargs):
     raise AssertionError(f"Unmocked SDK request: {method} {parsed.path}")
 
 
+def agent(method, route, kwargs):
+    agent_calls.append(f"{method} {route}")
+    body = kwargs.get("json") or {}
+    if route == "/agent/projects":
+        assert body["prompt"]
+        return response(AGENT_PROJECT)
+    if route == "/agent/projects/:id/messages":
+        assert body["message"]
+        return response({"sessionId": AGENT_PROJECT["sessionId"]})
+    if route == "/agent/projects/:id/build":
+        assert isinstance(body["all"], bool)
+        return response({"sessionId": AGENT_PROJECT["sessionId"], "kind": "all" if body["all"] else "next"})
+    if route == "/agent/projects/:id/stop":
+        return response({"stopped": True, "message": ""})
+    if route == "/agent/projects/:id/status":
+        return response(AGENT_STATUS)
+    if route == "/agent/projects/:id/events":
+        assert kwargs.get("stream") is True
+        result = response({})
+        result._content_consumed = True
+        lines = [": ping", ""]
+        for event, data in AGENT_EVENTS:
+            lines += ["event: " + event, "data: " + json.dumps(data), ""]
+        result.iter_lines = lambda **unused: iter(lines)
+        return result
+    raise AssertionError(f"Unmocked agent request: {method} {route}")
+
+
 def post(url, **kwargs):
     return send("POST", url, **kwargs)
 
@@ -103,4 +149,7 @@ with tempfile.TemporaryDirectory(prefix="predev-docs-python-") as directory:
                 exec(compile(code, guide, "exec"), {})
 assert len(uploads) == 1
 assert len(streams) == 1
+for call in ("POST /agent/projects", "GET /agent/projects/:id/events", "POST /agent/projects/:id/build",
+             "GET /agent/projects/:id/status", "POST /agent/projects/:id/messages", "POST /agent/projects/:id/stop"):
+    assert call in agent_calls, f"agent example never called {call}"
 print(f"Python guide checks passed: {len(guides)} guides, {len(calls)} mocked requests, dictionary responses, MIME and SSE verified")

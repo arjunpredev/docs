@@ -1,0 +1,20 @@
+---
+title: "Get project status"
+openapi: "/api-reference/openapi.json GET /agent/projects/{id}/status"
+description: "Plan progress, whether the agent is running, and credits used."
+---
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/status" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Field | Meaning |
+| --- | --- |
+| `state` | `running` while the agent works; otherwise `idle` |
+| `agentStatus` | What the agent is doing now, in a few words |
+| `progress` | `percent`, `done`, `total`, `left`; `ready` counts built work whose feature checks pass |
+| `features` | Each planned feature with its status and story counts |
+| `creditsUsed` | Credits spent on this project so far |
+
+Polling is fine for dashboards (limit: 120 calls per minute per account). To watch a run as it happens, use [the event stream](/agent-api/events).

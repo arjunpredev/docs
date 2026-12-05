@@ -1,0 +1,32 @@
+---
+title: "Stream agent events"
+openapi: "/api-reference/openapi.json GET /agent/projects/{id}/events"
+description: "Server-Sent Events for a project's chat: text as it is written, tool calls, status, and a done event per run."
+---
+
+```bash
+curl --fail-with-body -N "https://api.pre.dev/agent/projects/$PROJECT_ID/events" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+## Event contract
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `cursor` | `{ cursor }`, also sent as the SSE `id` | On connect, and after each finished message or run |
+| `status` | `{ state: "running" \| "idle", agentStatus, runTitle }` | On connect, and whenever the agent's status changes |
+| `message.delta` | `{ messageId, delta }` | The agent writes text |
+| `message` | `{ messageId, role, content, completed, replayed? }` | A message is finished, or replayed from a cursor |
+| `tool` | `{ messageId, tool, toolId, text, completed }` | The agent uses a tool |
+| `done` | `{ state: "idle" }` | A run that was running has ended |
+| `error` | `{ error, code }` | The stream cannot start or continue |
+
+Lines starting with `:` are heartbeats, sent every 15 seconds. They are not events. The stream stays open across runs, so close it when you are finished.
+
+## Resume after a disconnect
+
+Keep the last `cursor` you received. Reconnect with `?cursor=<cursor>` or a `Last-Event-ID` header. The stream first sends every message that changed since that cursor, as `message` events with `replayed: true`, then live events. If you connect without a cursor, you get live events only.
+
+The SDKs do this for you: `client.agent.stream(projectId)` reconnects from the last cursor and, by default, ends after `done`. Use `sessionId` to follow a session other than Main.
+
+Limit: 30 new streams per minute per account. `503 BUSY` means the server is full; retry after a few seconds.

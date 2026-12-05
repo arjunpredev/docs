@@ -1,0 +1,24 @@
+---
+title: "Build the plan"
+openapi: "/api-reference/openapi.json POST /agent/projects/{id}/build"
+description: "Build the next task in a project's plan, a custom task, or every remaining task."
+---
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/build" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"maxCredits": 50}'
+```
+
+| Body | Run |
+| --- | --- |
+| `{}` | Build the next task in the plan |
+| `{ "task": "Add CSV export" }` | Build a custom task instead |
+| `{ "all": true }` | Build every remaining task |
+
+The call returns `202` once the build has started. Follow it on [the event stream](/agent-api/events). Check progress with [status](/agent-api/status).
+
+`maxCredits` stops the run once it has spent that many credits on the project. The server checks spending every 15 seconds, so a run can go slightly over the cap before it stops. Limits per account: 20 build-next and 10 build-all calls per minute.
+
+TypeScript: `client.agent.buildNext(projectId)` / `buildAll(projectId)`. Python: `client.agent.build_next(project_id)` / `build_all(project_id)`.

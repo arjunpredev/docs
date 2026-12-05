@@ -195,7 +195,7 @@ for (const omitted of ['codingAgentSpecJson','humanSpecJson','codingAgentSpecMar
 const sourceIndex = process.argv.indexOf('--source-root');
 if (sourceIndex !== -1) {
   const sourceRoot = path.resolve(process.argv[sourceIndex+1] || '..');
-  const sources = await Promise.all(['api_endpoints.ts','browser_agents.ts'].map(f => fs.readFile(path.join(sourceRoot,'predev-app/backend/src/routes',f),'utf8')));
+  const sources = await Promise.all(['api_endpoints.ts','browser_agents.ts','agent_api.ts'].map(f => fs.readFile(path.join(sourceRoot,'predev-app/backend/src/routes',f),'utf8')));
   const routes = new Set(sources.flatMap(source => [...source.matchAll(/router\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)/g)].map(([,method,url]) => `${method.toUpperCase()} ${url.replace(/:([\w]+)/g, '{$1}')}`)));
   // Internal agent media uploads (screenshots, browser-flow recordings) are
   // implementation endpoints, not public REST.
