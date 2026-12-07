@@ -100,6 +100,24 @@ if (recordTo) {
   process.exit(0);
 }
 
+// A deploy reaches the edge over some seconds: right after `wrangler deploy` a
+// new page can still 404, or an old redirect still answer, at one location
+// (12-07: three deploys marked failed for 1-2 URLs that were correct a minute
+// later). Against the live site, differences are probed again until they
+// clear or 90 s pass; a real difference is still there at the end.
+if (!recordTo && /^https:/.test(candidate)) {
+  for (let attempt = 0; failures.length && attempt < 6; attempt++) {
+    await new Promise((r) => setTimeout(r, 15_000));
+    const again = failures.splice(0);
+    for (const { reference: a, candidate: _old, ...check } of again) {
+      const b = await probe(candidate, check);
+      const sameStatus = a.status === b.status || (a.status >= 300 && a.status < 400 && b.status >= 300 && b.status < 400);
+      const xml = (t) => (t === 'application/xml' ? 'text/xml' : t);
+      if (!sameStatus || !(xml(a.type) === xml(b.type) || a.status >= 300) || a.location !== b.location) failures.push({ ...check, reference: a, candidate: b });
+    }
+  }
+}
+
 const mcp = await fetch(`${candidate}/mcp`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
