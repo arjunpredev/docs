@@ -3,25 +3,25 @@
 <desc id="desc">Submitting a browser run charges 0.1 credits per task, refunded only if the submission fails before queueing. A task moves from PENDING to RUNNING with no further charge; a retry adds no charge. A SUCCESS, BLOCKED, CAPTCHA_FAILED, TIMEOUT, LOOP, or NO_TARGET task is metered by the work it did, at 0.1 credits or more. An ERROR or EXHAUSTED task costs 0.1 credits and nothing more.</desc>
 <style>
 text{font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif}
-.m{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
 .b{font-weight:600}
 .cap{letter-spacing:.07em}
-.bg{fill:#fafafa;stroke:#e5e5e5}
-.n{fill:#ffffff;stroke:#d4d4d4}
-.na{fill:#eaf0fc;stroke:#315cbc}
-.soft{fill:#f0f0f0}
-.fa{fill:#315cbc}
-.fsa{fill:#eaf0fc}
-.t1{fill:#161616}
-.t2{fill:#474747}
-.t3{fill:#666666}
-.ta{fill:#2b52a8}
+.bg{fill:#ffffff;stroke:#e2e2df}
+.n{fill:#ffffff;stroke:#b9b9b5}
+.na{fill:#f1f1ee;stroke:#111110}
+.soft{fill:#efefec}
+.fa{fill:#111110}
+.fsa{fill:#f1f1ee}
+.t1{fill:#111110}
+.t2{fill:#454542}
+.t3{fill:#6b6b67}
+.ta{fill:#000000}
 .ton{fill:#ffffff}
-.ln{fill:none;stroke:#8f8f8f}
-.lna{fill:none;stroke:#315cbc}
-.hd{fill:#8f8f8f}
-.hda{fill:#315cbc}
-.rule{fill:none;stroke:#e3e3e3}
+.ln{fill:none;stroke:#8b8b87}
+.lna{fill:none;stroke:#111110}
+.hd{fill:#8b8b87}
+.hda{fill:#111110}
+.rule{fill:none;stroke:#e2e2df}
 </style>
 <rect x="0.5" y="0.5" width="539" height="584" rx="12" class="bg"/>
 <text x="20" y="32" font-size="13" class="t3 b cap">STATE</text>

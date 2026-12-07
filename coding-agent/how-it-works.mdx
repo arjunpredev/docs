@@ -1,9 +1,28 @@
 ---
 title: "How pre.dev works"
-description: "A long-horizon optimized coding harness: it keeps a plan, fits its effort to the task, runs work as a graph, remembers the project, proves what it built, and runs wherever your code is."
+description: "A long-horizon optimized coding harness for any model, open or closed: it keeps a plan, runs work as a graph, remembers the project, proves what it built, and moves between your laptop and the cloud."
 ---
 
-pre.dev is a long-horizon optimized coding harness. Most coding agents are good for one prompt at a time. pre.dev is built for the work that takes days: it holds a plan for the whole project, and everything below exists to keep that plan moving without losing its place.
+pre.dev is a long-horizon optimized coding harness. It does what you expect of a coding agent: it reads, edits, runs, and tests code. What it adds is everything that keeps that work on track for days instead of minutes.
+
+- **Any model, open or closed.** The harness is not tied to one lab. Run it on the model you choose, or a different one for each phase of the work.
+- **Any device.** Start on the web in a cloud sandbox and continue in the CLI on your laptop, or the other way around. It is the same session.
+- **Long horizon.** A plan it keeps current, work run as a graph, memory that compounds, and proof before anything is called done.
+
+## The core harness
+
+At the center is one loop. A model reads the context, chooses a step, uses a tool, checks the result, and goes again until the work is proven done. Everything else on this page is what that loop draws on.
+
+<img className="block dark:hidden" src="/images/diagrams/harness-core-light.svg" alt="The core harness: any model, open or closed, drives one loop of read context, choose a step, use a tool, check the result, until the work is proven done. The loop draws on tools, memory, and execution." />
+<img className="hidden dark:block" src="/images/diagrams/harness-core-dark.svg" alt="The core harness: any model, open or closed, drives one loop of read context, choose a step, use a tool, check the result, until the work is proven done. The loop draws on tools, memory, and execution." />
+
+| | What the harness gives the model |
+| --- | --- |
+| **Tools** | Files and the shell, a browser, web search, your [MCP servers](/coding-agent/integrations/mcp-servers) and [connected accounts](/coding-agent/integrations/overview), image and audio generation, and publishing. For repetitive work it writes a program that calls the tools, instead of calling them one at a time |
+| **Memory** | Your saved rules, the project graph it builds as it works, recall of what is relevant before each step, and search over past conversations and uploaded documents |
+| **Execution** | A plan it keeps current, a task graph with child agents, parallel sessions, a local workspace or a cloud sandbox to work in, and verification before anything is called done |
+
+The sections below take these in turn.
 
 ## It keeps a plan for the whole project
 
@@ -73,9 +92,29 @@ Anything still unproven at the limit is reported as unproven, not as done. Check
 
 More: [verification](/coding-agent/building/acceptance-criteria).
 
+## It runs on the model you choose
+
+pre.dev is a harness, not a model. `/model` picks from a catalog of open and closed models, one for everything or one per phase: a fast open model for conversation, a stronger one for coding, another for acceptance. The plan, the task graph, the memory, and the verification work the same on all of them.
+
+| Lab | Models |
+| --- | --- |
+| DeepSeek | DeepSeek V4.1 Flash (the default) |
+| Z.ai | GLM 5.3 Flash |
+| Moonshot | Kimi K3 |
+| MiniMax | MiniMax M3 |
+| Xiaomi | MiMo V2.6 Pro |
+| Alibaba | Qwen3.8 Max |
+| Meta | Muse Spark 1.3 |
+| Google | Gemini 3.8 Flash |
+| Anthropic | Claude Haiku 5.5, Claude Sonnet 5.5, Claude Fable 5.1, Claude Opus 5.5 |
+| xAI | Grok 4.7 |
+| OpenAI | GPT-6 Luna, GPT-6 Sol, GPT-6 Astra |
+
+The default is DeepSeek V4.1 Flash. More: [models and effort](/coding-agent/building/build-modes#models-and-effort).
+
 ## It runs where your code is, and moves
 
-A session works in one of two places: a **local workspace**, your own folder through the CLI, or a **cloud sandbox** that pre.dev runs for that session. The plan, the memory, and the conversation are the same in both.
+A session works in one of two places: a **local workspace**, your own folder through the CLI, or a **cloud sandbox** that pre.dev runs for that session. The plan, the memory, and the conversation are the same in both, so you can drive a session from the web while it runs in the cloud, from the terminal while it runs on your laptop, or switch between them from any device.
 
 <img className="block dark:hidden" src="/images/diagrams/session-places-light.svg" alt="One session moving between a local workspace and a cloud sandbox with /cloud and /local. The plan, memory, and conversation are the same in both places." />
 <img className="hidden dark:block" src="/images/diagrams/session-places-dark.svg" alt="One session moving between a local workspace and a cloud sandbox with /cloud and /local. The plan, memory, and conversation are the same in both places." />

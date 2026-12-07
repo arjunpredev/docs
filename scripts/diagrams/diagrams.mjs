@@ -501,207 +501,270 @@ function codebaseFlow() {
 }
 
 // ---------------------------------------------------------------------------
-// How pre.dev works: shared helpers for the concept diagrams.
-function box(x, y, w, h, title, sub, o = {}) {
-  const out = [rect(x, y, w, h, o.accent ? 'na' : 'n', 8)];
-  if (o.eyebrow) out.push(text(x + 12, y + 20, o.eyebrow.toUpperCase(), { size: 13, bold: true, cap: true, cls: o.accent ? 'ta' : 't3' }));
-  const ty = o.eyebrow ? y + 42 : y + (sub ? 24 : h / 2 + 5);
-  out.push(text(x + 12, ty, title, { size: 15, bold: true, cls: 't1' }));
-  if (sub) out.push(text(x + 12, ty + 20, sub, { size: 13, cls: 't2' }));
-  return out.join('\n');
+// How pre.dev works. These five are drawn like the figures on pre.dev's landing
+// page: one mono face, grayscale, structure from circles, hairlines and text.
+// A mono glyph is 0.6 of its size wide, so 13-unit text is 7.8 units a character.
+const CH = 7.8;
+const mt = (x, y, s, o = {}) => text(x, y, s, { size: 13, ...o });
+// A node: done (filled), run (ring with a dot), wait (dim ring).
+function dot(x, y, state = 'wait', r = 7) {
+  if (state === 'done') return circle(x, y, r, 'fa');
+  if (state === 'run') return `<circle cx="${x}" cy="${y}" r="${r}" class="lna" stroke-width="1.5"/>` + circle(x, y, 2.5, 'fa');
+  return `<circle cx="${x}" cy="${y}" r="${r}" class="ln" stroke-width="1.25"/>`;
 }
-function pill(x, y, label, kind) {
-  const w = label.length * 7.4 + 18;
-  const cls = kind === 'on' ? 'fa' : kind === 'soft' ? 'na' : 'n';
-  const tcls = kind === 'on' ? 'ton' : kind === 'soft' ? 'ta' : 't3';
-  return { w, markup: rect(x, y, w, 24, cls, 12) + text(x + w / 2, y + 16.5, label, { size: 13, bold: kind === 'on', cls: tcls, anchor: 'middle' }) };
+// An edge between two node centers, stopped short of both, with an arrowhead.
+function edge(x1, y1, x2, y2, lit = false, r = 7) {
+  const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+  return arrow([[x1 + ux * (r + 3), y1 + uy * (r + 3)], [x2 - ux * (r + 4), y2 - uy * (r + 4)]], { accent: lit, width: lit ? 1.5 : 1.25, size: 6 });
+}
+const figcap = (y, _n, s) => mt(PAD, y, `fig — ${s}`, { cls: 't3' });
+
+// The core harness: a model, the loop, and the three things the loop draws on.
+function harnessCore() {
+  const b = [];
+  let y = PAD + 16;
+  const cx = W / 2;
+  b.push(mt(cx, y, 'any model, open or closed', { cls: 't1', bold: true, anchor: 'middle' }));
+  b.push(line(cx, y + 10, cx, y + 34, 'ln', 1.25));
+  y += 62;
+  const X = [70, 203, 337, 470];
+  const steps = [['read', 'context'], ['choose', 'a step'], ['use', 'a tool'], ['check', 'the result']];
+  b.push(mt(PAD, y - 22, 'the loop', { cls: 't3' }));
+  steps.forEach(([t, sub], i) => {
+    b.push(dot(X[i], y, 'done'));
+    b.push(mt(X[i], y + 28, t, { cls: 't1', bold: true, anchor: 'middle' }));
+    b.push(mt(X[i], y + 46, sub, { cls: 't3', anchor: 'middle' }));
+    if (i < 3) b.push(edge(X[i], y, X[i + 1], y, true));
+  });
+  const ry = y + 68;
+  b.push(arrow([[X[3], y + 54], [X[3], ry], [X[0], ry], [X[0], y + 54]], { size: 6, width: 1.25 }));
+  b.push(mt(cx, ry + 18, 'until the work is proven done', { cls: 't3', anchor: 'middle' }));
+  y = ry + 44;
+  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
+  y += 28;
+  const cols = [
+    ['tools', ['files and shell', 'browser', 'web search', 'your mcp servers', 'your accounts', 'programs that', '  call tools']],
+    ['memory', ['your saved rules', 'the project graph', 'recall each step', 'search history', 'search documents']],
+    ['execution', ['a plan it keeps', 'a task graph', 'child agents', 'parallel sessions', 'local or cloud', 'verification']],
+  ];
+  const cw = (RIGHT - PAD) / 3;
+  cols.forEach(([t, items], i) => {
+    const x = PAD + i * cw;
+    b.push(mt(x, y, t, { cls: 't1', bold: true }));
+    items.forEach((it, n) => b.push(mt(x, y + 24 + n * 20, it, { cls: 't2' })));
+  });
+  y += 24 + 7 * 20 + 14;
+  b.push(figcap(y, 0, 'the harness: one loop, and what it draws on.'));
+  return {
+    h: y + 18, mono: true,
+    title: 'The core harness: a model, the loop, and its tools, memory, and execution',
+    desc: 'The core of pre.dev. Any model, open or closed, drives one loop: read context, choose a step, use a tool, check the result, and repeat until the work is proven done. The loop draws on three things. Tools: files and shell, a browser, web search, your MCP servers, your connected accounts, and programs that call tools. Memory: your saved rules, the project graph, recall on each step, and search over history and documents. Execution: a plan it keeps, a task graph, child agents, parallel sessions, local or cloud, and verification.',
+    body: b.join('\n'),
+  };
 }
 
-// The plan: goal, architecture, milestone, stories with a status each.
+// Fig. 1: the plan, every story with a status.
 function planTree() {
   const b = [];
-  let y = PAD + 6;
-  const rows = [
-    ['Goal', 'Team issue tracker', 0],
-    ['Architecture', 'web app, API, Postgres', 0],
-    ['Milestone', 'A working board', 0],
-  ];
-  rows.forEach(([k, v]) => {
-    b.push(eyebrow(PAD, y + 14, k));
-    b.push(text(PAD + 130, y + 14, v, { size: 15, bold: k === 'Goal', cls: 't1' }));
-    y += 30;
+  let y = PAD + 16;
+  [['goal', 'team issue tracker'], ['architecture', 'web app · api · postgres'], ['milestone', 'a working board']].forEach(([k, v], i) => {
+    b.push(mt(PAD, y, k, { cls: 't3' }));
+    b.push(mt(PAD + 15 * CH, y, v, { cls: 't1', bold: i === 0 }));
+    y += 24;
   });
   const stories = [
-    ['Create and move issues', 'works', 'on'],
-    ['Assign people', 'works', 'on'],
-    ['Filter by status', 'built, not checked', 'soft'],
-    ['Due dates', 'in progress', 'soft'],
-    ['Email reminders', 'planned', 'off'],
+    ['create and move issues', 'works', 'done'],
+    ['assign people', 'works', 'done'],
+    ['filter by status', 'built, not checked', 'run'],
+    ['due dates', 'in progress', 'run'],
+    ['email reminders', 'planned', 'wait'],
   ];
-  const railX = PAD + 138;
-  b.push(line(railX, y - 6, railX, y + stories.length * 38 - 22, 'rule', 2));
-  stories.forEach(([t, st, kind]) => {
-    b.push(line(railX, y + 12, railX + 14, y + 12, 'rule', 2));
-    b.push(text(railX + 22, y + 17, t, { size: 15, cls: 't1' }));
-    const p = pill(0, 0, st, kind);
-    b.push(pill(RIGHT - p.w, y, st, kind).markup);
-    y += 38;
+  const railX = PAD + 15 * CH + 6;
+  b.push(line(railX, y - 12, railX, y + (stories.length - 1) * 30 - 4, 'ln', 1.25));
+  stories.forEach(([t, st, state]) => {
+    b.push(line(railX, y - 4, railX + 18, y - 4, 'ln', 1.25));
+    b.push(dot(railX + 28, y - 4, state, 6));
+    b.push(mt(railX + 44, y, t, { cls: state === 'wait' ? 't3' : 't1' }));
+    b.push(mt(RIGHT, y, st, { cls: state === 'done' ? 't1' : 't3', bold: state === 'done', anchor: 'end' }));
+    y += 30;
   });
   y += 4;
-  const bw = RIGHT - PAD;
-  b.push(rect(PAD, y, bw, 10, 'soft', 5));
-  b.push(rect(PAD, y, bw * 0.4, 10, 'fa', 5));
-  b.push(rect(PAD + bw * 0.4 + 2, y, bw * 0.2 - 2, 10, 'na', 5));
-  b.push(text(PAD, y + 32, '3 of 5 built, 2 proven working, 1 building now', { size: 14, cls: 't2' }));
+  const cells = 40, cw = (RIGHT - PAD) / cells;
+  for (let i = 0; i < cells; i++) b.push(rect(PAD + i * cw, y, cw - 2, 8, i < 16 ? 'fa' : i < 24 ? 'ln' : 'soft', 0, i >= 16 && i < 24 ? ' stroke-width="1"' : ''));
+  y += 30;
+  b.push(mt(PAD, y, '3 of 5 built · 2 proven working · 1 building now', { cls: 't2' }));
+  y += 30;
+  b.push(figcap(y, 1, 'the plan: only a passing check marks a story works.'));
   return {
-    h: y + 46,
+    h: y + 18, mono: true,
     title: 'A project plan with a status on every story',
     desc: 'A plan tree: the goal (a team issue tracker), the architecture (web app, API, Postgres), one milestone (a working board), and five stories. Two stories work, proven by a check; one is built and not checked yet; one is in progress; one is planned. Progress reads 3 of 5 built, 2 proven working, 1 building now.',
     body: b.join('\n'),
   };
 }
 
-// Effort that fits: four requests, and the path each takes.
+// Fig. 2: four requests, and how far down the track each one goes.
 function effortPaths() {
   const b = [];
   const phases = ['answer', 'edit', 'task list', 'research', 'code', 'acceptance'];
   const asks = [
-    ['What does the retry helper do?', [0]],
-    ['Rename the Save button to Publish', [1]],
-    ['Add CSV export to the reports page', [2, 4]],
-    ['Add team billing with Stripe', [3, 4, 5]],
+    ['> what does the retry helper do?', [0]],
+    ['> rename the save button to publish', [1]],
+    ['> add csv export to the reports page', [2, 4]],
+    ['> add team billing with stripe', [3, 4, 5]],
   ];
-  let y = PAD;
-  asks.forEach(([q, on], i) => {
-    b.push(rect(PAD, y, RIGHT - PAD, 74, i === asks.length - 1 ? 'na' : 'n', 8));
-    b.push(text(PAD + 12, y + 24, q, { size: 15, bold: true, cls: 't1' }));
-    let x = PAD + 12;
+  const x0 = PAD + 30, step = (RIGHT - PAD - 70) / (phases.length - 1);
+  let y = PAD + 16;
+  asks.forEach(([q, on]) => {
+    b.push(mt(PAD, y, q, { cls: 't1', bold: true }));
+    const ty = y + 26;
+    b.push(line(x0, ty, x0 + step * (phases.length - 1), ty, 'rule', 1.25));
+    const lit = on.map(n => x0 + n * step);
+    if (lit.length > 1) b.push(line(lit[0], ty, lit[lit.length - 1], ty, 'lna', 1.5));
     phases.forEach((ph, n) => {
-      const p = pill(x, y + 38, ph, on.includes(n) ? 'on' : 'off');
-      b.push(p.markup);
-      x += p.w + 6;
+      const x = x0 + n * step, isOn = on.includes(n);
+      b.push(isOn ? circle(x, ty, 6, 'fa') : `<circle cx="${x}" cy="${ty}" r="4" class="bg" stroke-width="1.25"/>`);
+      b.push(mt(x, ty + 24, ph, { cls: isOn ? 't1' : 't3', bold: isOn, anchor: 'middle' }));
     });
-    y += 84;
+    y += 92;
   });
-  b.push(text(PAD, y + 12, 'More at stake, more planning and checking. You can override it.', { size: 14, cls: 't3' }));
+  y += 4;
+  b.push(figcap(y, 2, 'effort fits the task: more at stake, more planning.'));
   return {
-    h: y + 26,
+    h: y + 18, mono: true,
     title: 'How much planning four different requests get',
-    desc: 'Four requests and the path each takes. A question gets an answer only. Renaming a button is a direct edit. Adding CSV export gets a task list and then coding. Adding team billing with Stripe gets research, then coding, then an acceptance phase.',
+    desc: 'Four requests and the path each takes along a track of six phases: answer, edit, task list, research, code, acceptance. A question gets an answer only. Renaming a button is a direct edit. Adding CSV export gets a task list and then coding. Adding team billing with Stripe gets research, then coding, then an acceptance phase.',
     body: b.join('\n'),
   };
 }
 
-// Work as a graph: six steps in four waves.
+// Fig. 3: graph execution. Waves 1 and 2 are done, 3 is running, 4 waits.
 function taskGraph() {
   const b = [];
-  const colW = 156, gap = 16;
-  const X = c => PAD + c * (colW + gap);
-  const top = PAD + 28;
-  ['Wave 1', 'Wave 2', 'Wave 3'].forEach((l, c) => b.push(eyebrow(X(c), PAD + 12, l)));
+  const X = [70, 206, 342, 470];
+  const top = PAD + 16;
+  ['wave 1', 'wave 2', 'wave 3', 'wave 4'].forEach((l, i) => b.push(mt(X[i], top, l, { cls: 't3', anchor: 'middle' })));
+  const y1 = top + 78, y2 = top + 170, ym = (y1 + y2) / 2;
   const n = {
-    a: [0, top, 'Read the auth code', 'research'],
-    b: [0, top + 96, 'Read the data model', 'research'],
-    c: [1, top, 'Export endpoint', 'coding'],
-    d: [1, top + 96, 'Export button', 'coding'],
-    e: [2, top + 48, 'Run the flow', 'verification'],
+    a: [X[0], y1, 'read auth code', 'research', 'done'],
+    b: [X[0], y2, 'read data model', 'research', 'done'],
+    c: [X[1], y1, 'export endpoint', 'coding', 'done'],
+    d: [X[1], y2, 'export button', 'coding', 'done'],
+    e: [X[2], ym, 'run the flow', 'verification', 'run'],
+    f: [X[3], ym, 'read the diff', 'review', 'wait'],
   };
-  const edge = (f, t) => {
-    const [fc, fy] = n[f], [tc, ty] = n[t];
-    const x1 = X(fc) + colW, y1 = fy + 36, x2 = X(tc), y2 = ty + 36;
-    b.push(arrow([[x1, y1], [x1 + gap / 2, y1], [x1 + gap / 2, y2], [x2, y2]], { accent: true }));
-  };
-  [['a', 'c'], ['b', 'c'], ['b', 'd'], ['c', 'e'], ['d', 'e']].forEach(([f, t]) => edge(f, t));
-  for (const [c, y, t, role] of Object.values(n)) b.push(box(X(c), y, colW, 72, t, null, { eyebrow: role }));
-  const ry = top + 96 + 72 + 34;
-  b.push(arrow([[X(2) + colW / 2, n.e[1] + 72], [X(2) + colW / 2, ry]], { accent: true }));
-  b.push(box(X(2), ry, colW, 72, 'Read the diff', null, { eyebrow: 'review', accent: true }));
-  b.push(eyebrow(X(1), ry + 40, 'Wave 4', { anchor: 'start' }));
-  b.push(text(X(0), ry - 4, 'Steps in a wave run at the same time.', { size: 14, cls: 't2' }));
-  b.push(text(X(0), ry + 16, 'A step starts when its inputs are done.', { size: 14, cls: 't2' }));
+  [['a', 'c'], ['b', 'c'], ['b', 'd'], ['c', 'e'], ['d', 'e'], ['e', 'f']].forEach(([f, t]) =>
+    b.push(edge(n[f][0], n[f][1], n[t][0], n[t][1], n[f][4] === 'done')));
+  for (const [x, y, label, role, state] of Object.values(n)) {
+    b.push(dot(x, y, state));
+    const up = y === y1; // top-row labels sit above their node, clear of the edges
+    b.push(mt(x, up ? y - 36 : y + 28, label, { cls: state === 'wait' ? 't3' : 't1', bold: state === 'run', anchor: 'middle' }));
+    b.push(mt(x, up ? y - 18 : y + 46, role, { cls: 't3', anchor: 'middle' }));
+  }
+  let y = y2 + 84;
+  [[dot(PAD + 8, y - 4, 'done', 5), 'done'], [dot(PAD + 108, y - 4, 'run', 5), 'running'], [dot(PAD + 232, y - 4, 'wait', 5), 'waiting on its inputs']].forEach(([m, l], i) => {
+    b.push(m);
+    b.push(mt(PAD + [22, 122, 246][i], y, l, { cls: 't3' }));
+  });
+  y += 30;
+  b.push(figcap(y, 3, 'graph execution: independent steps run together.'));
   return {
-    h: ry + 72 + 18,
+    h: y + 18, mono: true,
     title: 'A task graph running in four waves',
-    desc: 'A task graph of six steps. Wave 1: two research steps run at the same time, reading the auth code and reading the data model. Wave 2: two coding steps run at the same time, the export endpoint (which needs both research steps) and the export button (which needs the data model). Wave 3: a verification step runs the flow once both coding steps are done. Wave 4: a review step reads the diff. A step starts when its inputs are done.',
+    desc: 'A task graph of six steps. Wave 1: two research steps run at the same time, reading the auth code and reading the data model. Wave 2: two coding steps run at the same time, the export endpoint (which needs both research steps) and the export button (which needs the data model). Wave 3: a verification step runs the flow once both coding steps are done; it is running now. Wave 4: a review step reads the diff and is waiting on verification. Independent steps run together, and a step starts when its inputs are done.',
     body: b.join('\n'),
   };
 }
 
-// Memory as a graph: saved rules on top, the project graph below, one recall path lit.
+// Fig. 4: saved rules on top, the project graph below, one recall path lit.
 function memoryGraph() {
   const b = [];
-  let y = PAD;
-  b.push(eyebrow(PAD, y + 12, 'Saved memory: rules you can read and edit'));
-  y += 24;
-  const third = (RIGHT - PAD - 16) / 3;
-  [['This project', 'everyone on it'], ['All my projects', 'only you'], ['Team', 'every member']].forEach(([t, sub], i) => {
-    b.push(box(PAD + i * (third + 8), y, third, 56, t, sub));
+  let y = PAD + 16;
+  b.push(mt(PAD, y, 'saved memory', { cls: 't3' }));
+  const cols = [['this project', 'everyone on it'], ['all my projects', 'only you'], ['team', 'every member']];
+  const cw = (RIGHT - PAD) / 3;
+  y += 26;
+  cols.forEach(([t, sub], i) => {
+    b.push(mt(PAD + i * cw, y, t, { cls: 't1', bold: true }));
+    b.push(mt(PAD + i * cw, y + 20, sub, { cls: 't3' }));
   });
-  y += 56 + 30;
-  b.push(eyebrow(PAD, y, 'The project graph: built by the agent as it works'));
-  y += 18;
+  y += 38;
+  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
+  y += 26;
+  b.push(mt(PAD, y, 'the project graph', { cls: 't3' }));
+  y += 14;
   const N = {
-    story: [60, y + 34, 'story: sign-in', 1, 'above'],
-    comp: [270, y + 24, 'component: AuthService', 1, 'above'],
-    commit: [470, y + 84, 'commit a41f', 0, 'below'],
-    dead: [120, y + 116, 'dead end: cookie sessions', 1, 'below'],
-    dec: [330, y + 128, 'decision: JWT in header', 1, 'below'],
-    bill: [60, y + 204, 'component: Billing', 0, 'above'],
-    pat: [250, y + 214, 'pattern: money in cents', 0, 'below'],
-    inv: [450, y + 196, 'story: invoices', 0, 'above'],
+    story: [36, y + 40, 'story: sign-in', 1, 'r'],
+    comp: [262, y + 22, 'component: AuthService', 1, 'r'],
+    commit: [500, y + 96, 'commit a41f', 0, 'bl'],
+    dead: [96, y + 128, 'dead end: cookie sessions', 1, 'b'],
+    dec: [344, y + 142, 'decision: jwt in header', 1, 'b'],
+    bill: [36, y + 222, 'component: Billing', 0, 'r'],
+    pat: [250, y + 240, 'pattern: money in cents', 0, 'b'],
+    inv: [500, y + 214, 'story: invoices', 0, 'l'],
   };
   const E = [['story', 'comp', 1], ['comp', 'dead', 1], ['comp', 'dec', 1], ['dead', 'dec', 1], ['comp', 'commit', 0], ['dec', 'commit', 0], ['bill', 'pat', 0], ['pat', 'inv', 0]];
-  E.forEach(([f, t, lit]) => b.push(line(N[f][0], N[f][1], N[t][0], N[t][1], lit ? 'lna' : 'ln', lit ? 2 : 1.5)));
+  E.forEach(([f, t, lit]) => b.push(line(N[f][0], N[f][1], N[t][0], N[t][1], lit ? 'lna' : 'rule', lit ? 1.5 : 1.25)));
   for (const [x, ny, label, lit, pos] of Object.values(N)) {
-    b.push(circle(x, ny, 6, lit ? 'fa' : 'n'));
-    const end = x > 400;
-    b.push(text(end ? x + 8 : x - 6, pos === 'below' ? ny + 24 : ny - 13, label, { size: 13, bold: !!lit, cls: lit ? 't1' : 't3', anchor: end ? 'end' : 'start' }));
+    b.push(dot(x, ny, lit ? 'done' : 'wait', 6));
+    const o = { cls: lit ? 't1' : 't3', bold: !!lit };
+    if (pos === 'r') b.push(mt(x + 14, ny - 12, label, o));
+    else if (pos === 'l') b.push(mt(x + 6, ny - 14, label, { ...o, anchor: 'end' }));
+    else if (pos === 'bl') b.push(mt(x + 6, ny + 26, label, { ...o, anchor: 'end' }));
+    else b.push(mt(x - 6, ny + 26, label, o));
   }
-  y += 256;
-  b.push(rect(PAD, y, RIGHT - PAD, 62, 'na', 8));
-  b.push(text(PAD + 12, y + 24, 'Asked: what did we try for sign-in?', { size: 14, bold: true, cls: 'ta' }));
-  b.push(text(PAD + 12, y + 46, 'Recalled: cookie sessions were dropped for a JWT in the header.', { size: 14, cls: 't2' }));
+  y += 290;
+  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
+  y += 26;
+  b.push(mt(PAD, y, '> what did we try for sign-in?', { cls: 't1', bold: true }));
+  y += 22;
+  b.push(mt(PAD, y, 'cookie sessions were dropped for a jwt in the header.', { cls: 't2' }));
+  y += 32;
+  b.push(figcap(y, 4, 'memory: a question walks the graph to its answer.'));
   return {
-    h: y + 62 + 12,
+    h: y + 18, mono: true,
     title: 'Saved memory and the project graph',
     desc: 'Two layers of memory. On top, saved memory in three kinds: this project (seen by everyone on it), all my projects (only you), and team (every member). Below, the project graph the agent builds as it works: a sign-in story linked to the AuthService component, which links to a dead end (cookie sessions), a decision (JWT in the header) and commit a41f; and a Billing component linked to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the dead end and the decision.',
     body: b.join('\n'),
   };
 }
 
-// Runs anywhere: one session, two places, the same plan and memory.
+// Fig. 5: one session, two places, driven from anywhere.
 function sessionPlaces() {
   const b = [];
-  const half = (RIGHT - PAD - 84) / 2;
-  const y = PAD;
-  const L = PAD, R = PAD + half + 84;
-  b.push(rect(L, y, half, 168, 'n', 8));
-  b.push(eyebrow(L + 12, y + 22, 'Local workspace'));
-  b.push(lines(L + 12, y + 48, ['your folder, through the CLI', 'your tools and credentials', 'asks before leaving it'], { size: 13, step: 19 }));
-  b.push(rect(R, y, half, 168, 'na', 8));
-  b.push(eyebrow(R + 12, y + 22, 'Cloud sandbox', { cls: 'ta' }));
-  b.push(lines(R + 12, y + 48, ['a clean machine per session', 'repo, dev server, database', 'sleeps when idle'], { size: 13, step: 19 }));
-  const sy = y + 122;
-  b.push(rect(R + 12, sy, half - 24, 30, 'fa', 15));
-  b.push(text(R + half / 2, sy + 20, 'session: wishlist', { size: 13, bold: true, cls: 'ton', anchor: 'middle' }));
-  b.push(rect(L + 12, sy, half - 24, 30, 'soft', 15));
-  b.push(arrow([[L + half + 8, sy + 9], [R - 8, sy + 9]], { accent: true }));
-  b.push(arrow([[R - 8, sy + 23], [L + half + 8, sy + 23]]));
-  b.push(text(PAD + half + 42, sy - 4, '/cloud', { size: 13, mono: true, cls: 'ta', anchor: 'middle' }));
-  b.push(text(PAD + half + 42, sy + 44, '/local', { size: 13, mono: true, cls: 't3', anchor: 'middle' }));
-  const by = y + 168 + 20;
-  b.push(rect(PAD, by, RIGHT - PAD, 50, 'n', 8));
-  b.push(text(PAD + 12, by + 21, 'The same plan, memory, and conversation in both places.', { size: 14, cls: 't1' }));
-  b.push(text(PAD + 12, by + 40, 'Follow it from the web, the terminal, or the API.', { size: 13, cls: 't2' }));
+  const y = PAD + 16;
+  const L = PAD, R = W / 2 + 14;
+  b.push(mt(L, y, 'local workspace', { cls: 't1', bold: true }));
+  ['your folder, via the cli', 'your tools and credentials', 'asks before leaving it'].forEach((l, i) => b.push(mt(L, y + 24 + i * 20, l, { cls: 't3' })));
+  b.push(mt(R, y, 'cloud sandbox', { cls: 't1', bold: true }));
+  ['a clean machine per session', 'repo, dev server, database', 'sleeps when idle'].forEach((l, i) => b.push(mt(R, y + 24 + i * 20, l, { cls: 't3' })));
+  const sy = y + 112;
+  const lx = L + 8, rx = R + 8;
+  b.push(dot(lx, sy, 'wait'));
+  b.push(dot(rx, sy, 'done'));
+  b.push(mt(rx + 16, sy + 4.5, 'session: wishlist', { cls: 't1', bold: true }));
+  b.push(arrow([[lx + 14, sy - 6], [rx - 14, sy - 6]], { accent: true, size: 6 }));
+  b.push(arrow([[rx - 14, sy + 6], [lx + 14, sy + 6]], { size: 6, width: 1.25 }));
+  b.push(mt((lx + rx) / 2, sy - 16, '/cloud', { cls: 't1', anchor: 'middle' }));
+  b.push(mt((lx + rx) / 2, sy + 26, '/local', { cls: 't3', anchor: 'middle' }));
+  let yy = sy + 52;
+  b.push(line(PAD, yy, RIGHT, yy, 'rule', 1.25));
+  yy += 26;
+  b.push(mt(PAD, yy, 'same plan · same memory · same conversation', { cls: 't2' }));
+  yy += 22;
+  b.push(mt(PAD, yy, 'drive it from: web · terminal · api · your phone', { cls: 't2' }));
+  yy += 32;
+  b.push(figcap(yy, 5, 'local or cloud: start on one, continue on the other.'));
   return {
-    h: by + 50 + 8,
+    h: yy + 18, mono: true,
     title: 'One session moving between a local workspace and a cloud sandbox',
-    desc: 'A session runs in one of two places. A local workspace is your folder through the CLI, with your toolchain and credentials, and it asks before leaving the folder. A cloud sandbox is a clean machine per session with the repository, a dev server and a database, which sleeps when idle and wakes on use. /cloud moves the session to the sandbox and /local brings it back. The plan, memory, and conversation are the same in both places, and you can follow the session from the web, the terminal, or the API.',
+    desc: 'A session runs in one of two places. A local workspace is your folder through the CLI, with your tools and credentials, and it asks before leaving the folder. A cloud sandbox is a clean machine per session with the repository, a dev server and a database, which sleeps when idle. /cloud moves the session to the sandbox and /local brings it back. The plan, memory, and conversation are the same in both places, and you can drive the session from the web, the terminal, the API, or your phone.',
     body: b.join('\n'),
   };
 }
 
 export default {
+  'harness-core': harnessCore,
   'plan-tree': planTree,
   'effort-paths': effortPaths,
   'task-graph': taskGraph,

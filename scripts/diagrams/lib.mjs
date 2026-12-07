@@ -3,31 +3,33 @@
 export const W = 540;
 export const PAD = 20;
 
+// Grayscale only, matching pre.dev's landing page: black or white ground, one
+// ink tone, one dim tone. Emphasis is ink on ground, never a hue.
 export const THEMES = {
   light: {
-    bg: '#fafafa', border: '#e5e5e5',
-    node: '#ffffff', nodeStroke: '#d4d4d4',
-    soft: '#f0f0f0',
-    t1: '#161616', t2: '#474747', t3: '#666666',
-    line: '#8f8f8f', rule: '#e3e3e3',
-    accent: '#315cbc', accentSoft: '#eaf0fc', accentText: '#2b52a8', onAccent: '#ffffff',
+    bg: '#ffffff', border: '#e2e2df',
+    node: '#ffffff', nodeStroke: '#b9b9b5',
+    soft: '#efefec',
+    t1: '#111110', t2: '#454542', t3: '#6b6b67',
+    line: '#8b8b87', rule: '#e2e2df',
+    accent: '#111110', accentSoft: '#f1f1ee', accentText: '#000000', onAccent: '#ffffff',
   },
   dark: {
-    bg: '#141416', border: '#2a2a2e',
-    node: '#1c1c1f', nodeStroke: '#3b3b41',
-    soft: '#232327',
-    t1: '#ededed', t2: '#bdbdbd', t3: '#9a9a9f',
-    line: '#76767d', rule: '#2c2c31',
-    accent: '#a9bff6', accentSoft: '#1f2940', accentText: '#b9ccf9', onAccent: '#0e0e10',
+    bg: '#000000', border: '#232326',
+    node: '#000000', nodeStroke: '#4a4a47',
+    soft: '#1a1a1a',
+    t1: '#e8e6e1', t2: '#b5b3ae', t3: '#8b8b87',
+    line: '#6f6f6b', rule: '#2a2a28',
+    accent: '#e8e6e1', accentSoft: '#161616', accentText: '#ffffff', onAccent: '#000000',
   },
 };
 
 const SANS = `Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
-const MONO = `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace`;
+const MONO = `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace`;
 
-export function style(t) {
+export function style(t, mono = false) {
   return [
-    `text{font-family:${SANS}}`,
+    `text{font-family:${mono ? MONO : SANS}}`,
     `.m{font-family:${MONO}}`,
     `.b{font-weight:600}`,
     `.cap{letter-spacing:.07em}`,
@@ -122,16 +124,16 @@ export function eyebrow(x, y, s, o = {}) {
   return text(x, y, s.toUpperCase(), { size: 13, bold: true, cap: true, cls: o.cls || 't3', anchor: o.anchor });
 }
 
-export function doc({ w = W, h, title, desc, body }, themeName) {
+export function doc({ w = W, h, title, desc, body, mono = false }, themeName) {
   const t = THEMES[themeName];
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${esc(title)}</title>`,
     `<desc id="desc">${esc(desc)}</desc>`,
     `<style>`,
-    style(t),
+    style(t, mono),
     `</style>`,
-    rect(0.5, 0.5, w - 1, h - 1, 'bg', 12),
+    rect(0.5, 0.5, w - 1, h - 1, 'bg', mono ? 2 : 12),
     body,
     `</svg>`,
     '',

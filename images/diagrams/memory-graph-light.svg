@@ -1,65 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="478" viewBox="0 0 540 478" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="528" viewBox="0 0 540 528" role="img" aria-labelledby="title desc">
 <title id="title">Saved memory and the project graph</title>
 <desc id="desc">Two layers of memory. On top, saved memory in three kinds: this project (seen by everyone on it), all my projects (only you), and team (every member). Below, the project graph the agent builds as it works: a sign-in story linked to the AuthService component, which links to a dead end (cookie sessions), a decision (JWT in the header) and commit a41f; and a Billing component linked to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the dead end and the decision.</desc>
 <style>
-text{font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif}
-.m{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
 .b{font-weight:600}
 .cap{letter-spacing:.07em}
-.bg{fill:#fafafa;stroke:#e5e5e5}
-.n{fill:#ffffff;stroke:#d4d4d4}
-.na{fill:#eaf0fc;stroke:#315cbc}
-.soft{fill:#f0f0f0}
-.fa{fill:#315cbc}
-.fsa{fill:#eaf0fc}
-.t1{fill:#161616}
-.t2{fill:#474747}
-.t3{fill:#666666}
-.ta{fill:#2b52a8}
+.bg{fill:#ffffff;stroke:#e2e2df}
+.n{fill:#ffffff;stroke:#b9b9b5}
+.na{fill:#f1f1ee;stroke:#111110}
+.soft{fill:#efefec}
+.fa{fill:#111110}
+.fsa{fill:#f1f1ee}
+.t1{fill:#111110}
+.t2{fill:#454542}
+.t3{fill:#6b6b67}
+.ta{fill:#000000}
 .ton{fill:#ffffff}
-.ln{fill:none;stroke:#8f8f8f}
-.lna{fill:none;stroke:#315cbc}
-.hd{fill:#8f8f8f}
-.hda{fill:#315cbc}
-.rule{fill:none;stroke:#e3e3e3}
+.ln{fill:none;stroke:#8b8b87}
+.lna{fill:none;stroke:#111110}
+.hd{fill:#8b8b87}
+.hda{fill:#111110}
+.rule{fill:none;stroke:#e2e2df}
 </style>
-<rect x="0.5" y="0.5" width="539" height="477" rx="12" class="bg"/>
-<text x="20" y="32" font-size="13" class="t3 b cap">SAVED MEMORY: RULES YOU CAN READ AND EDIT</text>
-<rect x="20" y="44" width="161.3" height="56" rx="8" class="n"/>
-<text x="32" y="68" font-size="15" class="t1 b">This project</text>
-<text x="32" y="88" font-size="13" class="t2">everyone on it</text>
-<rect x="189.3" y="44" width="161.3" height="56" rx="8" class="n"/>
-<text x="201.3" y="68" font-size="15" class="t1 b">All my projects</text>
-<text x="201.3" y="88" font-size="13" class="t2">only you</text>
-<rect x="358.7" y="44" width="161.3" height="56" rx="8" class="n"/>
-<text x="370.7" y="68" font-size="15" class="t1 b">Team</text>
-<text x="370.7" y="88" font-size="13" class="t2">every member</text>
-<text x="20" y="130" font-size="13" class="t3 b cap">THE PROJECT GRAPH: BUILT BY THE AGENT AS IT WORKS</text>
-<path d="M60 182L270 172" class="lna" stroke-width="2"/>
-<path d="M270 172L120 264" class="lna" stroke-width="2"/>
-<path d="M270 172L330 276" class="lna" stroke-width="2"/>
-<path d="M120 264L330 276" class="lna" stroke-width="2"/>
-<path d="M270 172L470 232" class="ln" stroke-width="1.5"/>
-<path d="M330 276L470 232" class="ln" stroke-width="1.5"/>
-<path d="M60 352L250 362" class="ln" stroke-width="1.5"/>
-<path d="M250 362L450 344" class="ln" stroke-width="1.5"/>
-<circle cx="60" cy="182" r="6" class="fa"/>
-<text x="54" y="169" font-size="13" class="t1 b">story: sign-in</text>
-<circle cx="270" cy="172" r="6" class="fa"/>
-<text x="264" y="159" font-size="13" class="t1 b">component: AuthService</text>
-<circle cx="470" cy="232" r="6" class="n"/>
-<text x="478" y="256" font-size="13" class="t3" text-anchor="end">commit a41f</text>
-<circle cx="120" cy="264" r="6" class="fa"/>
-<text x="114" y="288" font-size="13" class="t1 b">dead end: cookie sessions</text>
-<circle cx="330" cy="276" r="6" class="fa"/>
-<text x="324" y="300" font-size="13" class="t1 b">decision: JWT in header</text>
-<circle cx="60" cy="352" r="6" class="n"/>
-<text x="54" y="339" font-size="13" class="t3">component: Billing</text>
-<circle cx="250" cy="362" r="6" class="n"/>
-<text x="244" y="386" font-size="13" class="t3">pattern: money in cents</text>
-<circle cx="450" cy="344" r="6" class="n"/>
-<text x="458" y="331" font-size="13" class="t3" text-anchor="end">story: invoices</text>
-<rect x="20" y="404" width="500" height="62" rx="8" class="na"/>
-<text x="32" y="428" font-size="14" class="ta b">Asked: what did we try for sign-in?</text>
-<text x="32" y="450" font-size="14" class="t2">Recalled: cookie sessions were dropped for a JWT in the header.</text>
+<rect x="0.5" y="0.5" width="539" height="527" rx="2" class="bg"/>
+<text x="20" y="36" font-size="13" class="t3">saved memory</text>
+<text x="20" y="62" font-size="13" class="t1 b">this project</text>
+<text x="20" y="82" font-size="13" class="t3">everyone on it</text>
+<text x="186.7" y="62" font-size="13" class="t1 b">all my projects</text>
+<text x="186.7" y="82" font-size="13" class="t3">only you</text>
+<text x="353.3" y="62" font-size="13" class="t1 b">team</text>
+<text x="353.3" y="82" font-size="13" class="t3">every member</text>
+<path d="M20 100L520 100" class="rule" stroke-width="1.25"/>
+<text x="20" y="126" font-size="13" class="t3">the project graph</text>
+<path d="M36 180L262 162" class="lna" stroke-width="1.5"/>
+<path d="M262 162L96 268" class="lna" stroke-width="1.5"/>
+<path d="M262 162L344 282" class="lna" stroke-width="1.5"/>
+<path d="M96 268L344 282" class="lna" stroke-width="1.5"/>
+<path d="M262 162L500 236" class="rule" stroke-width="1.25"/>
+<path d="M344 282L500 236" class="rule" stroke-width="1.25"/>
+<path d="M36 362L250 380" class="rule" stroke-width="1.25"/>
+<path d="M250 380L500 354" class="rule" stroke-width="1.25"/>
+<circle cx="36" cy="180" r="6" class="fa"/>
+<text x="50" y="168" font-size="13" class="t1 b">story: sign-in</text>
+<circle cx="262" cy="162" r="6" class="fa"/>
+<text x="276" y="150" font-size="13" class="t1 b">component: AuthService</text>
+<circle cx="500" cy="236" r="6" class="ln" stroke-width="1.25"/>
+<text x="506" y="262" font-size="13" class="t3" text-anchor="end">commit a41f</text>
+<circle cx="96" cy="268" r="6" class="fa"/>
+<text x="90" y="294" font-size="13" class="t1 b">dead end: cookie sessions</text>
+<circle cx="344" cy="282" r="6" class="fa"/>
+<text x="338" y="308" font-size="13" class="t1 b">decision: jwt in header</text>
+<circle cx="36" cy="362" r="6" class="ln" stroke-width="1.25"/>
+<text x="50" y="350" font-size="13" class="t3">component: Billing</text>
+<circle cx="250" cy="380" r="6" class="ln" stroke-width="1.25"/>
+<text x="244" y="406" font-size="13" class="t3">pattern: money in cents</text>
+<circle cx="500" cy="354" r="6" class="ln" stroke-width="1.25"/>
+<text x="506" y="340" font-size="13" class="t3" text-anchor="end">story: invoices</text>
+<path d="M20 430L520 430" class="rule" stroke-width="1.25"/>
+<text x="20" y="456" font-size="13" class="t1 b">&gt; what did we try for sign-in?</text>
+<text x="20" y="478" font-size="13" class="t2">cookie sessions were dropped for a jwt in the header.</text>
+<text x="20" y="510" font-size="13" class="t3">fig — memory: a question walks the graph to its answer.</text>
 </svg>
