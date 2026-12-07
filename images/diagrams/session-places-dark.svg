@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="298" viewBox="0 0 540 298" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="130" viewBox="0 0 540 130" role="img" aria-labelledby="title desc">
 <title id="title">One session moving between a local workspace and a cloud sandbox</title>
-<desc id="desc">A session runs in one of two places. A local workspace is your folder through the CLI, with your tools and credentials, and it asks before leaving the folder. A cloud sandbox is a clean machine per session with the repository, a dev server and a database, which sleeps when idle. /cloud moves the session to the sandbox and /local brings it back. The plan, memory, and conversation are the same in both places, and you can drive the session from the web, the terminal, the API, or your phone.</desc>
+<desc id="desc">A session runs in one of two places: a local workspace, which is your folder, or a cloud sandbox. /cloud moves the session to the sandbox and /local brings it back.</desc>
 <style>
 text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
 .m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
@@ -23,24 +23,15 @@ text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, 
 .hda{fill:#e8e6e1}
 .rule{fill:none;stroke:#2a2a28}
 </style>
-<rect x="0.5" y="0.5" width="539" height="297" rx="2" class="bg"/>
-<text x="20" y="36" font-size="13" class="t1 b">local workspace</text>
-<text x="20" y="60" font-size="13" class="t3">your folder, via the cli</text>
-<text x="20" y="80" font-size="13" class="t3">your tools and credentials</text>
-<text x="20" y="100" font-size="13" class="t3">asks before leaving it</text>
-<text x="284" y="36" font-size="13" class="t1 b">cloud sandbox</text>
-<text x="284" y="60" font-size="13" class="t3">a clean machine per session</text>
-<text x="284" y="80" font-size="13" class="t3">repo, dev server, database</text>
-<text x="284" y="100" font-size="13" class="t3">sleeps when idle</text>
-<circle cx="28" cy="148" r="7" class="ln" stroke-width="1.25"/>
-<circle cx="292" cy="148" r="7" class="fa"/>
-<text x="308" y="152.5" font-size="13" class="t1 b">session: wishlist</text>
-<path d="M42 142L273 142" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M278 142L272 145.3L272 138.7Z" class="hda"/>
-<path d="M278 154L47 154" class="ln" stroke-width="1.25" stroke-linejoin="round"/><path d="M42 154L48 150.7L48 157.3Z" class="hd"/>
-<text x="160" y="132" font-size="13" class="t1" text-anchor="middle">/cloud</text>
-<text x="160" y="174" font-size="13" class="t3" text-anchor="middle">/local</text>
-<path d="M20 200L520 200" class="rule" stroke-width="1.25"/>
-<text x="20" y="226" font-size="13" class="t2">same plan · same memory · same conversation</text>
-<text x="20" y="248" font-size="13" class="t2">drive it from: web · terminal · api · your phone</text>
-<text x="20" y="280" font-size="13" class="t3">fig — local or cloud: start on one, continue on the other.</text>
+<rect x="0.5" y="0.5" width="539" height="129" rx="2" class="bg"/>
+<text x="110" y="38" font-size="13" class="t1 b" text-anchor="middle">local workspace</text>
+<text x="430" y="38" font-size="13" class="t1 b" text-anchor="middle">cloud sandbox</text>
+<circle cx="110" cy="82" r="7" class="ln" stroke-width="1.25"/>
+<circle cx="430" cy="82" r="7" class="fa"/>
+<path d="M124 76L411 76" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M416 76L410 79.3L410 72.7Z" class="hda"/>
+<path d="M416 88L129 88" class="ln" stroke-width="1.25" stroke-linejoin="round"/><path d="M124 88L130 84.7L130 91.3Z" class="hd"/>
+<text x="270" y="66" font-size="13" class="t1" text-anchor="middle">/cloud</text>
+<text x="270" y="108" font-size="13" class="t3" text-anchor="middle">/local</text>
+<text x="110" y="112" font-size="13" class="t3" text-anchor="middle">your folder</text>
+<text x="430" y="112" font-size="13" class="t1" text-anchor="middle">the session</text>
 </svg>

@@ -461,6 +461,12 @@
             ]
           },
           {
+            "group": "Reference",
+            "pages": [
+              "coding-agent/slash-commands"
+            ]
+          },
+          {
             "group": "What's new",
             "pages": [
               "changelog"

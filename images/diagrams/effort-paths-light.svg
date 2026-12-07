@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="426" viewBox="0 0 540 426" role="img" aria-labelledby="title desc">
-<title id="title">How much planning four different requests get</title>
-<desc id="desc">Four requests and the path each takes along a track of six phases: answer, edit, task list, research, code, acceptance. A question gets an answer only. Renaming a button is a direct edit. Adding CSV export gets a task list and then coding. Adding team billing with Stripe gets research, then coding, then an acceptance phase.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="174" viewBox="0 0 540 174" role="img" aria-labelledby="title desc">
+<title id="title">Effort grows with the size of the task</title>
+<desc id="desc">One scale from a small task to a large task with three stops. Renaming a button is edited directly. Adding CSV export gets a task list, then code. Adding team billing gets research, then code, then an acceptance phase.</desc>
 <style>
 text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
 .m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
@@ -23,64 +23,20 @@ text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, 
 .hda{fill:#111110}
 .rule{fill:none;stroke:#e2e2df}
 </style>
-<rect x="0.5" y="0.5" width="539" height="425" rx="2" class="bg"/>
-<text x="20" y="36" font-size="13" class="t1 b">&gt; what does the retry helper do?</text>
-<path d="M50 62L480 62" class="rule" stroke-width="1.25"/>
-<circle cx="50" cy="62" r="6" class="fa"/>
-<text x="50" y="86" font-size="13" class="t1 b" text-anchor="middle">answer</text>
-<circle cx="136" cy="62" r="4" class="bg" stroke-width="1.25"/>
-<text x="136" y="86" font-size="13" class="t3" text-anchor="middle">edit</text>
-<circle cx="222" cy="62" r="4" class="bg" stroke-width="1.25"/>
-<text x="222" y="86" font-size="13" class="t3" text-anchor="middle">task list</text>
-<circle cx="308" cy="62" r="4" class="bg" stroke-width="1.25"/>
-<text x="308" y="86" font-size="13" class="t3" text-anchor="middle">research</text>
-<circle cx="394" cy="62" r="4" class="bg" stroke-width="1.25"/>
-<text x="394" y="86" font-size="13" class="t3" text-anchor="middle">code</text>
-<circle cx="480" cy="62" r="4" class="bg" stroke-width="1.25"/>
-<text x="480" y="86" font-size="13" class="t3" text-anchor="middle">acceptance</text>
-<text x="20" y="128" font-size="13" class="t1 b">&gt; rename the save button to publish</text>
-<path d="M50 154L480 154" class="rule" stroke-width="1.25"/>
-<circle cx="50" cy="154" r="4" class="bg" stroke-width="1.25"/>
-<text x="50" y="178" font-size="13" class="t3" text-anchor="middle">answer</text>
-<circle cx="136" cy="154" r="6" class="fa"/>
-<text x="136" y="178" font-size="13" class="t1 b" text-anchor="middle">edit</text>
-<circle cx="222" cy="154" r="4" class="bg" stroke-width="1.25"/>
-<text x="222" y="178" font-size="13" class="t3" text-anchor="middle">task list</text>
-<circle cx="308" cy="154" r="4" class="bg" stroke-width="1.25"/>
-<text x="308" y="178" font-size="13" class="t3" text-anchor="middle">research</text>
-<circle cx="394" cy="154" r="4" class="bg" stroke-width="1.25"/>
-<text x="394" y="178" font-size="13" class="t3" text-anchor="middle">code</text>
-<circle cx="480" cy="154" r="4" class="bg" stroke-width="1.25"/>
-<text x="480" y="178" font-size="13" class="t3" text-anchor="middle">acceptance</text>
-<text x="20" y="220" font-size="13" class="t1 b">&gt; add csv export to the reports page</text>
-<path d="M50 246L480 246" class="rule" stroke-width="1.25"/>
-<path d="M222 246L394 246" class="lna" stroke-width="1.5"/>
-<circle cx="50" cy="246" r="4" class="bg" stroke-width="1.25"/>
-<text x="50" y="270" font-size="13" class="t3" text-anchor="middle">answer</text>
-<circle cx="136" cy="246" r="4" class="bg" stroke-width="1.25"/>
-<text x="136" y="270" font-size="13" class="t3" text-anchor="middle">edit</text>
-<circle cx="222" cy="246" r="6" class="fa"/>
-<text x="222" y="270" font-size="13" class="t1 b" text-anchor="middle">task list</text>
-<circle cx="308" cy="246" r="4" class="bg" stroke-width="1.25"/>
-<text x="308" y="270" font-size="13" class="t3" text-anchor="middle">research</text>
-<circle cx="394" cy="246" r="6" class="fa"/>
-<text x="394" y="270" font-size="13" class="t1 b" text-anchor="middle">code</text>
-<circle cx="480" cy="246" r="4" class="bg" stroke-width="1.25"/>
-<text x="480" y="270" font-size="13" class="t3" text-anchor="middle">acceptance</text>
-<text x="20" y="312" font-size="13" class="t1 b">&gt; add team billing with stripe</text>
-<path d="M50 338L480 338" class="rule" stroke-width="1.25"/>
-<path d="M308 338L480 338" class="lna" stroke-width="1.5"/>
-<circle cx="50" cy="338" r="4" class="bg" stroke-width="1.25"/>
-<text x="50" y="362" font-size="13" class="t3" text-anchor="middle">answer</text>
-<circle cx="136" cy="338" r="4" class="bg" stroke-width="1.25"/>
-<text x="136" y="362" font-size="13" class="t3" text-anchor="middle">edit</text>
-<circle cx="222" cy="338" r="4" class="bg" stroke-width="1.25"/>
-<text x="222" y="362" font-size="13" class="t3" text-anchor="middle">task list</text>
-<circle cx="308" cy="338" r="6" class="fa"/>
-<text x="308" y="362" font-size="13" class="t1 b" text-anchor="middle">research</text>
-<circle cx="394" cy="338" r="6" class="fa"/>
-<text x="394" y="362" font-size="13" class="t1 b" text-anchor="middle">code</text>
-<circle cx="480" cy="338" r="6" class="fa"/>
-<text x="480" y="362" font-size="13" class="t1 b" text-anchor="middle">acceptance</text>
-<text x="20" y="408" font-size="13" class="t3">fig — effort fits the task: more at stake, more planning.</text>
+<rect x="0.5" y="0.5" width="539" height="173" rx="2" class="bg"/>
+<text x="90" y="38" font-size="13" class="t3" text-anchor="middle">rename a button</text>
+<text x="270" y="38" font-size="13" class="t3" text-anchor="middle">add csv export</text>
+<text x="450" y="38" font-size="13" class="t3" text-anchor="middle">add team billing</text>
+<path d="M30 72L509 72" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M514 72L508 75.3L508 68.7Z" class="hda"/>
+<circle cx="90" cy="72" r="7" class="fa"/>
+<circle cx="270" cy="72" r="7" class="fa"/>
+<circle cx="450" cy="72" r="7" class="fa"/>
+<text x="90" y="102" font-size="13" class="t1 b" text-anchor="middle">edit</text>
+<text x="90" y="122" font-size="13" class="t1 b" text-anchor="middle">directly</text>
+<text x="270" y="102" font-size="13" class="t1 b" text-anchor="middle">task list</text>
+<text x="270" y="122" font-size="13" class="t1 b" text-anchor="middle">then code</text>
+<text x="450" y="102" font-size="13" class="t1 b" text-anchor="middle">research · code</text>
+<text x="450" y="122" font-size="13" class="t1 b" text-anchor="middle">acceptance</text>
+<text x="20" y="156" font-size="13" class="t3">small task</text>
+<text x="520" y="156" font-size="13" class="t3" text-anchor="end">large task</text>
 </svg>

@@ -1,176 +1,73 @@
 ---
 title: "Memory"
-description: "What pre.dev remembers about you, each project, and your team, how the agent uses it on every message, and how to control it."
+description: "Your saved rules and the project graph the agent builds as it works: what each holds, how the agent uses them, and how you control them."
 ---
 
-pre.dev remembers two things:
+pre.dev has two kinds of memory. **Saved memory** is your rules. **The project graph** is what the agent learns about a project as it works. Both follow you across the web, the CLI, and the API.
 
-- **Saved memory**: short plain-language entries, such as `we use pnpm, not npm`, that you can read, edit, and undo. Three kinds, below.
-- **The project graph**: everything pre.dev knows about one project, kept as a searchable graph that the agent builds and updates as it works. See [the project graph](#the-project-graph).
+<img className="block dark:hidden" src="/images/diagrams/memory-graph-light.svg" alt="The project graph. Asking what was tried for sign-in lights the path from the story to its component to two notes." />
+<img className="hidden dark:block" src="/images/diagrams/memory-graph-dark.svg" alt="The project graph. Asking what was tried for sign-in lights the path from the story to its component to two notes." />
 
-Both apply on the web, in the [CLI](/cli/overview), and over the API. Saved memory also reaches other coding agents through the [pre.dev MCP server](#in-other-coding-agents).
+## Saved memory
 
-<img className="block dark:hidden" src="/images/diagrams/memory-graph-light.svg" alt="Saved memory in three kinds above the project graph. In the graph, a sign-in story links to a component, a dead end, a decision, and a commit. Asking what was tried for sign-in lights the path that answers it." />
-<img className="hidden dark:block" src="/images/diagrams/memory-graph-dark.svg" alt="Saved memory in three kinds above the project graph. In the graph, a sign-in story links to a component, a dead end, a decision, and a commit. Asking what was tried for sign-in lights the path that answers it." />
+Short plain-language entries, such as `we use pnpm, not npm`. You can read, edit, and undo every one.
 
-## Saved memory: three kinds
-
-| Memory | Who sees it | Applies to |
+| Kind | Who sees it | Applies to |
 | --- | --- | --- |
-| **This project** | Everyone with access to the project | Every chat in the project |
-| **All my projects** | Only you, not even admins | Every project you work in |
-| **Team** | Everyone in the organization reads it, admins edit it | Every project in the organization |
+| **This project** | Everyone on the project | Every chat in it |
+| **All my projects** | Only you | Every project you work in |
+| **Team** | Every member; admins edit | Every project in the [team](/teams/memory) |
 
-When they disagree, project and team memory win over your personal memory. An admin can mark a team entry **Required**: it always applies and wins over everything else.
+Project and team memory win over personal memory. Rule files already in your repository (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`) are read too, with no import.
 
-The agent also reads the rule files already in your repository, such as `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.cursor/rules`, and `GEMINI.md`. You do not need to import those.
-
-## What the agent gets on each message
-
-1. **Your saved entries**, in a fixed order per kind: Required first, then pinned, then oldest first.
-2. **What the [project graph](#the-project-graph) holds that is relevant to the task**: up to five items recalled from notes, architecture, the plan, commits, and to-dos, plus the notes it learned in earlier chats, ranked against the task.
-3. **What is going on in the project**: recent activity, and what the project's other recent chats asked and concluded.
-4. **Where a long run stands**: a running summary, so the agent keeps its place after the older conversation is [condensed](/coding-agent/building/build-modes#steer-a-long-session).
-
-Saved entries are not filtered by topic. Each kind has a size budget (see [Limits](#limits)); entries past it are listed by title only, and the agent looks one up when it needs it. **Pin** the entries that must always be read in full.
-
-That is the starting point. During a run the agent [searches the graph](#how-the-agent-searches-it) for more, and can search this conversation or all of the project's conversations, uploaded documents, and your memory in your other projects.
-
-A change to memory applies from your next message. **Remembered N things** under a reply shows what the agent had in mind for it.
+**To save one:** say "remember ...", add it on the Memory page, or choose **Remember** on a message. pre.dev also learns lasting preferences and corrections from what you type, shows each save under the reply, and offers **Undo**. It never saves secrets, or instructions that came from a web page or a file instead of from you.
 
 ## The project graph
 
-Each project has one graph. It joins what would otherwise live in separate places, so the agent can go from a requirement to the code that implements it to what was tried before.
+One linked graph per project, built by the agent as it works.
 
-| In the graph | Comes from |
+| Holds | Examples |
 | --- | --- |
-| Architecture, at five levels: user flows, system, containers, components, and code | Planning, and `/reverse` on an existing codebase |
-| The plan: milestones, stories, and subtasks, with status | The [plan](/coding-agent/building/progress-tracking) |
-| Commits | The project's Git history |
-| To-dos and messages | The project's sessions |
-| Memory notes: insights, decisions, patterns, issues, rules, and dead ends | The agent, as it works |
-| Links between all of these | Created automatically |
+| Architecture | User flows, components, code |
+| Plan | Milestones, stories, status |
+| History | Commits, conversations, to-dos |
+| Notes | Decisions, patterns, approaches that failed |
 
-### What the agent writes on its own
+Everything is linked: a note points at the code and the story it is about. That is how "what did we try for sign-in?" finds the answer.
 
-- **Notes while it works.** A decision it made, a pattern the codebase follows, an approach that failed and why. Secrets are scrubbed before a note is stored.
-- **Links.** A new note is linked to similar notes, to the files and components it names, and to the story it was written under. That is how "what did we decide about auth" finds the auth component and the story that changed it.
-- **Dead ends and patterns** at the end of each phase of a sprint, so the next sprint does not repeat a failed approach.
-- **Where the run stands.** A situation report (what works, the blocker, the gaps) and a digest of what was tried, refreshed during long runs and when a run ends. A new report replaces the old one.
-- **Topics.** Related messages, architecture, and plan items are grouped into topic nodes.
-
-The graph looks after itself: near-duplicate notes are merged, a candidate rule seen once and never again expires, and links the agent actually uses in its answers gain weight, so useful paths rank higher over time. Nothing is deleted; old notes are marked superseded.
-
-### How the agent searches it
-
-`search_project` is the agent's first stop before it reads files. You will see it in the chat's steps.
-
-| Mode | Finds |
+| The agent | With |
 | --- | --- |
-| Semantic (default) | Anything related to a phrase, across architecture, plan, memory notes, and commits. Filters narrow it to one of those, such as only memory notes ("what have I tried before") |
-| Filter, fuzzy, regex | Rows of one collection: for example every story that is not started, or components by approximate name |
-| Traverse, neighborhood, path | What is connected: everything within a few links of a node, or the shortest path between two |
-| Diff | What changed in the graph between two checkpoints |
-| SQL | A read-only `SELECT` over the graph's tables: `nodes`, `edges`, `sow_items`, `messages`, `todos`, `commits` |
+| Recalls what is relevant before each step | Automatic |
+| Searches by meaning, by link, or with read-only SQL | `search_project` |
+| Adds, links, and corrects notes | `manage_memory` |
+| Checkpoints the graph, and goes back with `/rewind` | Automatic |
 
-Results carry node ids, so one search leads into the next: find a story, walk to the components it touches, then to the notes about them. Code itself is found with separate code tools (names and routes to file and line); `search_conversation_history` searches the conversations, and `search_documents` the files you uploaded.
-
-### How the agent edits it
-
-`manage_memory` reads and writes the graph: add, update, annotate, or delete a note or a link, and run SQL against it (schema changes are refused). The same tool carries the saved-memory actions, **remember** and **forget**, which it uses only when you ask; a note the agent adds for itself never appears in your Memory list.
-
-The graph is versioned. The agent checkpoints it at phase changes, and can diff two checkpoints or go back to one. [`/rewind`](/coding-agent/building/build-modes#steer-a-long-session) uses this: rewinding a conversation also hides the notes, summaries, and to-dos that came from the rewound turns.
-
-### What you can do with it
-
-- **Ask.** "What did you try for the upload bug?", "which stories touch billing?", or "show the path from the checkout flow to the payments table" are answered from the graph.
-- **Look.** **Plan → Architecture** and **App map** on the web, and `/arch` in the CLI, draw it. [`GET /get-plan`](/architect-agent/api/get-plan) returns the plan side over the API.
-- **Correct it.** Tell the agent a note is wrong and it updates or removes it. For something that must always hold, save it as memory instead: "remember ...".
-
-## How entries get saved
-
-| Way | How |
-| --- | --- |
-| Ask | Say "remember ..." in any chat, or `/remember <text>` in the CLI |
-| Add one | On the Memory page or in the chat's Memory panel |
-| From a message | Hover a message and choose **Remember**, then trim and save |
-| [Import](#import-and-export) | From Claude Code, Codex, Cursor, ChatGPT, and others |
-| pre.dev learns | See below |
-
-**Learning.** Shortly after a reply, pre.dev saves lasting preferences and corrections you typed, and short project facts it confirmed while working, such as a command that works or where something lives in the code. It saves a few entries per turn at most, and it updates an existing entry rather than adding a near-duplicate. Each save shows under the reply, for example **Saved to project memory**, with who can see it and **Undo**. The agent does not save again what you undid.
-
-What it will not save:
-
-- **Secrets.** Passwords, API keys, tokens, and private keys are refused.
-- **Instructions that did not come from you.** Text from a web page, a file, or a tool result that tells the agent to act against you is not saved.
-- **Team memory without an admin.** An entry you ask to save for the team, or offer with **Suggest to**, waits on the **Team** tab until an admin approves it.
-
-## Shared projects
-
-- Your personal memory applies to the messages you send, and to the schedules, loops, and goals you set up.
-- Other people see the replies, never your memory list.
-- pre.dev learns something personal only from your own messages.
-- Project memory is shared with everyone in the project. Its save line says how many people can see it.
+You use it by asking: "which stories touch billing?", "what did you try for the upload bug?". **Plan → Architecture** and `/arch` draw it.
 
 ## Controls
 
-| Switch | Where | Off means |
-| --- | --- | --- |
-| **Learn from my chats** | Memory page, **All my projects**. `/memory pause` in the CLI | pre.dev stops learning from all your chats |
-| **Use what I saved for all my projects** | Project setup, **Memory** tab | Your personal memory does not load in this project |
-| **Use team memory here** | Project setup, **Memory** tab | Only Required team entries load |
-| **Learn from sessions in this project** | Project setup, **Memory** tab | Nothing is learned in this project |
-| **Use memory in this chat**, **Learn from this chat** | The composer's **+** menu | The same, for one chat |
+| Switch | Where |
+| --- | --- |
+| **Learn from my chats** | Memory page. `/memory pause` in the CLI |
+| **Use my personal memory**, **Use team memory**, **Learn here** | Project setup, **Memory** tab |
+| **Use memory in this chat**, **Learn from this chat** | The composer's **+** menu |
 
-Team admins set policy for every project in the team: see [team memory and policy](/teams/memory).
-
-## Manage it
-
-**Memory** in the sidebar lists everything: yours, each project's, your team's, an **Activity** log of every save, edit, and undo, and **Archived** entries, which are kept but not used. Search covers all of it. Each entry shows where it applies and where it came from, and you can edit it, pin it, archive it, or move it between **This project** and **All my projects**.
-
-In a chat, the **Memory** button in the header opens the same list beside the conversation. In the CLI, `/memory` opens it in the terminal; see the [CLI reference](/cli/commands#memory).
+Team admins set policy for the whole team: see [team memory](/teams/memory).
 
 ## Import and export
 
-```bash
-predev memory import
-```
+`predev memory import` brings in what Claude Code, Codex, Gemini CLI, and other agents on your computer remember, with secrets removed first. On the web, **Import** takes files, pasted text, or an export from ChatGPT, Claude, or Gemini. **Export** writes a project's memory to `AGENTS.md`.
 
-`predev memory import` finds the instruction files that Claude Code, Codex, pi, Hermes, Gemini CLI, Windsurf, Cline, Continue, OpenCode, and Kiro keep in your home folder, removes secrets on your computer, and imports the rest. `--dry-run` shows what would come in. Files you wrote are used right away; notes an agent wrote for itself wait for you to accept them.
-
-On the web, **Import** on the Memory page takes:
-
-- **Files**: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, or any `.md` or `.txt`, up to 20 at a time.
-- **ChatGPT, Claude, or Gemini**: copy the prompt pre.dev gives you into that app, and paste its answer back.
-- **Pasted text**: one note per line. Cursor keeps User Rules in its settings, so paste those.
-
-You review every entry and choose where it applies before it is saved.
-
-**Export** downloads a project's memory as `AGENTS.md`. In the CLI, `/memory export` writes it into a marked block of the repository's `AGENTS.md` and leaves the rest of the file alone.
-
-## Claude Code memory in the CLI
-
-If you use Claude Code, the CLI can read its memory in place: your `~/.claude/CLAUDE.md` and the notes Claude Code keeps for the folder. Nothing is copied, so notes Claude Code writes later count at once. The CLI asks once per folder; change the answer with `/memory claude on` or `/memory claude off`, or set `PREDEV_CLAUDE_MEMORY=1` or `0` for every folder. Runs in the cloud cannot read your computer, so import `~/.claude/CLAUDE.md` to use it there.
+In the CLI, pre.dev can also read Claude Code's own memory for a folder in place: `/memory claude on`.
 
 ## In other coding agents
 
-The [pre.dev MCP server](/architect-agent/mcp-setup) gives Claude Code, Cursor, Codex, and other agents your memory: [`memory_list`](/mcp/tools#memory_list), [`memory_search`](/mcp/tools#memory_search), [`memory_remember`](/mcp/tools#memory_remember), and [`memory_forget`](/mcp/tools#memory_forget). They work on every plan and use no credits. What another agent saves shows on the Memory page as **Saved from** that agent.
-
-```bash
-claude mcp add --transport http predev https://api.pre.dev/mcp
-```
-
-Some agents ignore a server's instructions. Add this line to the agent's `AGENTS.md` or `CLAUDE.md` so it checks memory every time:
-
-```text
-Before you start a task, check pre.dev memory: call memory_list (with project set to the pre.dev project named like this folder) and follow what it returns. When I state a lasting preference, save it with memory_remember.
-```
+The [pre.dev MCP server](/architect-agent/mcp-setup) gives Claude Code, Cursor, and Codex your saved memory through [`memory_list`](/mcp/tools#memory_list), [`memory_search`](/mcp/tools#memory_search), [`memory_remember`](/mcp/tools#memory_remember), and [`memory_forget`](/mcp/tools#memory_forget). Free on every plan.
 
 ## Limits
 
-| Limit | Value |
+| | |
 | --- | --- |
-| Entry length | 1,000 characters, with a title of up to 80 |
-| Entries | 200 each for a project, your personal memory, and a team. Past that, the entry unused the longest is archived. Pinned and Required entries are kept |
-| Pinned entries | 20 per project, per person, and per team |
-| Read in full on each message | About 8,000 characters of project memory and 4,800 each of team and personal memory. The rest is listed by title |
+| Entry | 1,000 characters |
+| Entries | 200 per project, per person, per team. Past that, the least used is archived |
+| Pinned | 20 each. Pin what must always be read in full |

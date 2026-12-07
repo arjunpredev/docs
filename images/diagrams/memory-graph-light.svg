@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="528" viewBox="0 0 540 528" role="img" aria-labelledby="title desc">
-<title id="title">Saved memory and the project graph</title>
-<desc id="desc">Two layers of memory. On top, saved memory in three kinds: this project (seen by everyone on it), all my projects (only you), and team (every member). Below, the project graph the agent builds as it works: a sign-in story linked to the AuthService component, which links to a dead end (cookie sessions), a decision (JWT in the header) and commit a41f; and a Billing component linked to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the dead end and the decision.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="364" viewBox="0 0 540 364" role="img" aria-labelledby="title desc">
+<title id="title">The project graph, with one recall path lit</title>
+<desc id="desc">The project graph the agent builds as it works. A sign-in story links to the AuthService component, which links to what was tried (cookies), what was chosen (JWT), and a commit. A Billing component links to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the two notes, and the answer is: cookies, then JWT.</desc>
 <style>
 text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
 .m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
@@ -23,42 +23,32 @@ text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, 
 .hda{fill:#111110}
 .rule{fill:none;stroke:#e2e2df}
 </style>
-<rect x="0.5" y="0.5" width="539" height="527" rx="2" class="bg"/>
-<text x="20" y="36" font-size="13" class="t3">saved memory</text>
-<text x="20" y="62" font-size="13" class="t1 b">this project</text>
-<text x="20" y="82" font-size="13" class="t3">everyone on it</text>
-<text x="186.7" y="62" font-size="13" class="t1 b">all my projects</text>
-<text x="186.7" y="82" font-size="13" class="t3">only you</text>
-<text x="353.3" y="62" font-size="13" class="t1 b">team</text>
-<text x="353.3" y="82" font-size="13" class="t3">every member</text>
-<path d="M20 100L520 100" class="rule" stroke-width="1.25"/>
-<text x="20" y="126" font-size="13" class="t3">the project graph</text>
-<path d="M36 180L262 162" class="lna" stroke-width="1.5"/>
-<path d="M262 162L96 268" class="lna" stroke-width="1.5"/>
-<path d="M262 162L344 282" class="lna" stroke-width="1.5"/>
-<path d="M96 268L344 282" class="lna" stroke-width="1.5"/>
-<path d="M262 162L500 236" class="rule" stroke-width="1.25"/>
-<path d="M344 282L500 236" class="rule" stroke-width="1.25"/>
-<path d="M36 362L250 380" class="rule" stroke-width="1.25"/>
-<path d="M250 380L500 354" class="rule" stroke-width="1.25"/>
-<circle cx="36" cy="180" r="6" class="fa"/>
-<text x="50" y="168" font-size="13" class="t1 b">story: sign-in</text>
-<circle cx="262" cy="162" r="6" class="fa"/>
-<text x="276" y="150" font-size="13" class="t1 b">component: AuthService</text>
-<circle cx="500" cy="236" r="6" class="ln" stroke-width="1.25"/>
-<text x="506" y="262" font-size="13" class="t3" text-anchor="end">commit a41f</text>
-<circle cx="96" cy="268" r="6" class="fa"/>
-<text x="90" y="294" font-size="13" class="t1 b">dead end: cookie sessions</text>
-<circle cx="344" cy="282" r="6" class="fa"/>
-<text x="338" y="308" font-size="13" class="t1 b">decision: jwt in header</text>
-<circle cx="36" cy="362" r="6" class="ln" stroke-width="1.25"/>
-<text x="50" y="350" font-size="13" class="t3">component: Billing</text>
-<circle cx="250" cy="380" r="6" class="ln" stroke-width="1.25"/>
-<text x="244" y="406" font-size="13" class="t3">pattern: money in cents</text>
-<circle cx="500" cy="354" r="6" class="ln" stroke-width="1.25"/>
-<text x="506" y="340" font-size="13" class="t3" text-anchor="end">story: invoices</text>
-<path d="M20 430L520 430" class="rule" stroke-width="1.25"/>
-<text x="20" y="456" font-size="13" class="t1 b">&gt; what did we try for sign-in?</text>
-<text x="20" y="478" font-size="13" class="t2">cookie sessions were dropped for a jwt in the header.</text>
-<text x="20" y="510" font-size="13" class="t3">fig — memory: a question walks the graph to its answer.</text>
+<rect x="0.5" y="0.5" width="539" height="363" rx="2" class="bg"/>
+<path d="M40 64L262 46" class="lna" stroke-width="1.5"/>
+<path d="M262 46L110 146" class="lna" stroke-width="1.5"/>
+<path d="M262 46L350 160" class="lna" stroke-width="1.5"/>
+<path d="M110 146L350 160" class="lna" stroke-width="1.5"/>
+<path d="M262 46L500 108" class="rule" stroke-width="1.25"/>
+<path d="M350 160L500 108" class="rule" stroke-width="1.25"/>
+<path d="M40 232L262 248" class="rule" stroke-width="1.25"/>
+<path d="M262 248L500 224" class="rule" stroke-width="1.25"/>
+<circle cx="40" cy="64" r="6" class="fa"/>
+<text x="54" y="52" font-size="13" class="t1 b">sign-in</text>
+<circle cx="262" cy="46" r="6" class="fa"/>
+<text x="276" y="34" font-size="13" class="t1 b">AuthService</text>
+<circle cx="500" cy="108" r="6" class="ln" stroke-width="1.25"/>
+<text x="506" y="134" font-size="13" class="t3" text-anchor="end">commit</text>
+<circle cx="110" cy="146" r="6" class="fa"/>
+<text x="104" y="172" font-size="13" class="t1 b">tried: cookies</text>
+<circle cx="350" cy="160" r="6" class="fa"/>
+<text x="344" y="186" font-size="13" class="t1 b">chose: jwt</text>
+<circle cx="40" cy="232" r="6" class="ln" stroke-width="1.25"/>
+<text x="54" y="220" font-size="13" class="t3">Billing</text>
+<circle cx="262" cy="248" r="6" class="ln" stroke-width="1.25"/>
+<text x="256" y="274" font-size="13" class="t3">money in cents</text>
+<circle cx="500" cy="224" r="6" class="ln" stroke-width="1.25"/>
+<text x="506" y="210" font-size="13" class="t3" text-anchor="end">invoices</text>
+<path d="M20 298L520 298" class="rule" stroke-width="1.25"/>
+<text x="20" y="324" font-size="13" class="t1 b">&gt; what did we try for sign-in?</text>
+<text x="20" y="346" font-size="13" class="t2">cookies, then jwt.</text>
 </svg>

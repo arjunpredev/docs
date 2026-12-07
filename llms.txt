@@ -36,6 +36,7 @@
 - [Built into every app](https://docs.pre.dev/coding-agent/built-in.md): AI, Stripe payments, and sign-in wired into apps built on pre.dev.
 - [Payments](https://docs.pre.dev/payments/overview.md): Built-in Stripe payments, webhooks relayed to your app, and going live.
 - [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, what uses credits, AI Gateway pricing, limits, and which plans unlock each feature.
+- [Slash commands](https://docs.pre.dev/coding-agent/slash-commands.md): Every slash command and whether it works on the web, in the CLI, or both.
 - [Changelog](https://docs.pre.dev/changelog.md): Releases, newest first.
 
 ## CLI

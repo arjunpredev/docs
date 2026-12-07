@@ -3,7 +3,7 @@ title: "CLI reference"
 description: "Every predev command, slash command, key, and environment variable."
 ---
 
-Type `/` in the app for the command menu and `/help` for this list in the terminal. Commands marked **web** also work in the web composer.
+Type `/` in the app for the command menu and `/help` for this list in the terminal. Commands marked **web** also work in the web composer; [slash commands](/coding-agent/slash-commands) lists all of them side by side.
 
 ## Shell commands
 
@@ -35,8 +35,8 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/effort` **web** | Sprint effort: auto, low, medium, or high |
 | `/goal <condition>` | Keeps the agent working until the condition is met |
 | `/loop [interval] <prompt>` | Runs a prompt repeatedly while `predev` is open |
-| `/schedule add <when> <prompt>` | Runs a prompt in the cloud at set times |
-| `/review [base]`, `/security-review [base]` | Reviews your changes for bugs or security holes |
+| `/schedule add <when> <prompt>` **web** | Runs a prompt in the cloud at set times |
+| `/review [base]` **web**, `/security-review [base]` **web** | Reviews your changes for bugs or security holes |
 
 [Modes, sprints and effort](/coding-agent/building/build-modes) explains each of these.
 
@@ -95,7 +95,7 @@ See [sessions](/cli/laptop-and-cloud).
 | `/memory search <words>` | Searches this project's memory. `--all` searches your other projects too |
 | `/memory import [file]` | Reviews and imports what your other coding agents remember, or one file |
 | `/memory export [--me]` | Writes the project's memory into `AGENTS.md` at the repository root |
-| `/memory claude on\|off` | Uses [Claude Code's memory](/coding-agent/memory#claude-code-memory-in-the-cli) in this folder, or stops |
+| `/memory claude on\|off` | Uses [Claude Code's memory](/coding-agent/memory#import-and-export) in this folder, or stops |
 | `/memory pause`, `/memory resume` | Turns learning from your chats off or on, for all your chats |
 | `/memory undo` | Takes back the newest memory change from this chat |
 

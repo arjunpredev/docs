@@ -501,8 +501,8 @@ function codebaseFlow() {
 }
 
 // ---------------------------------------------------------------------------
-// How pre.dev works. These five are drawn like the figures on pre.dev's landing
-// page: one mono face, grayscale, structure from circles, hairlines and text.
+// How pre.dev works. Drawn like the figures on pre.dev's landing page: one mono
+// face, grayscale, circles, hairlines and very few words. One idea per figure.
 // A mono glyph is 0.6 of its size wide, so 13-unit text is 7.8 units a character.
 const CH = 7.8;
 const mt = (x, y, s, o = {}) => text(x, y, s, { size: 13, ...o });
@@ -517,109 +517,79 @@ function edge(x1, y1, x2, y2, lit = false, r = 7) {
   const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
   return arrow([[x1 + ux * (r + 3), y1 + uy * (r + 3)], [x2 - ux * (r + 4), y2 - uy * (r + 4)]], { accent: lit, width: lit ? 1.5 : 1.25, size: 6 });
 }
-const figcap = (y, _n, s) => mt(PAD, y, `fig — ${s}`, { cls: 't3' });
+const mid = W / 2;
 
-// The core harness: a model, the loop, and the three things the loop draws on.
+// The core harness: a model, one loop, three things it draws on.
 function harnessCore() {
   const b = [];
-  let y = PAD + 16;
-  const cx = W / 2;
-  b.push(mt(cx, y, 'any model, open or closed', { cls: 't1', bold: true, anchor: 'middle' }));
-  b.push(line(cx, y + 10, cx, y + 34, 'ln', 1.25));
-  y += 62;
-  const X = [70, 203, 337, 470];
-  const steps = [['read', 'context'], ['choose', 'a step'], ['use', 'a tool'], ['check', 'the result']];
-  b.push(mt(PAD, y - 22, 'the loop', { cls: 't3' }));
-  steps.forEach(([t, sub], i) => {
+  let y = PAD + 18;
+  b.push(mt(mid, y, 'any model', { cls: 't1', bold: true, anchor: 'middle' }));
+  b.push(line(mid, y + 10, mid, y + 30, 'ln', 1.25));
+  y += 56;
+  const X = [90, 210, 330, 450];
+  ['read', 'decide', 'act', 'check'].forEach((t, i) => {
     b.push(dot(X[i], y, 'done'));
-    b.push(mt(X[i], y + 28, t, { cls: 't1', bold: true, anchor: 'middle' }));
-    b.push(mt(X[i], y + 46, sub, { cls: 't3', anchor: 'middle' }));
+    b.push(mt(X[i], y + 28, t, { cls: 't1', anchor: 'middle' }));
     if (i < 3) b.push(edge(X[i], y, X[i + 1], y, true));
   });
-  const ry = y + 68;
-  b.push(arrow([[X[3], y + 54], [X[3], ry], [X[0], ry], [X[0], y + 54]], { size: 6, width: 1.25 }));
-  b.push(mt(cx, ry + 18, 'until the work is proven done', { cls: 't3', anchor: 'middle' }));
-  y = ry + 44;
+  const ry = y + 46;
+  b.push(arrow([[X[3], y + 36], [X[3], ry], [X[0], ry], [X[0], y + 36]], { size: 6, width: 1.25 }));
+  y = ry + 34;
   b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
-  y += 28;
-  const cols = [
-    ['tools', ['files and shell', 'browser', 'web search', 'your mcp servers', 'your accounts', 'programs that', '  call tools']],
-    ['memory', ['your saved rules', 'the project graph', 'recall each step', 'search history', 'search documents']],
-    ['execution', ['a plan it keeps', 'a task graph', 'child agents', 'parallel sessions', 'local or cloud', 'verification']],
-  ];
+  y += 30;
+  const cols = [['tools', 'files · shell', 'browser · web'], ['memory', 'your rules', 'project graph'], ['execution', 'plan · task graph', 'proof']];
   const cw = (RIGHT - PAD) / 3;
-  cols.forEach(([t, items], i) => {
-    const x = PAD + i * cw;
-    b.push(mt(x, y, t, { cls: 't1', bold: true }));
-    items.forEach((it, n) => b.push(mt(x, y + 24 + n * 20, it, { cls: 't2' })));
+  cols.forEach(([t, l1, l2], i) => {
+    const x = PAD + i * cw + cw / 2;
+    b.push(mt(x, y, t, { cls: 't1', bold: true, anchor: 'middle' }));
+    b.push(mt(x, y + 22, l1, { cls: 't3', anchor: 'middle' }));
+    b.push(mt(x, y + 42, l2, { cls: 't3', anchor: 'middle' }));
   });
-  y += 24 + 7 * 20 + 14;
-  b.push(figcap(y, 0, 'the harness: one loop, and what it draws on.'));
   return {
-    h: y + 18, mono: true,
-    title: 'The core harness: a model, the loop, and its tools, memory, and execution',
-    desc: 'The core of pre.dev. Any model, open or closed, drives one loop: read context, choose a step, use a tool, check the result, and repeat until the work is proven done. The loop draws on three things. Tools: files and shell, a browser, web search, your MCP servers, your connected accounts, and programs that call tools. Memory: your saved rules, the project graph, recall on each step, and search over history and documents. Execution: a plan it keeps, a task graph, child agents, parallel sessions, local or cloud, and verification.',
+    h: y + 62, mono: true,
+    title: 'The core harness: a model, one loop, and its tools, memory, and execution',
+    desc: 'Any model drives one loop: read, decide, act, check, and repeat. The loop draws on three things. Tools: files, shell, browser, and the web. Memory: your rules and the project graph. Execution: a plan, a task graph, and proof.',
     body: b.join('\n'),
   };
 }
 
-// Verification in a real browser: one flow, every step observed, kept as a check.
-function browserFlow() {
+// Surfaces: three ways in, one project.
+function surfaces() {
   const b = [];
-  let y = PAD + 16;
-  b.push(mt(PAD, y, 'one flow, one call, a real browser', { cls: 't3' }));
-  y += 40;
-  const X = [58, 164, 270, 376, 482];
-  const steps = [['navigate', '/issues'], ['fill', 'title'], ['click', 'add issue'], ['assert', 'row shows'], ['assert', 'count is 3']];
-  steps.forEach(([t, sub], i) => {
-    b.push(dot(X[i], y, 'done'));
-    b.push(mt(X[i], y + 28, t, { cls: 't1', bold: i > 2, anchor: 'middle' }));
-    b.push(mt(X[i], y + 46, sub, { cls: 't3', anchor: 'middle' }));
-    if (i < 4) b.push(edge(X[i], y, X[i + 1], y, true));
+  const y = PAD + 18;
+  const X = [100, mid, 440];
+  [['web', 'cloud sandbox'], ['cli', 'your folder'], ['code', 'api · sdk · ci']].forEach(([t, sub], i) => {
+    b.push(mt(X[i], y, t, { cls: 't1', bold: true, anchor: 'middle' }));
+    b.push(mt(X[i], y + 20, sub, { cls: 't3', anchor: 'middle' }));
+    b.push(edge(X[i], y + 30, mid, y + 104, true, 0));
   });
-  y += 76;
-  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
-  y += 28;
-  const rows = [
-    ['the click sent', 'POST /api/issues'],
-    ['the page shows', '"fix login" in the list'],
-    ['the server kept', 'a new row in issues'],
-    ['you get', 'a video with a step timeline'],
-    ['pre.dev keeps', 'the flow, replayed after later runs'],
-  ];
-  rows.forEach(([k, v]) => {
-    b.push(mt(PAD, y, k, { cls: 't3' }));
-    b.push(mt(PAD + 17 * CH, y, v, { cls: 't1' }));
-    y += 22;
-  });
-  y += 12;
-  b.push(figcap(y, 0, 'proof from the running app, front to back.'));
+  const py = y + 112;
+  b.push(dot(mid, py, 'done', 9));
+  b.push(mt(mid, py + 32, 'one project', { cls: 't1', bold: true, anchor: 'middle' }));
+  b.push(mt(mid, py + 52, 'plan · memory · sessions', { cls: 't3', anchor: 'middle' }));
   return {
-    h: y + 18, mono: true,
-    title: 'A browser flow that proves a feature end to end',
-    desc: 'One browser flow run as a single call in a real browser: navigate to /issues, fill the title, click add issue, assert the new row shows, assert the count is 3. Around the flow: the click sent POST /api/issues, the page shows the new issue in the list, the server kept a new row in issues, you get a video with a step timeline, and pre.dev keeps the flow and replays it after later runs.',
+    h: py + 72, mono: true,
+    title: 'Three ways in, one project',
+    desc: 'Three surfaces lead to the same project. The web works in a cloud sandbox. The CLI works in your folder. Code reaches it through the API, the SDKs, and CI. All three share one project: its plan, its memory, and its sessions.',
     body: b.join('\n'),
   };
 }
 
-// Fig. 1: the plan, every story with a status.
+// The plan: stories with a status each.
 function planTree() {
   const b = [];
-  let y = PAD + 16;
-  [['goal', 'team issue tracker'], ['architecture', 'web app · api · postgres'], ['milestone', 'a working board']].forEach(([k, v], i) => {
-    b.push(mt(PAD, y, k, { cls: 't3' }));
-    b.push(mt(PAD + 15 * CH, y, v, { cls: 't1', bold: i === 0 }));
-    y += 24;
-  });
+  let y = PAD + 18;
+  b.push(mt(PAD, y, 'team issue tracker', { cls: 't1', bold: true }));
+  y += 30;
   const stories = [
     ['create and move issues', 'works', 'done'],
     ['assign people', 'works', 'done'],
-    ['filter by status', 'built, not checked', 'run'],
-    ['due dates', 'in progress', 'run'],
+    ['filter by status', 'built', 'run'],
+    ['due dates', 'building', 'run'],
     ['email reminders', 'planned', 'wait'],
   ];
-  const railX = PAD + 15 * CH + 6;
-  b.push(line(railX, y - 12, railX, y + (stories.length - 1) * 30 - 4, 'ln', 1.25));
+  const railX = PAD + 6;
+  b.push(line(railX, y - 14, railX, y + (stories.length - 1) * 30 - 4, 'ln', 1.25));
   stories.forEach(([t, st, state]) => {
     b.push(line(railX, y - 4, railX + 18, y - 4, 'ln', 1.25));
     b.push(dot(railX + 28, y - 4, state, 6));
@@ -627,120 +597,88 @@ function planTree() {
     b.push(mt(RIGHT, y, st, { cls: state === 'done' ? 't1' : 't3', bold: state === 'done', anchor: 'end' }));
     y += 30;
   });
-  y += 4;
+  y += 2;
   const cells = 40, cw = (RIGHT - PAD) / cells;
   for (let i = 0; i < cells; i++) b.push(rect(PAD + i * cw, y, cw - 2, 8, i < 16 ? 'fa' : i < 24 ? 'ln' : 'soft', 0, i >= 16 && i < 24 ? ' stroke-width="1"' : ''));
   y += 30;
-  b.push(mt(PAD, y, '3 of 5 built · 2 proven working · 1 building now', { cls: 't2' }));
-  y += 30;
-  b.push(figcap(y, 1, 'the plan: only a passing check marks a story works.'));
+  b.push(mt(PAD, y, '2 proven · 1 built · 1 building · 1 planned', { cls: 't3' }));
   return {
     h: y + 18, mono: true,
-    title: 'A project plan with a status on every story',
-    desc: 'A plan tree: the goal (a team issue tracker), the architecture (web app, API, Postgres), one milestone (a working board), and five stories. Two stories work, proven by a check; one is built and not checked yet; one is in progress; one is planned. Progress reads 3 of 5 built, 2 proven working, 1 building now.',
+    title: 'A plan with a status on every story',
+    desc: 'A plan for a team issue tracker with five stories. Two work, proven by a check. One is built and not checked yet. One is being built. One is planned.',
     body: b.join('\n'),
   };
 }
 
-// Fig. 2: four requests, and how far down the track each one goes.
+// Effort: one scale from small to large, three stops.
 function effortPaths() {
   const b = [];
-  const phases = ['answer', 'edit', 'task list', 'research', 'code', 'acceptance'];
-  const asks = [
-    ['> what does the retry helper do?', [0]],
-    ['> rename the save button to publish', [1]],
-    ['> add csv export to the reports page', [2, 4]],
-    ['> add team billing with stripe', [3, 4, 5]],
-  ];
-  const x0 = PAD + 30, step = (RIGHT - PAD - 70) / (phases.length - 1);
-  let y = PAD + 16;
-  asks.forEach(([q, on]) => {
-    b.push(mt(PAD, y, q, { cls: 't1', bold: true }));
-    const ty = y + 26;
-    b.push(line(x0, ty, x0 + step * (phases.length - 1), ty, 'rule', 1.25));
-    const lit = on.map(n => x0 + n * step);
-    if (lit.length > 1) b.push(line(lit[0], ty, lit[lit.length - 1], ty, 'lna', 1.5));
-    phases.forEach((ph, n) => {
-      const x = x0 + n * step, isOn = on.includes(n);
-      b.push(isOn ? circle(x, ty, 6, 'fa') : `<circle cx="${x}" cy="${ty}" r="4" class="bg" stroke-width="1.25"/>`);
-      b.push(mt(x, ty + 24, ph, { cls: isOn ? 't1' : 't3', bold: isOn, anchor: 'middle' }));
-    });
-    y += 92;
+  const y = PAD + 18;
+  const X = [90, mid, 450];
+  const ex = ['rename a button', 'add csv export', 'add team billing'];
+  ex.forEach((t, i) => b.push(mt(X[i], y, t, { cls: 't3', anchor: 'middle' })));
+  const ty = y + 34;
+  b.push(arrow([[PAD + 10, ty], [RIGHT - 6, ty]], { accent: true, size: 6 }));
+  X.forEach(x => b.push(dot(x, ty, 'done')));
+  const how = [['edit', 'directly'], ['task list', 'then code'], ['research · code', 'acceptance']];
+  how.forEach(([l1, l2], i) => {
+    b.push(mt(X[i], ty + 30, l1, { cls: 't1', bold: true, anchor: 'middle' }));
+    b.push(mt(X[i], ty + 50, l2, { cls: 't1', bold: true, anchor: 'middle' }));
   });
-  y += 4;
-  b.push(figcap(y, 2, 'effort fits the task: more at stake, more planning.'));
+  const by = ty + 84;
+  b.push(mt(PAD, by, 'small task', { cls: 't3' }));
+  b.push(mt(RIGHT, by, 'large task', { cls: 't3', anchor: 'end' }));
   return {
-    h: y + 18, mono: true,
-    title: 'How much planning four different requests get',
-    desc: 'Four requests and the path each takes along a track of six phases: answer, edit, task list, research, code, acceptance. A question gets an answer only. Renaming a button is a direct edit. Adding CSV export gets a task list and then coding. Adding team billing with Stripe gets research, then coding, then an acceptance phase.',
+    h: by + 18, mono: true,
+    title: 'Effort grows with the size of the task',
+    desc: 'One scale from a small task to a large task with three stops. Renaming a button is edited directly. Adding CSV export gets a task list, then code. Adding team billing gets research, then code, then an acceptance phase.',
     body: b.join('\n'),
   };
 }
 
-// Fig. 3: graph execution. Waves 1 and 2 are done, 3 is running, 4 waits.
+// Graph execution: waves 1 and 2 done, 3 running, 4 waiting.
 function taskGraph() {
   const b = [];
   const X = [70, 206, 342, 470];
-  const top = PAD + 16;
-  ['wave 1', 'wave 2', 'wave 3', 'wave 4'].forEach((l, i) => b.push(mt(X[i], top, l, { cls: 't3', anchor: 'middle' })));
-  const y1 = top + 78, y2 = top + 170, ym = (y1 + y2) / 2;
+  const y1 = PAD + 44, y2 = y1 + 84, ym = (y1 + y2) / 2;
   const n = {
-    a: [X[0], y1, 'read auth code', 'research', 'done'],
-    b: [X[0], y2, 'read data model', 'research', 'done'],
-    c: [X[1], y1, 'export endpoint', 'coding', 'done'],
-    d: [X[1], y2, 'export button', 'coding', 'done'],
-    e: [X[2], ym, 'run the flow', 'verification', 'run'],
-    f: [X[3], ym, 'read the diff', 'review', 'wait'],
+    a: [X[0], y1, 'auth', 'done'], b: [X[0], y2, 'data', 'done'],
+    c: [X[1], y1, 'api', 'done'], d: [X[1], y2, 'ui', 'done'],
+    e: [X[2], ym, 'verify', 'run'], f: [X[3], ym, 'review', 'wait'],
   };
   [['a', 'c'], ['b', 'c'], ['b', 'd'], ['c', 'e'], ['d', 'e'], ['e', 'f']].forEach(([f, t]) =>
-    b.push(edge(n[f][0], n[f][1], n[t][0], n[t][1], n[f][4] === 'done')));
-  for (const [x, y, label, role, state] of Object.values(n)) {
+    b.push(edge(n[f][0], n[f][1], n[t][0], n[t][1], n[f][3] === 'done')));
+  for (const [x, y, label, state] of Object.values(n)) {
     b.push(dot(x, y, state));
-    const up = y === y1; // top-row labels sit above their node, clear of the edges
-    b.push(mt(x, up ? y - 36 : y + 28, label, { cls: state === 'wait' ? 't3' : 't1', bold: state === 'run', anchor: 'middle' }));
-    b.push(mt(x, up ? y - 18 : y + 46, role, { cls: 't3', anchor: 'middle' }));
+    const up = y === y1;
+    b.push(mt(x, up ? y - 18 : y + 28, label, { cls: state === 'wait' ? 't3' : 't1', bold: state === 'run', anchor: 'middle' }));
   }
-  let y = y2 + 84;
-  [[dot(PAD + 8, y - 4, 'done', 5), 'done'], [dot(PAD + 108, y - 4, 'run', 5), 'running'], [dot(PAD + 232, y - 4, 'wait', 5), 'waiting on its inputs']].forEach(([m, l], i) => {
-    b.push(m);
-    b.push(mt(PAD + [22, 122, 246][i], y, l, { cls: 't3' }));
+  const ly = y2 + 60;
+  [['done', 'done', 70], ['run', 'running', 206], ['wait', 'waiting', 342]].forEach(([st, l, x]) => {
+    b.push(dot(x - 34, ly - 4, st, 5));
+    b.push(mt(x - 20, ly, l, { cls: 't3' }));
   });
-  y += 30;
-  b.push(figcap(y, 3, 'graph execution: independent steps run together.'));
   return {
-    h: y + 18, mono: true,
-    title: 'A task graph running in four waves',
-    desc: 'A task graph of six steps. Wave 1: two research steps run at the same time, reading the auth code and reading the data model. Wave 2: two coding steps run at the same time, the export endpoint (which needs both research steps) and the export button (which needs the data model). Wave 3: a verification step runs the flow once both coding steps are done; it is running now. Wave 4: a review step reads the diff and is waiting on verification. Independent steps run together, and a step starts when its inputs are done.',
+    h: ly + 18, mono: true,
+    title: 'A task graph: independent steps run together',
+    desc: 'A task graph of six steps. Auth and data research run together. Then api and ui coding run together; api needs both research steps and ui needs data. Verify runs once both coding steps are done, and is running now. Review waits for verify.',
     body: b.join('\n'),
   };
 }
 
-// Fig. 4: saved rules on top, the project graph below, one recall path lit.
+// Memory: a graph of the project, one recall path lit.
 function memoryGraph() {
   const b = [];
-  let y = PAD + 16;
-  b.push(mt(PAD, y, 'saved memory', { cls: 't3' }));
-  const cols = [['this project', 'everyone on it'], ['all my projects', 'only you'], ['team', 'every member']];
-  const cw = (RIGHT - PAD) / 3;
-  y += 26;
-  cols.forEach(([t, sub], i) => {
-    b.push(mt(PAD + i * cw, y, t, { cls: 't1', bold: true }));
-    b.push(mt(PAD + i * cw, y + 20, sub, { cls: 't3' }));
-  });
-  y += 38;
-  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
-  y += 26;
-  b.push(mt(PAD, y, 'the project graph', { cls: 't3' }));
-  y += 14;
+  let y = PAD + 4;
   const N = {
-    story: [36, y + 40, 'story: sign-in', 1, 'r'],
-    comp: [262, y + 22, 'component: AuthService', 1, 'r'],
-    commit: [500, y + 96, 'commit a41f', 0, 'bl'],
-    dead: [96, y + 128, 'dead end: cookie sessions', 1, 'b'],
-    dec: [344, y + 142, 'decision: jwt in header', 1, 'b'],
-    bill: [36, y + 222, 'component: Billing', 0, 'r'],
-    pat: [250, y + 240, 'pattern: money in cents', 0, 'b'],
-    inv: [500, y + 214, 'story: invoices', 0, 'l'],
+    story: [40, y + 40, 'sign-in', 1, 'r'],
+    comp: [262, y + 22, 'AuthService', 1, 'r'],
+    commit: [500, y + 84, 'commit', 0, 'bl'],
+    dead: [110, y + 122, 'tried: cookies', 1, 'b'],
+    dec: [350, y + 136, 'chose: jwt', 1, 'b'],
+    bill: [40, y + 208, 'Billing', 0, 'r'],
+    pat: [262, y + 224, 'money in cents', 0, 'b'],
+    inv: [500, y + 200, 'invoices', 0, 'l'],
   };
   const E = [['story', 'comp', 1], ['comp', 'dead', 1], ['comp', 'dec', 1], ['dead', 'dec', 1], ['comp', 'commit', 0], ['dec', 'commit', 0], ['bill', 'pat', 0], ['pat', 'inv', 0]];
   E.forEach(([f, t, lit]) => b.push(line(N[f][0], N[f][1], N[t][0], N[t][1], lit ? 'lna' : 'rule', lit ? 1.5 : 1.25)));
@@ -752,52 +690,65 @@ function memoryGraph() {
     else if (pos === 'bl') b.push(mt(x + 6, ny + 26, label, { ...o, anchor: 'end' }));
     else b.push(mt(x - 6, ny + 26, label, o));
   }
-  y += 290;
+  y += 274;
   b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
   y += 26;
   b.push(mt(PAD, y, '> what did we try for sign-in?', { cls: 't1', bold: true }));
   y += 22;
-  b.push(mt(PAD, y, 'cookie sessions were dropped for a jwt in the header.', { cls: 't2' }));
-  y += 32;
-  b.push(figcap(y, 4, 'memory: a question walks the graph to its answer.'));
+  b.push(mt(PAD, y, 'cookies, then jwt.', { cls: 't2' }));
   return {
     h: y + 18, mono: true,
-    title: 'Saved memory and the project graph',
-    desc: 'Two layers of memory. On top, saved memory in three kinds: this project (seen by everyone on it), all my projects (only you), and team (every member). Below, the project graph the agent builds as it works: a sign-in story linked to the AuthService component, which links to a dead end (cookie sessions), a decision (JWT in the header) and commit a41f; and a Billing component linked to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the dead end and the decision.',
+    title: 'The project graph, with one recall path lit',
+    desc: 'The project graph the agent builds as it works. A sign-in story links to the AuthService component, which links to what was tried (cookies), what was chosen (JWT), and a commit. A Billing component links to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the two notes, and the answer is: cookies, then JWT.',
     body: b.join('\n'),
   };
 }
 
-// Fig. 5: one session, two places, driven from anywhere.
+// Local or cloud: one session, two places.
 function sessionPlaces() {
   const b = [];
-  const y = PAD + 16;
-  const L = PAD, R = W / 2 + 14;
-  b.push(mt(L, y, 'local workspace', { cls: 't1', bold: true }));
-  ['your folder, via the cli', 'your tools and credentials', 'asks before leaving it'].forEach((l, i) => b.push(mt(L, y + 24 + i * 20, l, { cls: 't3' })));
-  b.push(mt(R, y, 'cloud sandbox', { cls: 't1', bold: true }));
-  ['a clean machine per session', 'repo, dev server, database', 'sleeps when idle'].forEach((l, i) => b.push(mt(R, y + 24 + i * 20, l, { cls: 't3' })));
-  const sy = y + 112;
-  const lx = L + 8, rx = R + 8;
+  const y = PAD + 18;
+  const lx = 110, rx = 430, sy = y + 44;
+  b.push(mt(lx, y, 'local workspace', { cls: 't1', bold: true, anchor: 'middle' }));
+  b.push(mt(rx, y, 'cloud sandbox', { cls: 't1', bold: true, anchor: 'middle' }));
   b.push(dot(lx, sy, 'wait'));
   b.push(dot(rx, sy, 'done'));
-  b.push(mt(rx + 16, sy + 4.5, 'session: wishlist', { cls: 't1', bold: true }));
   b.push(arrow([[lx + 14, sy - 6], [rx - 14, sy - 6]], { accent: true, size: 6 }));
   b.push(arrow([[rx - 14, sy + 6], [lx + 14, sy + 6]], { size: 6, width: 1.25 }));
-  b.push(mt((lx + rx) / 2, sy - 16, '/cloud', { cls: 't1', anchor: 'middle' }));
-  b.push(mt((lx + rx) / 2, sy + 26, '/local', { cls: 't3', anchor: 'middle' }));
-  let yy = sy + 52;
-  b.push(line(PAD, yy, RIGHT, yy, 'rule', 1.25));
-  yy += 26;
-  b.push(mt(PAD, yy, 'same plan · same memory · same conversation', { cls: 't2' }));
-  yy += 22;
-  b.push(mt(PAD, yy, 'drive it from: web · terminal · api · your phone', { cls: 't2' }));
-  yy += 32;
-  b.push(figcap(yy, 5, 'local or cloud: start on one, continue on the other.'));
+  b.push(mt(mid, sy - 16, '/cloud', { cls: 't1', anchor: 'middle' }));
+  b.push(mt(mid, sy + 26, '/local', { cls: 't3', anchor: 'middle' }));
+  b.push(mt(lx, sy + 30, 'your folder', { cls: 't3', anchor: 'middle' }));
+  b.push(mt(rx, sy + 30, 'the session', { cls: 't1', anchor: 'middle' }));
   return {
-    h: yy + 18, mono: true,
+    h: sy + 48, mono: true,
     title: 'One session moving between a local workspace and a cloud sandbox',
-    desc: 'A session runs in one of two places. A local workspace is your folder through the CLI, with your tools and credentials, and it asks before leaving the folder. A cloud sandbox is a clean machine per session with the repository, a dev server and a database, which sleeps when idle. /cloud moves the session to the sandbox and /local brings it back. The plan, memory, and conversation are the same in both places, and you can drive the session from the web, the terminal, the API, or your phone.',
+    desc: 'A session runs in one of two places: a local workspace, which is your folder, or a cloud sandbox. /cloud moves the session to the sandbox and /local brings it back.',
+    body: b.join('\n'),
+  };
+}
+
+// Proof in a real browser: one flow, then what was observed.
+function browserFlow() {
+  const b = [];
+  let y = PAD + 30;
+  const X = [70, 203, 337, 470];
+  ['open', 'fill', 'click', 'assert'].forEach((t, i) => {
+    b.push(dot(X[i], y, 'done'));
+    b.push(mt(X[i], y + 28, t, { cls: 't1', bold: i === 3, anchor: 'middle' }));
+    if (i < 3) b.push(edge(X[i], y, X[i + 1], y, true));
+  });
+  y += 56;
+  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
+  y += 28;
+  [['page', 'the new issue shows'], ['request', 'POST /api/issues'], ['database', 'one new row']].forEach(([k, v]) => {
+    b.push(mt(PAD, y, k, { cls: 't3' }));
+    b.push(mt(PAD + 12 * CH, y, v, { cls: 't1' }));
+    y += 22;
+  });
+  return {
+    h: y + 6, mono: true,
+    title: 'A browser flow that proves a feature front to back',
+    desc: 'One browser flow in a single call: open the page, fill the form, click, assert. Three things are observed: the page shows the new issue, the click sent POST /api/issues, and the database has one new row.',
     body: b.join('\n'),
   };
 }
@@ -809,6 +760,7 @@ export default {
   'task-graph': taskGraph,
   'memory-graph': memoryGraph,
   'session-places': sessionPlaces,
+  'surfaces': surfaces,
   'browser-flow': browserFlow,
   'async-jobs': asyncJobs,
   'browser-task-states': browserTaskStates,
