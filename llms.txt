@@ -1,6 +1,6 @@
 # pre.dev
 
-> pre.dev is a long-horizon optimized coding harness: it plans, builds, verifies and ships software, in a cloud sandbox or a local workspace.
+> pre.dev is a long-horizon optimized coding harness for any model, open or closed: it plans, builds, verifies and ships software, in a cloud sandbox or a local workspace, across devices.
 > pre.dev Labs also builds and sells verified RL coding tasks to frontier AI labs for model post-training (see the Labs section).
 > Its APIs run browser tasks, generate software specifications, serve hundreds of AI models through one OpenAI-compatible API, and add payments to apps built on pre.dev.
 
@@ -20,7 +20,7 @@
 - [pre.dev documentation](https://docs.pre.dev/overview.md): What pre.dev does and where to begin.
 - [Coding Agent quickstart](https://docs.pre.dev/coding-agent/quickstart.md): Create a project, make a change, and review the result.
 - [Start a project](https://docs.pre.dev/coding-agent/projects/creating-a-project.md): From a prompt, a GitHub repository, or a local folder; GitHub accounts.
-- [How pre.dev works](https://docs.pre.dev/coding-agent/how-it-works.md): The brain on pre.dev and the workspace (cloud sandbox or your folder), what a run does, what a project holds.
+- [How pre.dev works](https://docs.pre.dev/coding-agent/how-it-works.md): A plan for the whole project, effort fitted to the task, work run as a task graph, graph memory, proof before done, and local workspace or cloud sandbox.
 - [Projects, sessions and sandboxes](https://docs.pre.dev/coding-agent/building/sessions-and-parallel-agents.md): What a session owns, the cloud sandbox and when it sleeps, where a session runs, commits, merge, promote, archive.
 - [Modes, sprints and effort](https://docs.pre.dev/coding-agent/building/build-modes.md): Auto and plan mode, sprints, effort, models, /goal, /loop, /schedule, steering long sessions.
 - [Memory](https://docs.pre.dev/coding-agent/memory.md): Saved memory and the project graph: what the agent reads each message, what it writes on its own, search_project, manage_memory, controls, import, limits.

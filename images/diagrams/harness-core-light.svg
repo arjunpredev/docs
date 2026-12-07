@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="434" viewBox="0 0 540 434" role="img" aria-labelledby="title desc">
+<title id="title">The core harness: a model, the loop, and its tools, memory, and execution</title>
+<desc id="desc">The core of pre.dev. Any model, open or closed, drives one loop: read context, choose a step, use a tool, check the result, and repeat until the work is proven done. The loop draws on three things. Tools: files and shell, a browser, web search, your MCP servers, your connected accounts, and programs that call tools. Memory: your saved rules, the project graph, recall on each step, and search over history and documents. Execution: a plan it keeps, a task graph, child agents, parallel sessions, local or cloud, and verification.</desc>
+<style>
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#ffffff;stroke:#e2e2df}
+.n{fill:#ffffff;stroke:#b9b9b5}
+.na{fill:#f1f1ee;stroke:#111110}
+.soft{fill:#efefec}
+.fa{fill:#111110}
+.fsa{fill:#f1f1ee}
+.t1{fill:#111110}
+.t2{fill:#454542}
+.t3{fill:#6b6b67}
+.ta{fill:#000000}
+.ton{fill:#ffffff}
+.ln{fill:none;stroke:#8b8b87}
+.lna{fill:none;stroke:#111110}
+.hd{fill:#8b8b87}
+.hda{fill:#111110}
+.rule{fill:none;stroke:#e2e2df}
+</style>
+<rect x="0.5" y="0.5" width="539" height="433" rx="2" class="bg"/>
+<text x="270" y="36" font-size="13" class="t1 b" text-anchor="middle">any model, open or closed</text>
+<path d="M270 46L270 70" class="ln" stroke-width="1.25"/>
+<text x="20" y="76" font-size="13" class="t3">the loop</text>
+<circle cx="70" cy="98" r="7" class="fa"/>
+<text x="70" y="126" font-size="13" class="t1 b" text-anchor="middle">read</text>
+<text x="70" y="144" font-size="13" class="t3" text-anchor="middle">context</text>
+<path d="M80 98L187 98" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M192 98L186 101.3L186 94.7Z" class="hda"/>
+<circle cx="203" cy="98" r="7" class="fa"/>
+<text x="203" y="126" font-size="13" class="t1 b" text-anchor="middle">choose</text>
+<text x="203" y="144" font-size="13" class="t3" text-anchor="middle">a step</text>
+<path d="M213 98L321 98" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M326 98L320 101.3L320 94.7Z" class="hda"/>
+<circle cx="337" cy="98" r="7" class="fa"/>
+<text x="337" y="126" font-size="13" class="t1 b" text-anchor="middle">use</text>
+<text x="337" y="144" font-size="13" class="t3" text-anchor="middle">a tool</text>
+<path d="M347 98L454 98" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M459 98L453 101.3L453 94.7Z" class="hda"/>
+<circle cx="470" cy="98" r="7" class="fa"/>
+<text x="470" y="126" font-size="13" class="t1 b" text-anchor="middle">check</text>
+<text x="470" y="144" font-size="13" class="t3" text-anchor="middle">the result</text>
+<path d="M470 152L470 166L70 166L70 157" class="ln" stroke-width="1.25" stroke-linejoin="round"/><path d="M70 152L73.3 158L66.7 158Z" class="hd"/>
+<text x="270" y="184" font-size="13" class="t3" text-anchor="middle">until the work is proven done</text>
+<path d="M20 210L520 210" class="rule" stroke-width="1.25"/>
+<text x="20" y="238" font-size="13" class="t1 b">tools</text>
+<text x="20" y="262" font-size="13" class="t2">files and shell</text>
+<text x="20" y="282" font-size="13" class="t2">browser</text>
+<text x="20" y="302" font-size="13" class="t2">web search</text>
+<text x="20" y="322" font-size="13" class="t2">your mcp servers</text>
+<text x="20" y="342" font-size="13" class="t2">your accounts</text>
+<text x="20" y="362" font-size="13" class="t2">programs that</text>
+<text x="20" y="382" font-size="13" class="t2">  call tools</text>
+<text x="186.7" y="238" font-size="13" class="t1 b">memory</text>
+<text x="186.7" y="262" font-size="13" class="t2">your saved rules</text>
+<text x="186.7" y="282" font-size="13" class="t2">the project graph</text>
+<text x="186.7" y="302" font-size="13" class="t2">recall each step</text>
+<text x="186.7" y="322" font-size="13" class="t2">search history</text>
+<text x="186.7" y="342" font-size="13" class="t2">search documents</text>
+<text x="353.3" y="238" font-size="13" class="t1 b">execution</text>
+<text x="353.3" y="262" font-size="13" class="t2">a plan it keeps</text>
+<text x="353.3" y="282" font-size="13" class="t2">a task graph</text>
+<text x="353.3" y="302" font-size="13" class="t2">child agents</text>
+<text x="353.3" y="322" font-size="13" class="t2">parallel sessions</text>
+<text x="353.3" y="342" font-size="13" class="t2">local or cloud</text>
+<text x="353.3" y="362" font-size="13" class="t2">verification</text>
+<text x="20" y="416" font-size="13" class="t3">fig — the harness: one loop, and what it draws on.</text>
+</svg>

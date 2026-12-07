@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="340" viewBox="0 0 540 340" role="img" aria-labelledby="title desc">
+<title id="title">A project plan with a status on every story</title>
+<desc id="desc">A plan tree: the goal (a team issue tracker), the architecture (web app, API, Postgres), one milestone (a working board), and five stories. Two stories work, proven by a check; one is built and not checked yet; one is in progress; one is planned. Progress reads 3 of 5 built, 2 proven working, 1 building now.</desc>
+<style>
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#ffffff;stroke:#e2e2df}
+.n{fill:#ffffff;stroke:#b9b9b5}
+.na{fill:#f1f1ee;stroke:#111110}
+.soft{fill:#efefec}
+.fa{fill:#111110}
+.fsa{fill:#f1f1ee}
+.t1{fill:#111110}
+.t2{fill:#454542}
+.t3{fill:#6b6b67}
+.ta{fill:#000000}
+.ton{fill:#ffffff}
+.ln{fill:none;stroke:#8b8b87}
+.lna{fill:none;stroke:#111110}
+.hd{fill:#8b8b87}
+.hda{fill:#111110}
+.rule{fill:none;stroke:#e2e2df}
+</style>
+<rect x="0.5" y="0.5" width="539" height="339" rx="2" class="bg"/>
+<text x="20" y="36" font-size="13" class="t3">goal</text>
+<text x="137" y="36" font-size="13" class="t1 b">team issue tracker</text>
+<text x="20" y="60" font-size="13" class="t3">architecture</text>
+<text x="137" y="60" font-size="13" class="t1">web app · api · postgres</text>
+<text x="20" y="84" font-size="13" class="t3">milestone</text>
+<text x="137" y="84" font-size="13" class="t1">a working board</text>
+<path d="M143 96L143 224" class="ln" stroke-width="1.25"/>
+<path d="M143 104L161 104" class="ln" stroke-width="1.25"/>
+<circle cx="171" cy="104" r="6" class="fa"/>
+<text x="187" y="108" font-size="13" class="t1">create and move issues</text>
+<text x="520" y="108" font-size="13" class="t1 b" text-anchor="end">works</text>
+<path d="M143 134L161 134" class="ln" stroke-width="1.25"/>
+<circle cx="171" cy="134" r="6" class="fa"/>
+<text x="187" y="138" font-size="13" class="t1">assign people</text>
+<text x="520" y="138" font-size="13" class="t1 b" text-anchor="end">works</text>
+<path d="M143 164L161 164" class="ln" stroke-width="1.25"/>
+<circle cx="171" cy="164" r="6" class="lna" stroke-width="1.5"/><circle cx="171" cy="164" r="2.5" class="fa"/>
+<text x="187" y="168" font-size="13" class="t1">filter by status</text>
+<text x="520" y="168" font-size="13" class="t3" text-anchor="end">built, not checked</text>
+<path d="M143 194L161 194" class="ln" stroke-width="1.25"/>
+<circle cx="171" cy="194" r="6" class="lna" stroke-width="1.5"/><circle cx="171" cy="194" r="2.5" class="fa"/>
+<text x="187" y="198" font-size="13" class="t1">due dates</text>
+<text x="520" y="198" font-size="13" class="t3" text-anchor="end">in progress</text>
+<path d="M143 224L161 224" class="ln" stroke-width="1.25"/>
+<circle cx="171" cy="224" r="6" class="ln" stroke-width="1.25"/>
+<text x="187" y="228" font-size="13" class="t3">email reminders</text>
+<text x="520" y="228" font-size="13" class="t3" text-anchor="end">planned</text>
+<rect x="20" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="32.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="45" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="57.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="70" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="82.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="95" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="107.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="120" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="132.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="145" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="157.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="170" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="182.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="195" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="207.5" y="262" width="10.5" height="8" rx="0" class="fa"/>
+<rect x="220" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="232.5" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="245" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="257.5" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="270" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="282.5" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="295" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="307.5" y="262" width="10.5" height="8" rx="0" class="ln" stroke-width="1"/>
+<rect x="320" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="332.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="345" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="357.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="370" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="382.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="395" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="407.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="420" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="432.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="445" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="457.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="470" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="482.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="495" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<rect x="507.5" y="262" width="10.5" height="8" rx="0" class="soft"/>
+<text x="20" y="292" font-size="13" class="t2">3 of 5 built · 2 proven working · 1 building now</text>
+<text x="20" y="322" font-size="13" class="t3">fig — the plan: only a passing check marks a story works.</text>
+</svg>

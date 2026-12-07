@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="528" viewBox="0 0 540 528" role="img" aria-labelledby="title desc">
+<title id="title">Saved memory and the project graph</title>
+<desc id="desc">Two layers of memory. On top, saved memory in three kinds: this project (seen by everyone on it), all my projects (only you), and team (every member). Below, the project graph the agent builds as it works: a sign-in story linked to the AuthService component, which links to a dead end (cookie sessions), a decision (JWT in the header) and commit a41f; and a Billing component linked to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the dead end and the decision.</desc>
+<style>
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#000000;stroke:#232326}
+.n{fill:#000000;stroke:#4a4a47}
+.na{fill:#161616;stroke:#e8e6e1}
+.soft{fill:#1a1a1a}
+.fa{fill:#e8e6e1}
+.fsa{fill:#161616}
+.t1{fill:#e8e6e1}
+.t2{fill:#b5b3ae}
+.t3{fill:#8b8b87}
+.ta{fill:#ffffff}
+.ton{fill:#000000}
+.ln{fill:none;stroke:#6f6f6b}
+.lna{fill:none;stroke:#e8e6e1}
+.hd{fill:#6f6f6b}
+.hda{fill:#e8e6e1}
+.rule{fill:none;stroke:#2a2a28}
+</style>
+<rect x="0.5" y="0.5" width="539" height="527" rx="2" class="bg"/>
+<text x="20" y="36" font-size="13" class="t3">saved memory</text>
+<text x="20" y="62" font-size="13" class="t1 b">this project</text>
+<text x="20" y="82" font-size="13" class="t3">everyone on it</text>
+<text x="186.7" y="62" font-size="13" class="t1 b">all my projects</text>
+<text x="186.7" y="82" font-size="13" class="t3">only you</text>
+<text x="353.3" y="62" font-size="13" class="t1 b">team</text>
+<text x="353.3" y="82" font-size="13" class="t3">every member</text>
+<path d="M20 100L520 100" class="rule" stroke-width="1.25"/>
+<text x="20" y="126" font-size="13" class="t3">the project graph</text>
+<path d="M36 180L262 162" class="lna" stroke-width="1.5"/>
+<path d="M262 162L96 268" class="lna" stroke-width="1.5"/>
+<path d="M262 162L344 282" class="lna" stroke-width="1.5"/>
+<path d="M96 268L344 282" class="lna" stroke-width="1.5"/>
+<path d="M262 162L500 236" class="rule" stroke-width="1.25"/>
+<path d="M344 282L500 236" class="rule" stroke-width="1.25"/>
+<path d="M36 362L250 380" class="rule" stroke-width="1.25"/>
+<path d="M250 380L500 354" class="rule" stroke-width="1.25"/>
+<circle cx="36" cy="180" r="6" class="fa"/>
+<text x="50" y="168" font-size="13" class="t1 b">story: sign-in</text>
+<circle cx="262" cy="162" r="6" class="fa"/>
+<text x="276" y="150" font-size="13" class="t1 b">component: AuthService</text>
+<circle cx="500" cy="236" r="6" class="ln" stroke-width="1.25"/>
+<text x="506" y="262" font-size="13" class="t3" text-anchor="end">commit a41f</text>
+<circle cx="96" cy="268" r="6" class="fa"/>
+<text x="90" y="294" font-size="13" class="t1 b">dead end: cookie sessions</text>
+<circle cx="344" cy="282" r="6" class="fa"/>
+<text x="338" y="308" font-size="13" class="t1 b">decision: jwt in header</text>
+<circle cx="36" cy="362" r="6" class="ln" stroke-width="1.25"/>
+<text x="50" y="350" font-size="13" class="t3">component: Billing</text>
+<circle cx="250" cy="380" r="6" class="ln" stroke-width="1.25"/>
+<text x="244" y="406" font-size="13" class="t3">pattern: money in cents</text>
+<circle cx="500" cy="354" r="6" class="ln" stroke-width="1.25"/>
+<text x="506" y="340" font-size="13" class="t3" text-anchor="end">story: invoices</text>
+<path d="M20 430L520 430" class="rule" stroke-width="1.25"/>
+<text x="20" y="456" font-size="13" class="t1 b">&gt; what did we try for sign-in?</text>
+<text x="20" y="478" font-size="13" class="t2">cookie sessions were dropped for a jwt in the header.</text>
+<text x="20" y="510" font-size="13" class="t3">fig — memory: a question walks the graph to its answer.</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="338" viewBox="0 0 540 338" role="img" aria-labelledby="title desc">
+<title id="title">A task graph running in four waves</title>
+<desc id="desc">A task graph of six steps. Wave 1: two research steps run at the same time, reading the auth code and reading the data model. Wave 2: two coding steps run at the same time, the export endpoint (which needs both research steps) and the export button (which needs the data model). Wave 3: a verification step runs the flow once both coding steps are done; it is running now. Wave 4: a review step reads the diff and is waiting on verification. Independent steps run together, and a step starts when its inputs are done.</desc>
+<style>
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#000000;stroke:#232326}
+.n{fill:#000000;stroke:#4a4a47}
+.na{fill:#161616;stroke:#e8e6e1}
+.soft{fill:#1a1a1a}
+.fa{fill:#e8e6e1}
+.fsa{fill:#161616}
+.t1{fill:#e8e6e1}
+.t2{fill:#b5b3ae}
+.t3{fill:#8b8b87}
+.ta{fill:#ffffff}
+.ton{fill:#000000}
+.ln{fill:none;stroke:#6f6f6b}
+.lna{fill:none;stroke:#e8e6e1}
+.hd{fill:#6f6f6b}
+.hda{fill:#e8e6e1}
+.rule{fill:none;stroke:#2a2a28}
+</style>
+<rect x="0.5" y="0.5" width="539" height="337" rx="2" class="bg"/>
+<text x="70" y="36" font-size="13" class="t3" text-anchor="middle">wave 1</text>
+<text x="206" y="36" font-size="13" class="t3" text-anchor="middle">wave 2</text>
+<text x="342" y="36" font-size="13" class="t3" text-anchor="middle">wave 3</text>
+<text x="470" y="36" font-size="13" class="t3" text-anchor="middle">wave 4</text>
+<path d="M80 114L190 114" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M195 114L189 117.3L189 110.7Z" class="hda"/>
+<path d="M78.3 200.4L192.7 123" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M196.9 120.2L193.8 126.3L190.1 120.8Z" class="hda"/>
+<path d="M80 206L190 206" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M195 206L189 209.3L189 202.7Z" class="hda"/>
+<path d="M215.5 117.2L326.8 154.9" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M331.6 156.5L324.8 157.7L327 151.4Z" class="hda"/>
+<path d="M215.5 202.8L326.8 165.1" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M331.6 163.5L327 168.6L324.8 162.3Z" class="hda"/>
+<path d="M352 160L454 160" class="ln" stroke-width="1.25" stroke-linejoin="round"/><path d="M459 160L453 163.3L453 156.7Z" class="hd"/>
+<circle cx="70" cy="114" r="7" class="fa"/>
+<text x="70" y="78" font-size="13" class="t1" text-anchor="middle">read auth code</text>
+<text x="70" y="96" font-size="13" class="t3" text-anchor="middle">research</text>
+<circle cx="70" cy="206" r="7" class="fa"/>
+<text x="70" y="234" font-size="13" class="t1" text-anchor="middle">read data model</text>
+<text x="70" y="252" font-size="13" class="t3" text-anchor="middle">research</text>
+<circle cx="206" cy="114" r="7" class="fa"/>
+<text x="206" y="78" font-size="13" class="t1" text-anchor="middle">export endpoint</text>
+<text x="206" y="96" font-size="13" class="t3" text-anchor="middle">coding</text>
+<circle cx="206" cy="206" r="7" class="fa"/>
+<text x="206" y="234" font-size="13" class="t1" text-anchor="middle">export button</text>
+<text x="206" y="252" font-size="13" class="t3" text-anchor="middle">coding</text>
+<circle cx="342" cy="160" r="7" class="lna" stroke-width="1.5"/><circle cx="342" cy="160" r="2.5" class="fa"/>
+<text x="342" y="188" font-size="13" class="t1 b" text-anchor="middle">run the flow</text>
+<text x="342" y="206" font-size="13" class="t3" text-anchor="middle">verification</text>
+<circle cx="470" cy="160" r="7" class="ln" stroke-width="1.25"/>
+<text x="470" y="188" font-size="13" class="t3" text-anchor="middle">read the diff</text>
+<text x="470" y="206" font-size="13" class="t3" text-anchor="middle">review</text>
+<circle cx="28" cy="286" r="5" class="fa"/>
+<text x="42" y="290" font-size="13" class="t3">done</text>
+<circle cx="128" cy="286" r="5" class="lna" stroke-width="1.5"/><circle cx="128" cy="286" r="2.5" class="fa"/>
+<text x="142" y="290" font-size="13" class="t3">running</text>
+<circle cx="252" cy="286" r="5" class="ln" stroke-width="1.25"/>
+<text x="266" y="290" font-size="13" class="t3">waiting on its inputs</text>
+<text x="20" y="320" font-size="13" class="t3">fig — graph execution: independent steps run together.</text>
+</svg>
