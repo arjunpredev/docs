@@ -1,133 +1,78 @@
 ---
 title: "How pre.dev works"
-description: "A long-horizon optimized coding harness for any model, open or closed: it keeps a plan, runs work as a graph, remembers the project, proves what it built, and moves between your laptop and the cloud."
+description: "A long-horizon optimized coding harness: one loop, with the plan, memory, and proof to stay on track for days, on any model."
 ---
 
-pre.dev is a long-horizon optimized coding harness: a coding agent with the plan, memory, and proof to stay on track for days, on any model, open or closed, on your laptop or in the cloud.
+pre.dev is a long-horizon optimized coding harness.
 
 ## The core harness
 
-At the center is one loop. A model reads the context, chooses a step, uses a tool, checks the result, and goes again until the work is proven done. Everything else on this page is what that loop draws on.
+One loop: the model reads, decides, acts, and checks, until the work is proven done. The harness gives it tools, memory, and a way to execute large work.
 
-<img className="block dark:hidden" src="/images/diagrams/harness-core-light.svg" alt="The core harness: any model, open or closed, drives one loop of read context, choose a step, use a tool, check the result, until the work is proven done. The loop draws on tools, memory, and execution." />
-<img className="hidden dark:block" src="/images/diagrams/harness-core-dark.svg" alt="The core harness: any model, open or closed, drives one loop of read context, choose a step, use a tool, check the result, until the work is proven done. The loop draws on tools, memory, and execution." />
+<img className="block dark:hidden" src="/images/diagrams/harness-core-light.svg" alt="Any model drives one loop: read, decide, act, check. The loop draws on tools, memory, and execution." />
+<img className="hidden dark:block" src="/images/diagrams/harness-core-dark.svg" alt="Any model drives one loop: read, decide, act, check. The loop draws on tools, memory, and execution." />
 
-| | What the harness gives the model |
-| --- | --- |
-| **Tools** | Files and the shell, a browser, web search, your [MCP servers](/coding-agent/integrations/mcp-servers) and [connected accounts](/coding-agent/integrations/overview), image and audio generation, and publishing. For repetitive work it writes a program that calls the tools, instead of calling them one at a time |
-| **Memory** | Your saved rules, the project graph it builds as it works, recall of what is relevant before each step, and search over past conversations and uploaded documents |
-| **Execution** | A plan it keeps current, a task graph with child agents, parallel sessions, a local workspace or a cloud sandbox to work in, and verification before anything is called done |
+## Any model
 
-The sections below take these in turn.
+pre.dev is a harness, not a model. Pick any model, open or closed, for everything or per phase. See the [model list](/coding-agent/building/build-modes#models-and-effort).
 
-## It keeps a plan for the whole project
+## Web, CLI, or code
 
-A request becomes an **architecture** and a **roadmap**: milestones, stories, and the acceptance criteria each story must meet. Ask for a plan, or type `/plan`, and that is all the agent does until you say build.
+Three ways in, one project. Start in one and continue in another.
 
-<img className="block dark:hidden" src="/images/diagrams/plan-tree-light.svg" alt="A plan tree: a goal, an architecture, one milestone, and five stories, each with a status. Two work, one is built and not checked, one is in progress, one is planned. 3 of 5 built, 2 proven working." />
-<img className="hidden dark:block" src="/images/diagrams/plan-tree-dark.svg" alt="A plan tree: a goal, an architecture, one milestone, and five stories, each with a status. Two work, one is built and not checked, one is in progress, one is planned. 3 of 5 built, 2 proven working." />
+<img className="block dark:hidden" src="/images/diagrams/surfaces-light.svg" alt="Three ways in, the web, the CLI, and code, lead to one project with one plan, memory, and set of sessions." />
+<img className="hidden dark:block" src="/images/diagrams/surfaces-dark.svg" alt="Three ways in, the web, the CLI, and code, lead to one project with one plan, memory, and set of sessions." />
 
-- The plan is live. Every run reads it and updates it.
-- Each feature carries a status, and only a passing check turns it to **works**. Built and proven are different things.
-- **Autopilot** builds the roadmap task by task, taking first the features that others depend on, until it is done, credits run out, or you stop it.
+[Web quickstart](/coding-agent/quickstart) · [CLI](/cli/overview) · [API](/api-reference/quickstart)
 
-More: [plan and roadmap](/coding-agent/building/progress-tracking).
+## It plans first
 
-## It fits its effort to the task
+A request becomes an architecture and a roadmap. Every run reads the plan and updates it, and a story only turns to **works** when a check passes.
 
-There is no fixed pipeline. For each piece of work pre.dev sizes the task and picks how much planning and checking it deserves.
+<img className="block dark:hidden" src="/images/diagrams/plan-tree-light.svg" alt="A plan with five stories: two proven working, one built, one building, one planned." />
+<img className="hidden dark:block" src="/images/diagrams/plan-tree-dark.svg" alt="A plan with five stories: two proven working, one built, one building, one planned." />
 
-<img className="block dark:hidden" src="/images/diagrams/effort-paths-light.svg" alt="Four requests and the path each takes: a question gets an answer; renaming a button is a direct edit; adding CSV export gets a task list then coding; adding team billing gets research, coding, and acceptance." />
-<img className="hidden dark:block" src="/images/diagrams/effort-paths-dark.svg" alt="Four requests and the path each takes: a question gets an answer; renaming a button is a direct edit; adding CSV export gets a task list then coding; adding team billing gets research, coding, and acceptance." />
+[Plan and roadmap](/coding-agent/building/progress-tracking)
 
-| The task is | pre.dev |
-| --- | --- |
-| A question | Answers. No code changes |
-| A contained change | Edits directly |
-| A feature with several parts | Writes a task list first, then works through it |
-| Large or risky | Researches, then codes, then runs an acceptance phase that checks each criterion on its own |
+## Effort fits the task
 
-The full research, coding, and acceptance cycle runs only when pre.dev is confident the task needs it, so a one-line fix never pays for a plan. You can override the choice: `/plan` to plan only, `/effort low`, `medium`, or `high` to set the depth.
+A small change is edited directly. A large one gets research, coding, and an acceptance phase. pre.dev decides; `/plan` and `/effort` override it.
 
-More: [modes, sprints and effort](/coding-agent/building/build-modes).
+<img className="block dark:hidden" src="/images/diagrams/effort-paths-light.svg" alt="A scale from small to large task: edit directly, then task list then code, then research, code, and acceptance." />
+<img className="hidden dark:block" src="/images/diagrams/effort-paths-dark.svg" alt="A scale from small to large task: edit directly, then task list then code, then research, code, and acceptance." />
 
-## It runs the work as a graph
+[Modes, sprints and effort](/coding-agent/building/build-modes)
 
-For anything larger than one edit, the agent writes a task graph: steps with dependencies between them. It does some steps itself and hands others to child agents, each with one job: research, coding, verification, or review.
+## Graph execution
 
-<img className="block dark:hidden" src="/images/diagrams/task-graph-light.svg" alt="A task graph of six steps in four waves: two research steps in parallel, two coding steps in parallel, then verification, then review. A step starts when its inputs are done." />
-<img className="hidden dark:block" src="/images/diagrams/task-graph-dark.svg" alt="A task graph of six steps in four waves: two research steps in parallel, two coding steps in parallel, then verification, then review. A step starts when its inputs are done." />
+Large work runs as a graph of steps. Steps that do not depend on each other run at the same time, each by its own agent.
 
-- A step starts as soon as the steps it depends on are done, so independent work runs at the same time, up to five child agents at once.
-- A child agent is given only what it needs: its own task, and the results and files of the steps before it.
-- The graph is recorded as it runs. A long job survives a restart and continues from the step it was on.
+<img className="block dark:hidden" src="/images/diagrams/task-graph-light.svg" alt="A task graph: two research steps run together, then two coding steps, then verify, then review." />
+<img className="hidden dark:block" src="/images/diagrams/task-graph-dark.svg" alt="A task graph: two research steps run together, then two coding steps, then verify, then review." />
 
-## It remembers the project as a graph
+## Native memory
 
-Architecture, plan, commits, conversations, and the agent's own notes live in one linked graph per project. The agent writes to it as it works: a decision it made, a pattern the code follows, an approach that failed and why.
+The agent builds a graph of the project as it works: code, plan, decisions, and dead ends, linked together. It recalls what matters before each step. Your own rules sit on top.
 
-<img className="block dark:hidden" src="/images/diagrams/memory-graph-light.svg" alt="Saved memory in three kinds above the project graph. In the graph, a sign-in story links to a component, a dead end, a decision, and a commit. Asking what was tried for sign-in lights the path that answers it." />
-<img className="hidden dark:block" src="/images/diagrams/memory-graph-dark.svg" alt="Saved memory in three kinds above the project graph. In the graph, a sign-in story links to a component, a dead end, a decision, and a commit. Asking what was tried for sign-in lights the path that answers it." />
+<img className="block dark:hidden" src="/images/diagrams/memory-graph-light.svg" alt="The project graph. Asking what was tried for sign-in lights the path from the story to its component to two notes." />
+<img className="hidden dark:block" src="/images/diagrams/memory-graph-dark.svg" alt="The project graph. Asking what was tried for sign-in lights the path from the story to its component to two notes." />
 
-- Each note is linked to the code and the story it is about, so a question can walk from a requirement to the component that implements it to what was tried before.
-- Before each step the agent recalls what is relevant to the task. Links it actually uses gain weight.
-- On top of the graph sit your own rules, in three kinds: for this project, for you everywhere, and for your team.
+[Memory](/coding-agent/memory)
 
-More: [memory](/coding-agent/memory).
+## Verified builds
 
-## Done means proven
+The agent does not grade itself. A separate judge needs evidence for every requirement, and for anything with a screen that evidence comes from a real browser running the app.
 
-The agent does not grade its own work. Before a run that changed code can finish, a separate judge reads what the run actually did, the commands and their output, and decides criterion by criterion whether there is evidence.
+<img className="block dark:hidden" src="/images/diagrams/browser-flow-light.svg" alt="A browser flow: open, fill, click, assert. The page, the request, and the database row are all checked." />
+<img className="hidden dark:block" src="/images/diagrams/browser-flow-dark.svg" alt="A browser flow: open, fill, click, assert. The page, the request, and the database row are all checked." />
 
-| Verify card | Meaning |
-| --- | --- |
-| **4/4 proven** | Every criterion has evidence |
-| **3/4 proven, 1 needs proof** | The unproven criterion goes back to the agent |
+[Verification](/coding-agent/building/acceptance-criteria)
 
-For anything with a screen, the proof comes from the running app. The agent drives a real browser through whole user flows in a single call each, fast enough to test every flow instead of a sample, and checks the other side too: the request the click sent and the row the server kept.
+## Local or cloud
 
-<img className="block dark:hidden" src="/images/diagrams/browser-flow-light.svg" alt="One browser flow run as a single call: navigate, fill, click, then two asserts. The click's request, what the page shows, and the row the server kept are all observed; you get a video, and the flow is kept and replayed after later runs." />
-<img className="hidden dark:block" src="/images/diagrams/browser-flow-dark.svg" alt="One browser flow run as a single call: navigate, fill, click, then two asserts. The click's request, what the page shows, and the row the server kept are all observed; you get a video, and the flow is kept and replayed after later runs." />
+A session runs in your folder or in a cloud sandbox, and moves between them.
 
-A passing flow is kept and replayed after later runs, and you get a video of it in the chat.
+<img className="block dark:hidden" src="/images/diagrams/session-places-light.svg" alt="One session moving between a local workspace and a cloud sandbox with /cloud and /local." />
+<img className="hidden dark:block" src="/images/diagrams/session-places-dark.svg" alt="One session moving between a local workspace and a cloud sandbox with /cloud and /local." />
 
-Anything still unproven at the limit is reported as unproven, not as done. Checks keep running after the run, so a feature that worked and later broke shows as **stopped working**.
-
-More: [verification](/coding-agent/building/acceptance-criteria).
-
-## It runs on the model you choose
-
-pre.dev is a harness, not a model. `/model` picks from a catalog of open and closed models, one for everything or one per phase: a fast open model for conversation, a stronger one for coding, another for acceptance. The plan, the task graph, the memory, and the verification work the same on all of them.
-
-| Lab | Models |
-| --- | --- |
-| DeepSeek | DeepSeek V4.1 Flash (the default) |
-| Z.ai | GLM 5.4, GLM 5.3 Prime, GLM 5.3 Flash |
-| Moonshot | Kimi K3, Kimi K2.7 Code |
-| MiniMax | MiniMax M4, MiniMax M3.1 Flash |
-| Xiaomi | MiMo V2.6 Pro, MiMo V2.6 Pro UltraSpeed, MiMo V2.6 Flash |
-| Alibaba | Qwen4 Max, Qwen3.8 Max Prime, Qwen3.8 Flash, Qwen3.8 2.4T A95B |
-| Meta | Muse Spark 1.3 |
-| Google | Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.5 Flash Lite |
-| Anthropic | Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5, Claude Fable 5.1 |
-| xAI | Grok 4.7 |
-| OpenAI | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
-
-The default is DeepSeek V4.1 Flash. New models are added as labs release them, once they pass the harness's checks; `/model` shows the live list. More: [models and effort](/coding-agent/building/build-modes#models-and-effort).
-
-## It runs where your code is, and moves
-
-A session works in one of two places: a **local workspace**, your own folder through the CLI, or a **cloud sandbox** that pre.dev runs for that session. The plan, the memory, and the conversation are the same in both, so you can drive a session from the web while it runs in the cloud, from the terminal while it runs on your laptop, or switch between them from any device.
-
-<img className="block dark:hidden" src="/images/diagrams/session-places-light.svg" alt="One session moving between a local workspace and a cloud sandbox with /cloud and /local. The plan, memory, and conversation are the same in both places." />
-<img className="hidden dark:block" src="/images/diagrams/session-places-dark.svg" alt="One session moving between a local workspace and a cloud sandbox with /cloud and /local. The plan, memory, and conversation are the same in both places." />
-
-| | Local workspace | Cloud sandbox |
-| --- | --- | --- |
-| Where | A folder on your computer | A clean machine for the session |
-| Has | Your toolchain, network, and credentials | The repository, a dev server, a database, and a browser |
-| Good for | Existing repositories and your own tools | Long runs, teammates, and work that continues while you are away |
-
-`/cloud` hands a session to its sandbox and `/local` brings it back. Quit the CLI and the session carries on in the cloud; open it again and it comes back with the cloud's changes. Follow it from the web, the terminal, or the [API](/agent-api/overview).
-
-More: [sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents), [the local workspace](/cli/local-workspace), [laptop and cloud](/cli/laptop-and-cloud).
+[Sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents) · [Laptop and cloud](/cli/laptop-and-cloud)

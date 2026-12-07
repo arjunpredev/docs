@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="222" viewBox="0 0 540 222" role="img" aria-labelledby="title desc">
+<title id="title">Three ways in, one project</title>
+<desc id="desc">Three surfaces lead to the same project. The web works in a cloud sandbox. The CLI works in your folder. Code reaches it through the API, the SDKs, and CI. All three share one project: its plan, its memory, and its sessions.</desc>
+<style>
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#000000;stroke:#232326}
+.n{fill:#000000;stroke:#4a4a47}
+.na{fill:#161616;stroke:#e8e6e1}
+.soft{fill:#1a1a1a}
+.fa{fill:#e8e6e1}
+.fsa{fill:#161616}
+.t1{fill:#e8e6e1}
+.t2{fill:#b5b3ae}
+.t3{fill:#8b8b87}
+.ta{fill:#ffffff}
+.ton{fill:#000000}
+.ln{fill:none;stroke:#6f6f6b}
+.lna{fill:none;stroke:#e8e6e1}
+.hd{fill:#6f6f6b}
+.hda{fill:#e8e6e1}
+.rule{fill:none;stroke:#2a2a28}
+</style>
+<rect x="0.5" y="0.5" width="539" height="221" rx="2" class="bg"/>
+<text x="100" y="38" font-size="13" class="t1 b" text-anchor="middle">web</text>
+<text x="100" y="58" font-size="13" class="t3" text-anchor="middle">cloud sandbox</text>
+<path d="M102.8 69.2L261.7 138.4" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M266.3 140.4L259.5 141L262.1 135Z" class="hda"/>
+<text x="270" y="38" font-size="13" class="t1 b" text-anchor="middle">cli</text>
+<text x="270" y="58" font-size="13" class="t3" text-anchor="middle">your folder</text>
+<path d="M270 71L270 133" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M270 138L266.7 132L273.3 132Z" class="hda"/>
+<text x="440" y="38" font-size="13" class="t1 b" text-anchor="middle">code</text>
+<text x="440" y="58" font-size="13" class="t3" text-anchor="middle">api · sdk · ci</text>
+<path d="M437.2 69.2L278.3 138.4" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M273.7 140.4L277.9 135L280.5 141Z" class="hda"/>
+<circle cx="270" cy="150" r="9" class="fa"/>
+<text x="270" y="182" font-size="13" class="t1 b" text-anchor="middle">one project</text>
+<text x="270" y="202" font-size="13" class="t3" text-anchor="middle">plan · memory · sessions</text>
+</svg>
