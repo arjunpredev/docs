@@ -10,7 +10,7 @@ Use Node.js 22 or later. Tool versions are pinned in `package-lock.json`.
 npm ci
 npm run check
 npm run check:node
-# With predev-api==1.1.0 installed in your Python environment:
+# With predev-api==1.2.0 installed in your Python environment:
 npm run check:python
 ```
 
@@ -58,7 +58,7 @@ This compares public REST routes, AI Gateway routes (`routes/ai_gateway.ts` and 
 
 | Contract | Implementation |
 | --- | --- |
-| Architect REST | `predev-app/backend/src/routes/api_endpoints.ts` and `helpers/api/` |
+| Specs API (REST) | `predev-app/backend/src/routes/api_endpoints.ts` and `helpers/api/` |
 | Authentication | `routes/api_endpoint/helpers.ts` and `unified_api_key_auth.ts` |
 | Browser REST | `routes/browser_agents.ts` and `services/BrowserAgents/` |
 | MCP | `routes/mcp.ts` and `services/MCP/` |
@@ -85,7 +85,7 @@ Source comments and type declarations can lag runtime behavior. Compare handlers
 - Match examples to a published SDK version. Check Python dictionary/object responses, file MIME types, stream termination, and terminal task outcomes.
 - Say each repeated fact once, in a `snippets/*.mdx` file imported where it is needed: key location (`api-key-location`), base URLs, auth headers, SDK install lines, MCP URL, credit value, the browser credit floor, and limits. Change the snippet, not a copy.
 - Draw diagrams as SVG light and dark pairs with alt text (see [Visuals](#visuals)), and state every fact a diagram shows in the page's prose or a table, so Markdown exports carry the facts. Do not add JSX components: Markdown exports inline their source.
-- Put each page in `docs.json` under one of the four tabs: Start (entry points, quickstarts, authentication, errors, plans), Build with pre.dev (web workspace, CLI, building and shipping, integrations, what is built into apps), API & SDKs (REST, AI Gateway, SDKs, MCP), and Labs (RL Tasks and Codebases for AI labs). Changelog is a navbar link. Group placement does not require moving a file: keep paths stable and move a file only when a merge or rename demands it.
+- Put each page in `docs.json` under its product's tab: Get started (introduction, plans, API basics, SDKs, MCP, the guide for agents), Coding Agent (web workspace, CLI, Agent API, Specs API), Browser Agents, AI Gateway, and Labs. Inside a product tab the order is Start (overview, then quickstart), guides, then reference. What every product shares (the key, errors, plans, SDK install, MCP) lives in Get started only; product pages link to it. The spec endpoints are the Specs API everywhere (not Architect or Planning API). Changelog is a navbar link. Group placement does not require moving a file: keep paths stable and move a file only when a merge or rename demands it.
 - One page per shared topic: authentication, errors, and plans, credits, and pricing each have a single page; product pages link to them instead of restating them.
 - Preserve useful old URLs in both `docs.json` and `_redirects`; a redirect must never hide a real page.
 - Do not document the proposal-review endpoints or the media API (`/media/*`); both stay out of the public docs. The AI Gateway is described as pre.dev AI: never name the upstream router or providers, never call it a proxy or pass-through, never show dollar costs next to credit prices, and never state the margin.
@@ -117,7 +117,7 @@ State every fact a diagram shows in the page's prose or a table as well. Screen 
 
 ## Structure
 
-Paths predate the four tabs and stay stable; `docs.json` decides where each page appears.
+Paths predate the tabs and stay stable; `docs.json` decides where each page appears.
 
 - `overview.mdx`, `agents.mdx`, `changelog.mdx`: entry points for humans and agents, and release history
 - `llms.txt`, `skill.md`: hand-written agent entry points served at `/llms.txt` and `/skill.md`

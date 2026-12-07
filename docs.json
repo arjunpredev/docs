@@ -345,26 +345,62 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Docs",
+        "tab": "Get started",
         "groups": [
           {
             "group": "Start",
             "pages": [
               "overview",
-              "coding-agent/quickstart",
-              "cli/overview",
               "coding-agent/plans-and-credits",
               "changelog"
             ]
           },
           {
-            "group": "How it works",
+            "group": "API basics",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication",
+              "api-reference/errors",
+              "architect-agent/api/credits-balance"
+            ]
+          },
+          {
+            "group": "SDKs and MCP",
+            "pages": [
+              "architect-agent/sdks/overview",
+              "architect-agent/sdks/node",
+              "architect-agent/sdks/python",
+              "architect-agent/mcp-setup",
+              "mcp/tools"
+            ]
+          },
+          {
+            "group": "For agents",
+            "pages": [
+              "agents"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Coding Agent",
+        "groups": [
+          {
+            "group": "Start",
             "pages": [
               "coding-agent/overview",
+              "coding-agent/quickstart",
+              "cli/overview"
+            ]
+          },
+          {
+            "group": "How it works",
+            "pages": [
+              "coding-agent/building/build-modes",
+              "coding-agent/building/pro-mode",
               "coding-agent/memory",
               "coding-agent/workspace",
-              "coding-agent/building/sessions-and-parallel-agents",
-              "coding-agent/building/pro-mode"
+              "coding-agent/building/sessions-and-parallel-agents"
             ]
           },
           {
@@ -381,7 +417,7 @@
             "group": "Plan and build",
             "pages": [
               "coding-agent/specifications/understanding-specs",
-              "coding-agent/building/build-modes",
+              "coding-agent/specifications/fast-vs-deep",
               "coding-agent/building/progress-tracking",
               "coding-agent/building/acceptance-criteria",
               "coding-agent/building/pull-requests",
@@ -415,33 +451,11 @@
               "payments/webhooks",
               "payments/go-live"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "Reference",
-        "groups": [
+          },
           {
-            "group": "CLI",
+            "group": "CLI reference",
             "pages": [
               "cli/commands"
-            ]
-          },
-          {
-            "group": "API",
-            "pages": [
-              "api-reference/overview",
-              "api-reference/authentication",
-              "api-reference/errors",
-              "architect-agent/api/credits-balance"
-            ]
-          },
-          {
-            "group": "SDKs",
-            "pages": [
-              "architect-agent/sdks/overview",
-              "architect-agent/sdks/node",
-              "architect-agent/sdks/python"
             ]
           },
           {
@@ -457,12 +471,11 @@
             ]
           },
           {
-            "group": "Planning API",
+            "group": "Specs API",
             "pages": [
-              "architect-agent/quickstart",
               "architect-agent/overview",
+              "architect-agent/quickstart",
               "architect-agent/inputs-and-outputs",
-              "coding-agent/specifications/fast-vs-deep",
               "architect-agent/api/fast-spec",
               "architect-agent/api/deep-spec",
               "architect-agent/api/spec-status",
@@ -470,40 +483,37 @@
               "architect-agent/api/list-specs",
               "architect-agent/api/find-specs"
             ]
-          },
-          {
-            "group": "MCP",
-            "pages": [
-              "architect-agent/mcp-setup",
-              "mcp/tools"
-            ]
-          },
-          {
-            "group": "For agents",
-            "pages": [
-              "agents"
-            ]
           }
         ]
       },
       {
-        "tab": "Browser agents",
+        "tab": "Browser Agents",
         "groups": [
           {
-            "group": "Browser agents",
+            "group": "Start",
             "pages": [
-              "browser-agents/quickstart",
               "browser-agents/overview",
+              "browser-agents/quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
               "browser-agents/local",
               "browser-agents/switch-from-claude-in-chrome",
+              "browser-agents/migrate-from-browser-use"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
               "browser-agents/api/run-task",
               "browser-agents/api/task-status",
               "browser-agents/api/stream-task",
               "browser-agents/api/live-browser",
               "browser-agents/api/list-tasks",
               "browser-agents/api/queue-status",
-              "browser-agents/api/capacity",
-              "browser-agents/migrate-from-browser-use"
+              "browser-agents/api/capacity"
             ]
           }
         ]
@@ -512,78 +522,83 @@
         "tab": "AI Gateway",
         "groups": [
           {
-            "group": "AI Gateway",
+            "group": "Start",
             "pages": [
-              "ai-gateway/quickstart",
               "ai-gateway/overview",
+              "ai-gateway/quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
               "ai-gateway/models",
               "ai-gateway/streaming",
               "ai-gateway/tools-and-structured-output",
               "ai-gateway/multimodal",
-              "ai-gateway/routing-and-fallbacks",
+              "ai-gateway/routing-and-fallbacks"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
               {
-                "group": "AI Gateway reference",
+                "group": "Chat",
                 "pages": [
-                  {
-                    "group": "Chat",
-                    "pages": [
-                      "ai-gateway/api/chat-completions",
-                      "ai-gateway/api/messages",
-                      "ai-gateway/api/responses",
-                      "ai-gateway/api/completions"
-                    ]
-                  },
-                  {
-                    "group": "Embeddings",
-                    "pages": [
-                      "ai-gateway/api/embeddings",
-                      "ai-gateway/api/rerank"
-                    ]
-                  },
-                  {
-                    "group": "Images and video",
-                    "pages": [
-                      "ai-gateway/api/images-and-video",
-                      "ai-gateway/api/video-jobs",
-                      "ai-gateway/api/video-status",
-                      "ai-gateway/api/video-content"
-                    ]
-                  },
-                  {
-                    "group": "Audio",
-                    "pages": [
-                      "ai-gateway/api/audio",
-                      "ai-gateway/api/transcriptions"
-                    ]
-                  },
-                  {
-                    "group": "Files",
-                    "pages": [
-                      "ai-gateway/api/files",
-                      "ai-gateway/api/list-files",
-                      "ai-gateway/api/get-file",
-                      "ai-gateway/api/file-content",
-                      "ai-gateway/api/delete-file"
-                    ]
-                  },
-                  {
-                    "group": "Models",
-                    "pages": [
-                      "ai-gateway/api/models",
-                      "ai-gateway/api/model-count",
-                      "ai-gateway/api/public-models",
-                      "ai-gateway/api/embedding-models",
-                      "ai-gateway/api/image-models",
-                      "ai-gateway/api/video-models"
-                    ]
-                  },
-                  {
-                    "group": "Usage",
-                    "pages": [
-                      "ai-gateway/api/usage",
-                      "ai-gateway/api/generation"
-                    ]
-                  }
+                  "ai-gateway/api/chat-completions",
+                  "ai-gateway/api/messages",
+                  "ai-gateway/api/responses",
+                  "ai-gateway/api/completions"
+                ]
+              },
+              {
+                "group": "Embeddings",
+                "pages": [
+                  "ai-gateway/api/embeddings",
+                  "ai-gateway/api/rerank"
+                ]
+              },
+              {
+                "group": "Images and video",
+                "pages": [
+                  "ai-gateway/api/images-and-video",
+                  "ai-gateway/api/video-jobs",
+                  "ai-gateway/api/video-status",
+                  "ai-gateway/api/video-content"
+                ]
+              },
+              {
+                "group": "Audio",
+                "pages": [
+                  "ai-gateway/api/audio",
+                  "ai-gateway/api/transcriptions"
+                ]
+              },
+              {
+                "group": "Files",
+                "pages": [
+                  "ai-gateway/api/files",
+                  "ai-gateway/api/list-files",
+                  "ai-gateway/api/get-file",
+                  "ai-gateway/api/file-content",
+                  "ai-gateway/api/delete-file"
+                ]
+              },
+              {
+                "group": "Models",
+                "pages": [
+                  "ai-gateway/api/models",
+                  "ai-gateway/api/model-count",
+                  "ai-gateway/api/public-models",
+                  "ai-gateway/api/embedding-models",
+                  "ai-gateway/api/image-models",
+                  "ai-gateway/api/video-models"
+                ]
+              },
+              {
+                "group": "Usage",
+                "pages": [
+                  "ai-gateway/api/usage",
+                  "ai-gateway/api/generation"
                 ]
               }
             ]

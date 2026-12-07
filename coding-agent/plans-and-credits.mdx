@@ -31,7 +31,7 @@ pre.dev is paid only: building with the agent starts with Plus. Each plan includ
 | Coding and planning | Measured model work; model choice and effort affect usage |
 | Verification | Each judge call is charged like a turn |
 | Images, video, and audio the agent generates | Charged per generation |
-| Fast and Deep specs | Variable; see the [Architect overview](/architect-agent/overview) for estimates |
+| Fast and Deep specs | Variable; see the [Specs API overview](/architect-agent/overview) for estimates |
 | Browser tasks | A floor per task at submission, and more for successful tasks that do more work |
 | [Browser Agents Local](/browser-agents/local) | A small fraction of a credit per plain-words action; every other Local tool is free |
 | AI calls from your apps | Each call at the model's credit price; see [AI Gateway calls](#ai-gateway-calls) |
@@ -75,6 +75,6 @@ For integrations, [GET /credits-balance](/architect-agent/api/credits-balance) r
 
 ## API and MCP access
 
-The Architect API and the MCP server are included with the Premium, Pro, Team, and Enterprise plans. Plus accounts, and team workspaces without an active plan, can connect and generate 3 specifications as a trial; after that, generation returns `403`. Accounts without a plan cannot authenticate to the Architect API. They can connect to MCP for the [memory tools](/mcp/tools#memory_list), which work on every plan and use no credits; the other MCP tools answer with a link to subscribe.
+The Specs API and the MCP server are included with the Premium, Pro, Team, and Enterprise plans. Plus accounts, and team workspaces without an active plan, can connect and generate 3 specifications as a trial; after that, generation returns `403`. Accounts without a plan cannot authenticate to the Specs API. They can connect to MCP for the [memory tools](/mcp/tools#memory_list), which work on every plan and use no credits; the other MCP tools answer with a link to subscribe.
 
 Browser Agents REST and the AI Gateway accept every account, with a small allowance before you subscribe. See [authentication](/api-reference/authentication) for how each interface checks keys and [errors and retries](/api-reference/errors) for access errors.
