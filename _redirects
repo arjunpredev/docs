@@ -40,8 +40,10 @@
 /browser-agents/pricing /browser-agents/overview 301!
 /labs/browser-agents/pricing /browser-agents/overview 301!
 /sdks/overview /architect-agent/sdks/overview 301!
-/sdks/python /architect-agent/sdks/python 301!
-/sdks/node /architect-agent/sdks/node 301!
+/architect-agent/sdks/node /architect-agent/sdks/overview 301!
+/architect-agent/sdks/python /architect-agent/sdks/overview 301!
+/sdks/python /architect-agent/sdks/overview 301!
+/sdks/node /architect-agent/sdks/overview 301!
 /projects/creating-a-project /coding-agent/projects/creating-a-project 301!
 /projects/importing-repos /coding-agent/projects/importing-repos 301!
 /building/build-modes /coding-agent/building/build-modes 301!
@@ -73,7 +75,7 @@
 /ai-gateway/from-a-predev-app /coding-agent/built-in 301!
 /payments/from-a-predev-app /coding-agent/built-in 301!
 /browser-agents/sdks/overview /architect-agent/sdks/overview 301!
-/browser-agents/sdks/node /architect-agent/sdks/node 301!
-/browser-agents/sdks/python /architect-agent/sdks/python 301!
+/browser-agents/sdks/node /architect-agent/sdks/overview 301!
+/browser-agents/sdks/python /architect-agent/sdks/overview 301!
 /browser-agents/mcp-tool /mcp/tools 301!
 /for-agents /agents 301!

@@ -194,12 +194,20 @@
       "destination": "/architect-agent/sdks/overview"
     },
     {
+      "source": "/architect-agent/sdks/node",
+      "destination": "/architect-agent/sdks/overview"
+    },
+    {
+      "source": "/architect-agent/sdks/python",
+      "destination": "/architect-agent/sdks/overview"
+    },
+    {
       "source": "/sdks/python",
-      "destination": "/architect-agent/sdks/python"
+      "destination": "/architect-agent/sdks/overview"
     },
     {
       "source": "/sdks/node",
-      "destination": "/architect-agent/sdks/node"
+      "destination": "/architect-agent/sdks/overview"
     },
     {
       "source": "/projects/creating-a-project",
@@ -327,11 +335,11 @@
     },
     {
       "source": "/browser-agents/sdks/node",
-      "destination": "/architect-agent/sdks/node"
+      "destination": "/architect-agent/sdks/overview"
     },
     {
       "source": "/browser-agents/sdks/python",
-      "destination": "/architect-agent/sdks/python"
+      "destination": "/architect-agent/sdks/overview"
     },
     {
       "source": "/browser-agents/mcp-tool",
@@ -368,8 +376,6 @@
             "group": "SDKs and MCP",
             "pages": [
               "architect-agent/sdks/overview",
-              "architect-agent/sdks/node",
-              "architect-agent/sdks/python",
               "architect-agent/mcp-setup",
               "mcp/tools"
             ]

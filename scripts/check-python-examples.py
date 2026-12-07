@@ -64,7 +64,7 @@ def send(method, url, **kwargs):
             uploads.append(True)
             return response({"specId": IDENTIFIER, "status": "pending"})
         body = kwargs["json"]
-        if parsed.path == "/fast-spec":
+        if parsed.path in ("/fast-spec", "/deep-spec"):
             assert body["input"]
             return response({"specId": IDENTIFIER, "status": "pending"} if body.get("async") else SPEC)
         assert parsed.path == "/browser-agent"
@@ -133,7 +133,7 @@ def reject_network(*args, **kwargs):
     raise AssertionError("Unmocked network access is forbidden in documentation tests")
 
 
-guides = ["architect-agent/sdks/python", "browser-agents/quickstart"]
+guides = ["architect-agent/sdks/overview", "browser-agents/quickstart"]
 with tempfile.TemporaryDirectory(prefix="predev-docs-python-") as directory:
     pdf = Path(directory) / "requirements.pdf"
     pdf.write_bytes(b"%PDF-1.4\nExample fixture\n")
@@ -147,9 +147,20 @@ with tempfile.TemporaryDirectory(prefix="predev-docs-python-") as directory:
             code = "\n".join(blocks).replace('open("requirements.pdf",', f"open({str(pdf)!r},")
             with contextlib.redirect_stdout(io.StringIO()):
                 exec(compile(code, guide, "exec"), {})
+        # The SDK sample on each endpoint page (x-codeSamples in the OpenAPI file): each one runs on its own.
+        endpoint_samples = 0
+        for url, methods in json.loads((ROOT / "api-reference/openapi.json").read_text())["paths"].items():
+            for method, operation in methods.items():
+                for sample in operation.get("x-codeSamples", []) if isinstance(operation, dict) else []:
+                    if sample["lang"] != "Python":
+                        continue
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        exec(compile(sample["source"], f"openapi {method} {url}", "exec"), {})
+                    endpoint_samples += 1
+assert endpoint_samples >= 16, endpoint_samples
 assert len(uploads) == 1
 assert len(streams) == 1
 for call in ("POST /agent/projects", "GET /agent/projects/:id/events", "POST /agent/projects/:id/build",
              "GET /agent/projects/:id/status", "POST /agent/projects/:id/messages", "POST /agent/projects/:id/stop"):
     assert call in agent_calls, f"agent example never called {call}"
-print(f"Python guide checks passed: {len(guides)} guides, {len(calls)} mocked requests, dictionary responses, MIME and SSE verified")
+print(f"Python guide checks passed: {len(guides)} guides, {endpoint_samples} endpoint samples, {len(calls)} mocked requests, dictionary responses, MIME and SSE verified")

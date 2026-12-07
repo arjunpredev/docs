@@ -25,8 +25,6 @@
 - [Errors and retries](https://docs.pre.dev/api-reference/errors.md): HTTP failures, browser task outcomes, AI Gateway error codes, stream errors, and safe retries.
 - [Get credit balance](https://docs.pre.dev/architect-agent/api/credits-balance.md): The credit balance for the key's account or organization.
 - [SDK overview](https://docs.pre.dev/architect-agent/sdks/overview.md): The TypeScript and Python SDKs.
-- [TypeScript SDK](https://docs.pre.dev/architect-agent/sdks/node.md): predev-api for Node.js.
-- [Python SDK](https://docs.pre.dev/architect-agent/sdks/python.md): predev-api for Python.
 - [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): One command adds every pre.dev tool and your Chrome to every coding agent, or use the hosted server.
 - [MCP tool reference](https://docs.pre.dev/mcp/tools.md): The twelve tools, including memory, exact input names, results, and deprecated aliases.
 
