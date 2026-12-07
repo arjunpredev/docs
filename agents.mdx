@@ -22,7 +22,7 @@ Two more ways in: the **CLI**, `predev`, runs the coding agent in a local reposi
 | [llms.txt](https://docs.pre.dev/llms.txt) | An index of every page, with agent entry points first |
 | [llms-full.txt](https://docs.pre.dev/llms-full.txt) | The whole site as one file; this guide comes first |
 | Any page URL plus `.md` | One page as Markdown, for example [agents.md](https://docs.pre.dev/agents.md) |
-| [REST OpenAPI](https://docs.pre.dev/api-reference/openapi.json) | Specifications, browser tasks, and credits |
+| [REST OpenAPI](https://docs.pre.dev/api-reference/openapi.json) | The Agent API, specs, browser tasks, and credits |
 | [AI Gateway OpenAPI](https://docs.pre.dev/api-reference/ai-gateway.openapi.json) | Every `/v1` operation, with error examples |
 | [MCP tools](/mcp/tools) and [`/mcp/info`](https://api.pre.dev/mcp/info) | Tool inputs and results; the live list comes from `tools/list`. The local server, `@predotdev/mcp`, adds the [`chrome_*` tools](/browser-agents/local#tools) |
 | [skill.md](https://docs.pre.dev/skill.md) | A short capability summary. Install it with `npx skills add https://docs.pre.dev` |
@@ -212,7 +212,9 @@ Payments run in Stripe test mode while you build; use card `4242 4242 4242 4242`
 
 ## Recipe 5: run the coding agent in a repository
 
-The REST API has no coding-session endpoint. To change code in a local repository, run the CLI without its app:
+To change code in a local repository, run the CLI without its app. To build a hosted project from code instead, use the [Agent API](/agent-api/overview).
+
+In a local repository:
 
 ```bash
 curl -fsSL https://pre.dev/install | PREDEV_NO_AUTORUN=1 bash
@@ -277,4 +279,4 @@ The AI Gateway also refuses more than 30 failed key attempts a minute from one I
 
 ## What the API does not do
 
-The public REST API has no general coding-session, deployment, cancellation, webhook-registration, or recurring-schedule endpoint. For coding tasks, use [`predev run`](/cli/overview#run-one-task-without-the-app) or the [Coding Agent](/coding-agent/overview), and schedule API calls in your own application when needed. Browser tasks do not expose a reusable login-session or cookie-profile API; for sites behind a login, [Browser Agents Local](/browser-agents/local) lets a local coding agent use the Chrome the user is already signed in to.
+The public REST API has no deployment, webhook-registration, or recurring-schedule endpoint, and no cancellation for specs or browser tasks. For coding tasks, use the [Agent API](/agent-api/overview), [`predev run`](/cli/overview#run-one-task-without-the-app) or the [Coding Agent](/coding-agent/overview), and schedule API calls in your own application when needed. Browser tasks do not expose a reusable login-session or cookie-profile API; for sites behind a login, [Browser Agents Local](/browser-agents/local) lets a local coding agent use the Chrome the user is already signed in to.

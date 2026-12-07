@@ -33,7 +33,7 @@
       "post": {
         "operationId": "generateFastSpec",
         "tags": [
-          "Specifications"
+          "Specs API"
         ],
         "summary": "Generate a fast spec",
         "description": "Supply JSON text or one multipart file. Use async=true for durable ID-based polling. Duplicate submissions create separate jobs; no idempotency key is supported.",
@@ -227,7 +227,7 @@
       "post": {
         "operationId": "generateDeepSpec",
         "tags": [
-          "Specifications"
+          "Specs API"
         ],
         "summary": "Generate a deep spec",
         "description": "Supply JSON text or one multipart file. Use async=true for durable ID-based polling. Duplicate submissions create separate jobs; no idempotency key is supported.",
@@ -414,7 +414,7 @@
       "get": {
         "operationId": "getSpecStatus",
         "tags": [
-          "Specifications"
+          "Specs API"
         ],
         "summary": "Get a spec",
         "description": "Poll until status is completed or failed. Includes available artifacts; progress alone is not a completion signal.",
@@ -545,7 +545,7 @@
       "get": {
         "operationId": "listSpecs",
         "tags": [
-          "Specifications"
+          "Specs API"
         ],
         "summary": "List specs",
         "description": "Newest first. Summary records omit Markdown, JSON, graphs, and credit details. Unrecognized status or endpoint filters are ignored.",
@@ -689,7 +689,7 @@
       "get": {
         "operationId": "findSpecs",
         "tags": [
-          "Specifications"
+          "Specs API"
         ],
         "summary": "Search specs",
         "description": "Newest first. Summary records omit Markdown, JSON, graphs, and credit details. Unrecognized status or endpoint filters are ignored.",
@@ -857,7 +857,7 @@
       "get": {
         "operationId": "getPlan",
         "tags": [
-          "Specifications"
+          "Specs API"
         ],
         "summary": "Get a project's plan",
         "description": "The verified plan of a project you own, by specId or projectId: what it is for, each feature's status from pre.dev's checks, progress, Ready to launch, and where screens, API routes and stored data live in the code. Pass exactly one of specId or projectId.",
@@ -5966,7 +5966,7 @@
       "name": "Agent"
     },
     {
-      "name": "Specifications"
+      "name": "Specs API"
     },
     {
       "name": "Browser Agents"
