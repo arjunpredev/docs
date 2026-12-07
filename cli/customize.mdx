@@ -1,0 +1,71 @@
+---
+title: "Customize the CLI"
+description: "Custom agents, hooks, your own slash commands, your Chrome, and the setup you already have for Claude Code."
+---
+
+The CLI reads the same files Claude Code reads, so a repository set up for Claude Code works here unchanged. Everything on this page runs on your computer and applies to runs on your computer; cloud runs do not use it. Hooks, custom agents, and custom commands need a paid plan.
+
+## Custom agents
+
+A custom agent is a Markdown file: frontmatter with `name` and `description` (and optionally `tools`, `disallowedTools`, `model`), then the agent's instructions. The main agent hands a task to one by name.
+
+| Where | Scope |
+| --- | --- |
+| `.predev/agents`, `.claude/agents` in the project, from your folder up to the repository root | The project |
+| `~/.predev/agents`, `~/.claude/agents` | You |
+
+The nearest file with a given name wins. `/agents` lists them with their models and tools. A repository's agent picks its own model only after `/agents trust`.
+
+## Hooks
+
+A hook is a shell command pre.dev runs at a point in a run.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash|Edit", "hooks": [{ "type": "command", "command": "./check.sh", "timeout": 30 }] }
+    ]
+  }
+}
+```
+
+| Event | Fires | Exit code 2 |
+| --- | --- | --- |
+| `SessionStart` | When a session starts | |
+| `UserPromptSubmit` | When you send a message | Drops the message |
+| `PreToolUse` | Before a tool runs | Blocks the call; the agent sees stderr |
+| `PostToolUse` | After a tool runs | Sends stderr to the agent with the result |
+| `Stop` | When a run ends | Shows stderr |
+| `Notification` | When pre.dev notifies you | |
+
+Each command gets Claude Code's JSON on standard input and `CLAUDE_PROJECT_DIR` in its environment. Hooks live in the same `settings.json` files as [permission rules](/cli/permissions#3-your-own-rules). A project's hooks run only after you trust them for the folder. `/hooks` shows what runs and from which file.
+
+## Your own slash commands
+
+| Source | Becomes |
+| --- | --- |
+| `~/.predev/commands`, `~/.claude/commands`, and the project's `.predev/commands` and `.claude/commands` | `/name`. A file in a subfolder is namespaced: `commands/frontend/component.md` is `/frontend:component` |
+| `~/.claude/skills/<name>/SKILL.md`, and the project's `.predev/skills`, `.claude/skills`, `.agents/skills` | `/name` |
+
+Typing `/name args` sends the file's instructions as your message, with `$ARGUMENTS`, `$1`-style placeholders, and `${CLAUDE_PROJECT_DIR}` filled in. A built-in command of the same name wins; `/doctor` lists the ones it hides.
+
+## Skills and MCP servers
+
+`/skills` and `/mcp` list, toggle, and remove yours. `/mcp add <name> <url or command>` adds a remote server or a local command, and `/mcp import` brings in the servers you set up in Claude Code. See [skills](/coding-agent/integrations/skills) and [MCP servers](/coding-agent/integrations/mcp-servers).
+
+## Your own Chrome
+
+`/chrome` lets the agent use your Chrome: your open tabs, every profile, and the sites you are signed in to. `/chrome off` stops it. See [Browser tasks: Local](/browser-agents/local#use-it-in-the-cli).
+
+## Memory you already have
+
+- `/init` writes or refreshes `CLAUDE.md` for the repository. The agent reads `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, and similar files in the repository on every run.
+- `predev memory import` brings in what Claude Code, Codex, Gemini CLI, and other agents on this computer remember.
+- With Claude Code installed, the CLI can read Claude Code's own memory for the folder in place.
+
+See [Memory](/coding-agent/memory#import-and-export).
+
+## Notifications
+
+`/notify on` sends a desktop notification when a run finishes, the agent asks you something, credits run out, a loop runs, a teammate sends a request, or a session moves.

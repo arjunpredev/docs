@@ -20,8 +20,10 @@ to get notified on every SDK bump.
 
 ### Docs
 
-- **An API reference tab.** Every endpoint, the SDKs and the MCP tools are under [API reference](/api-reference/overview), and each endpoint page shows its cURL, TypeScript SDK and Python SDK call side by side.
-- **Shorter Coding Agent guides that match the agent.** [How the agent works](/coding-agent/building/build-modes) covers modes, sprints, effort, `/goal`, `/loop` and `/schedule` on one page. [Memory](/coding-agent/memory) says what the agent reads on each message. [Verification](/coding-agent/building/acceptance-criteria) lists what each Verify card means. The [CLI reference](/cli/commands) lists every command, key and environment variable.
+- **Docs by where you use pre.dev.** Four tabs: Cloud, CLI, API and Teams. Every endpoint, the SDKs and the MCP tools are under API, with browser tasks and models as groups there.
+- **How it works, written down.** [How pre.dev works](/coding-agent/how-it-works) explains the brain and the workspace. [Projects, sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents) covers what a session owns and when a sandbox sleeps. [Memory](/coding-agent/memory) now covers the project graph and how the agent searches and edits it.
+- **New CLI pages**: [the local workspace](/cli/local-workspace), [laptop and cloud](/cli/laptop-and-cloud), [permissions and safety](/cli/permissions) and [customize](/cli/customize).
+- **A Teams section**: [workspaces and roles](/teams/overview), [team memory and policy](/teams/memory), [integrations](/teams/integrations) and [billing](/teams/billing).
 
 ## 2026-12-05
 
@@ -30,13 +32,13 @@ to get notified on every SDK bump.
 - **Plan, build and check on a project from the command line.** `predev plan "..."` writes a project's architecture. `predev build` runs the next task, `predev build "task"` runs the task you name, and `predev build --all` runs every task, the same as **Next task** and **Autopilot** in the app. `predev status` lists the folder's project, its sessions and where each runs, the sprints that are running or paused, and your credits. `predev credits` shows your balance, this period's usage and your plan. `plan` and `build` take every `predev run` flag, and `status` and `credits` take `--json`. See [CLI commands](/cli/commands).
 - **Watch the architecture take shape.** The architecture panel ticks each stage off as the agent moves on, and each row shows what the agent is doing right now, such as `reading src/app.tsx`, `mapping 3 flows` or `writing story: Set a due date`.
 - **Sessions come back to your laptop.** If a session moved to the cloud only because your laptop quit or went offline, relaunching `predev` on the project brings it back, pulling the cloud's work first. A session you moved with `/cloud` stays there. The CLI says where the session runs in the same words as the web, and only a person's message wakes the laptop.
-- **Starting from your home folder makes a project folder.** When a chat in `~`, Desktop, Downloads or Documents starts a project, pre.dev creates `~/<project-name>`, moves the chat there and carries on. See [chat-only folders](/cli/chat-only-projects).
+- **Starting from your home folder makes a project folder.** When a chat in `~`, Desktop, Downloads or Documents starts a project, pre.dev creates `~/<project-name>`, moves the chat there and carries on. See [chat-only folders](/cli/local-workspace#a-folder-is-a-project).
 - **A faster first message.** Your MCP servers start when `predev` launches, so the first message no longer waits up to 8 seconds for them, and in a home folder it no longer waits on an `/undo` snapshot.
 - **Sprints on your laptop finish cleanly.** When a sprint verifies, its todos close and its checked stories show as done on the roadmap. The agent no longer asks empty placeholder questions or stops processes on a port that it does not own.
-- **Every folder is a project.** A folder no longer needs code to get Plan, Code and Preview. Only your home folder, Desktop, Downloads and Documents stay [chat only](/cli/chat-only-projects).
+- **Every folder is a project.** A folder no longer needs code to get Plan, Code and Preview. Only your home folder, Desktop, Downloads and Documents stay [chat only](/cli/local-workspace#a-folder-is-a-project).
 - **A finished turn folds to one row**: steps, files read and edited, commands run and tests, like the web.
 - **Ctrl+C stops the run first.** Press it again within 2 seconds to quit. The quit line says what was saved and which dev server stopped.
-- **Scripted runs ask before reading outside the folder.** `--allow` has two new keys, `reads` and `ports`, and only the run's own temporary folder is writable without `writes`. See [what a run may do beyond this folder](/cli/overview#what-a-run-may-do-beyond-this-folder).
+- **Scripted runs ask before reading outside the folder.** `--allow` has two new keys, `reads` and `ports`, and only the run's own temporary folder is writable without `writes`. See [what a run may do beyond this folder](/cli/scripts#what-a-run-may-do-beyond-this-folder).
 - **Runs survive a server restart.** A run in progress carries on when pre.dev deploys.
 - **`predev plan` prints the plan**: milestones, tasks, the plan's link and the next command.
 - **Smoother scrolling.** **▼ latest** scrolls to the bottom again, clicking it no longer shows a stray "ctrl-c to copy" hint, and scrolling up while a reply streams no longer shakes.
@@ -163,7 +165,7 @@ to get notified on every SDK bump.
 ### CLI
 
 - **pre.dev asks before it reaches past your project.** In the CLI app, writing outside the current directory, reading `.env` and key files, using production Doppler credentials, and stopping processes by name now ask first: **Allow once** or **Allow for the rest of this session**.
-- **Scripted runs refuse those actions unless you allow them.** `predev run` and `predev -p` take `--allow writes,secrets,prod,kill,browser,integrations` (or `all`, or `PREDEV_ALLOW`); they also leave your Chrome and connected accounts alone unless allowed. See [What a run may do beyond this folder](/cli/overview#what-a-run-may-do-beyond-this-folder).
+- **Scripted runs refuse those actions unless you allow them.** `predev run` and `predev -p` take `--allow writes,secrets,prod,kill,browser,integrations` (or `all`, or `PREDEV_ALLOW`); they also leave your Chrome and connected accounts alone unless allowed. See [What a run may do beyond this folder](/cli/scripts#what-a-run-may-do-beyond-this-folder).
 - pre.dev never changes your agent, shell or git settings or credentials, and command output that looks like a secret is redacted before the agent sees it.
 
 ### Memory
@@ -200,7 +202,7 @@ to get notified on every SDK bump.
 
 ### Chat-only projects, in one Projects list
 
-- Every folder you run `predev` in is a project. A folder without code starts **chat only**: the agent and all of its tools, with no keys, database, or file sync until you build something there. It becomes a **full project**, with Plan, Code, and Preview, when the agent writes code, a plan or build starts, or you type `/project`. See [chat-only folders](/cli/chat-only-projects).
+- Every folder you run `predev` in is a project. A folder without code starts **chat only**: the agent and all of its tools, with no keys, database, or file sync until you build something there. It becomes a **full project**, with Plan, Code, and Preview, when the agent writes code, a plan or build starts, or you type `/project`. See [chat-only folders](/cli/local-workspace#a-folder-is-a-project).
 - On the web, chat-only projects are in your Projects list with a **Chat only** tag and where they run, and the separate Sessions list is gone. A chat-only project you opened but never wrote in stays out of the list.
 - A chat-only project's page has a **Chat only** tag, shows Plan, Code, and Preview switched off, and has a **Make it a full project** button; they switch on in the open page when it becomes one.
 - In the CLI, the top bar shows **chat only** until the project is full, the first line says what that means, and `predev --help` describes both.
@@ -343,8 +345,8 @@ to get notified on every SDK bump.
 
 ### CLI: sign in with an API key, and run one task with `predev run`
 
-- **Sign in without a browser.** Set `PREDEV_API_KEY` to your workspace API key and the CLI signs in with it when the computer has no saved login, as in CI, coding agents and fresh machines. A saved browser login still wins. See [Sign in without a browser](/cli/overview#sign-in-with-an-api-key).
-- **`predev run "<prompt>"`** sends one request to the agent in the current directory, prints the result, and exits: `0` finished, `1` failed or stopped, `2` not signed in or the key was rejected. With no prompt argument it reads the prompt from stdin. See [Run one task without the app](/cli/overview#run-it-from-a-script).
+- **Sign in without a browser.** Set `PREDEV_API_KEY` to your workspace API key and the CLI signs in with it when the computer has no saved login, as in CI, coding agents and fresh machines. A saved browser login still wins. See [Sign in without a browser](/cli/scripts#sign-in-with-an-api-key).
+- **`predev run "<prompt>"`** sends one request to the agent in the current directory, prints the result, and exits: `0` finished, `1` failed or stopped, `2` not signed in or the key was rejected. With no prompt argument it reads the prompt from stdin. See [Run one task without the app](/cli/scripts).
 - **`predev logout`** forgets the saved login on this computer, so the CLI signs in with `PREDEV_API_KEY` when it is set.
 
 ### Documentation for agents
@@ -514,7 +516,7 @@ See [The workspace](/coding-agent/workspace#code) for the controls and shortcuts
 ### Watch the agent think, and dial the effort
 
 - **Live thinking ticker.** While the agent reasons, its thinking streams in real time; finished reasoning collapses into a "Thoughts" block you can expand later.
-- **Effort levels.** Choose how deep each sprint goes with `/effort`: **low** (fast direct pass), **medium** (task-list loop), or **high** (full research → code → verify pipeline), with **auto** routing each sprint for you by default. See [How the agent works](/coding-agent/building/build-modes).
+- **Effort levels.** Choose how deep each sprint goes with `/effort`: **low** (fast direct pass), **medium** (task-list loop), or **high** (full research → code → verify pipeline), with **auto** routing each sprint for you by default. See [Modes, sprints and effort](/coding-agent/building/build-modes).
 - **Fewer unnecessary questions.** The agent now asks clarifying questions only when it genuinely needs an answer, and pings you when a direct sprint finishes.
 - **Cleaner parallel-agent view** with per-branch objective, progress, and conclusion.
 

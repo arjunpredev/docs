@@ -1,0 +1,54 @@
+---
+title: "Laptop and cloud"
+description: "A session runs in one place at a time. Move it between your computer and its cloud sandbox, and know what moves with it."
+---
+
+Every session has its files and its dev server in exactly one place: your computer, or the session's cloud sandbox. pre.dev records which, so a message from the web, the terminal, or the API always runs where the session is.
+
+| The session runs | A message you type in the terminal | A message typed on the web |
+| --- | --- | --- |
+| On this computer | Runs here | Runs here while the CLI is open |
+| In the cloud | Is sent to the cloud | Runs in the cloud |
+| On a computer that is offline | Takes the session back and runs here | The session moves to the cloud from the last synced files and runs there. For a project created in the CLI, the web asks first: continue in the cloud, or wait |
+
+A session started in the CLI starts on your computer. One started on the web starts in the cloud.
+
+## Move a session
+
+| Command | What happens |
+| --- | --- |
+| `/cloud` | Waits for the current step, syncs the folder up, stops your local dev server, and hands the session to its sandbox. The terminal keeps showing it |
+| `/local` | Pulls the session's latest files into the folder and runs it here again. Files you edited here since the last sync are kept |
+| `/fork cloud <prompt>` | Starts a copy of the session in the cloud from this folder's files. This computer keeps running the original |
+| `/push` | Sends files you edited here to a session that is in the cloud, while the cloud is idle |
+| `predev open <project>` | Brings a project that lives in the cloud to this computer |
+
+`/status` says where the session runs.
+
+## What moves with it
+
+| | Moves? |
+| --- | --- |
+| Conversation, plan, memory | They are the project's. Both sides always see the same ones |
+| Code | Yes, through the project's stored copy. The cloud also commits to the session's branch on GitHub |
+| Keys | The project's keys are in both places. `/env push` sends keys that exist only in your `.env` |
+| Your app's development database | Yes, for the main session. A local database is dumped, sent, and restored on the other side. A hosted database is already shared and is never touched |
+| Running processes | No. The dev server is started again on the other side |
+
+The database a move replaces is kept for 7 days. `/db undo` puts it back here, and `/db undo cloud` in the cloud. An empty database never replaces one with data.
+
+## Quitting
+
+When you quit `predev`, its sessions are handed to the cloud, so the web and your teammates can keep going without your computer. Your edits are synced and committed first.
+
+The next `predev` in the folder takes a session back, with the cloud's changes, if it left only because you quit or went offline. A session you moved with `/cloud` stays in the cloud until `/local`.
+
+To keep sessions on your computer while it is off, turn off **Continue in the cloud if it goes offline** in the project.
+
+## A cloud copy that merges back
+
+A `/fork cloud` copy is a normal session with its own tab. When it merges, the result reaches your folder through the sync. If it touched files you also changed, `/merge review` shows the combined result, `/merge accept` takes it, and `/merge keep` keeps yours.
+
+## Teammates
+
+A teammate's message for a session your computer runs does not run on its own. `/requests` lists the waiting messages; `/requests run` runs one here, `/requests cloud` sends it to a cloud copy, and `/requests dismiss` drops it.

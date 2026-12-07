@@ -1,0 +1,29 @@
+---
+title: "Team integrations and keys"
+description: "Connections, keys, skills, and MCP servers that belong to the team, who can change them, and what a team project uses."
+---
+
+A team workspace has its own [Integrations](/coding-agent/integrations/overview) page. What you set there belongs to the team.
+
+## What a team project uses
+
+| | Comes from |
+| --- | --- |
+| Connections (GitHub, Slack, Linear, and others) | The team only |
+| Keys and environment variables | The team only. A member's personal keys are never used |
+| Skills and MCP servers | The project's, then the team's, then the personal ones of whoever sent the message. On a name clash the earlier one wins |
+
+## Who can change what
+
+| | Add | Change or remove |
+| --- | --- | --- |
+| Connections | Any member | The member who connected it, or an admin |
+| Keys and environment variables | Any member | Any member |
+| Skills | Any member | Any member |
+| MCP servers | Any member | Any member. Changing a server's URL, command, or secret names needs the member who added it, or an admin |
+
+An MCP server's secret values are visible only to the member who added it.
+
+## Accounts per project
+
+A team can connect several accounts for one provider, such as two GitHub organizations. Each project uses the team's default or the account pinned in **Project setup → Connections**.

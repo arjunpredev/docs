@@ -1,0 +1,49 @@
+---
+title: "Team workspaces"
+description: "A team is a shared workspace: its members, projects, credits, integrations, and memory belong to the team, not to one person."
+---
+
+You have a **Personal** workspace, and you can belong to **Team** workspaces. The workspace switcher is the one place you move between them. Each project belongs to exactly one workspace.
+
+| | Personal | Team |
+| --- | --- | --- |
+| Who sees the projects | You, and people you invite to a project | Every member of the team |
+| Whose credits a run uses | Yours | The team's pool, whoever sends the message |
+| Integrations, keys, skills, MCP servers | Yours | The team's |
+| Memory | Yours, plus each project's | The same, plus [team memory](/teams/memory) |
+
+## Create a team
+
+Choose **Create a team** in the workspace switcher and give it a name and website. You become its admin. Each person can create one team, and can be a member of any number.
+
+To bring an existing project in, its owner moves it from Personal to the team. Its project memory moves with it.
+
+## Members
+
+| Role | Can do |
+| --- | --- |
+| **Member** | Open and work on every project in the team, invite people, and add connections, keys, skills, and MCP servers |
+| **Admin** | Everything a member can, plus: change roles, remove members, change auto-recharge, edit team memory and its policy, see and rotate the team API key, and delete the team |
+
+- **Seats are unlimited.** Any member can invite someone by email, including someone who has no pre.dev account yet. They join as a member.
+- A team always keeps at least one admin: the last admin cannot be demoted or removed.
+- Removing a member revokes their API key for the team and deletes the personal memory they had limited to the team's projects.
+
+## Projects in a team
+
+Every member has full access to every team project: they can send messages, publish, and change project settings, with no invitation. To let someone outside the team in, the project's owner invites them to that one project. See [sharing and roles](/coding-agent/building/collaboration).
+
+## API keys
+
+A team has one team key, and each member has their own member key for the team.
+
+| Key | Who sees it | Notes |
+| --- | --- | --- |
+| Team key | Admins | Acts as the team. Use it for servers and CI. It cannot use the memory tools |
+| Member key | That member | What the CLI and MCP sign-in issue. It stops working when the member leaves |
+
+Rotating a key keeps the old one valid for 15 minutes. See [authentication](/api-reference/authentication).
+
+## Enterprise
+
+The Enterprise plan adds a dedicated solutions engineer and custom credit terms. [Contact us](https://pre.dev/pricing) to set it up.

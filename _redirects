@@ -1,8 +1,7 @@
 / /overview 301!
 /what-is-predev /overview 301!
 /quickstart /coding-agent/quickstart 301!
-/how-it-works /coding-agent/overview 301!
-/coding-agent/how-it-works /coding-agent/overview 301!
+/how-it-works /coding-agent/how-it-works 301!
 /labs /labs/overview 301!
 /labs/browser-agents/overview /browser-agents/overview 301!
 /labs/browser-agents/quickstart /browser-agents/quickstart 301!
@@ -18,9 +17,9 @@
 /specifications/fast-vs-deep /architect-agent/overview 301!
 /architect-agent/concepts/understanding-specs /coding-agent/building/progress-tracking 301!
 /architect-agent/concepts/fast-vs-deep /architect-agent/overview 301!
-/guides/use-cases /coding-agent/overview 301!
+/guides/use-cases /coding-agent/how-it-works 301!
 /guides/integration-patterns /coding-agent/integrations/overview 301!
-/guides/best-practices /coding-agent/overview 301!
+/guides/best-practices /coding-agent/how-it-works 301!
 /guides/documentation-scraping /architect-agent/inputs-and-outputs 301!
 /api-mcp/overview /api-reference/overview 301!
 /mcp-server /architect-agent/mcp-setup 301!
@@ -89,3 +88,8 @@
 /coding-agent/building/custom-domains /coding-agent/building/publish 301!
 /coding-agent/integrations/oauth /coding-agent/integrations/overview 301!
 /coding-agent/integrations/api-keys /coding-agent/integrations/env-vars 301!
+/cli/chat-only-projects /cli/local-workspace 301!
+/payments/webhooks /payments/overview 301!
+/payments/go-live /payments/overview 301!
+/architect-agent/quickstart /architect-agent/overview 301!
+/coding-agent/overview /coding-agent/how-it-works 301!

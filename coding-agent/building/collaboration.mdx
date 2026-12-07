@@ -1,6 +1,6 @@
 ---
-title: "Collaboration"
-description: "Invite people to a project, share links to the app, and share a read-only overview."
+title: "Sharing and roles"
+description: "Who can open a project, what each role can do, and the three kinds of link you can share."
 ---
 
 Open **Share** in the project header, or type `/share`. The Share dialog has three parts: links to the app, the people who can open the project, and a read-only overview link.
@@ -18,20 +18,18 @@ Both links follow the app's access setting, **Anyone** or **Invited only**, whic
 
 Enter an email and choose **Invite**. People you invite open the project itself.
 
-| Access | Project access |
+| Access | Can do |
 | --- | --- |
-| Owner | Everything, including everyone's access |
-| Can edit | Work on the project, publish it, and invite people with **Can view** access |
-| Can view | View the project |
+| Owner | Everything, including changing anyone's access and making a session the Main |
+| Can edit | Send messages, publish, change project settings and project memory, and invite people with **Can view** |
+| Can view | Read the project. No messages, no changes |
 
-The owner chooses **Can view** or **Can edit** for each invitation and can change or remove anyone's access. People with **Can edit** can invite others as **Can view** and remove viewers. **Copy project link** copies a link that only the people listed can open.
+The owner chooses **Can view** or **Can edit** for each invitation and can change or remove anyone. People with **Can edit** can invite and remove viewers. **Copy project link** copies a link that only the people listed can open.
+
+In a [team](/teams/overview), every member already has edit access to every team project. Invitations are for people outside the team.
 
 ## Read-only overview
 
 Turn on **Overview** to share a read-only page with the project's plan, architecture, roadmap, and estimates. Anyone with its link can read it without signing in; it shows no chat or code. It is off by default.
 
-## Work in parallel
-
-Use [separate sessions](/coding-agent/building/sessions-and-parallel-agents) for distinct workstreams. Presence indicators show which session collaborators are viewing. Review each session before merging it into Main; a clean merge can complete automatically.
-
-Team projects use organization-scoped connections and configuration. Review [integration scope](/coding-agent/integrations/overview) before changing a setting shared with other projects.
+See [working in one project](/teams/working-together) for sessions, memory, and credits when several people share a project.

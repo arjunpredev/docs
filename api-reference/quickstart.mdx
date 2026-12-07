@@ -1,0 +1,112 @@
+---
+title: "API quickstart"
+sidebarTitle: "Quickstart"
+description: "Create a project with the coding agent, watch it work, and build the plan, in curl, TypeScript, and Python."
+---
+
+import ApiKeyLocation from "/snippets/api-key-location.mdx";
+
+One key works for every pre.dev API. This page drives the coding agent; the same key and the same pattern run [browser tasks](/browser-agents/quickstart), [specs](/architect-agent/overview#quickstart), and [model calls](/ai-gateway/quickstart).
+
+<ApiKeyLocation />
+
+```bash
+export PREDEV_API_KEY="pdk_..."
+npm install predev-api      # TypeScript
+pip install predev-api      # Python
+```
+
+## 1. Create a project
+
+`mode: "plan"` writes the plan and stops. Leave it out and the agent builds right away. Save `projectId`.
+
+<CodeGroup>
+```bash cURL
+curl --fail-with-body https://api.pre.dev/agent/projects \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "A habit tracker with daily streaks", "mode": "plan"}'
+```
+
+```typescript TypeScript
+import { PredevAPI } from 'predev-api';
+
+const client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });
+
+const project = await client.agent.createProject({
+  prompt: 'A habit tracker with daily streaks',
+  mode: 'plan',
+});
+console.log(project.projectId);
+```
+
+```python Python
+import os
+from predev_api import PredevAPI
+
+client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
+
+project = client.agent.create_project("A habit tracker with daily streaks", mode="plan")
+print(project["projectId"])
+```
+</CodeGroup>
+
+## 2. Watch it work
+
+The event stream carries the agent's text, each tool it uses, and a `done` event when the run ends. The SDKs reconnect and resume for you.
+
+<CodeGroup>
+```bash cURL
+curl -N "https://api.pre.dev/agent/projects/$PROJECT_ID/events" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+```typescript TypeScript
+for await (const ev of client.agent.stream(project.projectId)) {
+  if (ev.event === 'message.delta') process.stdout.write(ev.data.delta);
+  else if (ev.event === 'tool') console.log(`\n[${ev.data.tool}]`);
+}
+```
+
+```python Python
+for event in client.agent.stream(project["projectId"]):
+    if event["event"] == "message.delta":
+        print(event["data"]["delta"], end="", flush=True)
+    elif event["event"] == "tool":
+        print(f"\n[{event['data']['tool']}]")
+```
+</CodeGroup>
+
+## 3. Build
+
+Build the next task in the plan, with a credit cap, or every remaining task. Stream the events again to follow it.
+
+<CodeGroup>
+```bash cURL
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/build" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"maxCredits": 50}'
+```
+
+```typescript TypeScript
+await client.agent.buildNext(project.projectId, { maxCredits: 50 });
+```
+
+```python Python
+client.agent.build_next(project["projectId"], max_credits=50)
+```
+</CodeGroup>
+
+## 4. Open it
+
+The project is in your [dashboard](https://pre.dev/projects) like any other. Open it on the web, or run `predev open <projectId>` to bring it to your computer.
+
+## Next
+
+| To | Read |
+| --- | --- |
+| Send messages, check status, stop | [Agent API](/agent-api/overview) |
+| Handle `402`, `409`, `429` | [Errors and retries](/api-reference/errors) |
+| Run browser tasks | [Browser tasks](/browser-agents/overview) |
+| Call models | [Models](/ai-gateway/overview) |

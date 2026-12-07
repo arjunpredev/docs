@@ -1,9 +1,30 @@
 ---
-title: "Sessions"
-description: "Run separate pieces of work side by side, move a session between your laptop and the cloud, and merge it when it is ready."
+title: "Projects, sessions and sandboxes"
+sidebarTitle: "Sessions and sandboxes"
+description: "A session is a conversation with its own code, branch, sandbox, and preview. How sessions are created, where they run, when a sandbox sleeps, and how they merge."
 ---
 
-A session is one conversation with its own copy of the code. A project starts with one session, **Main**. Open more for separate features, experiments, or teammates working at the same time.
+```text
+Project            plan, memory, keys, saved code
+└─ Session         a conversation + its own code, branch, workspace, preview
+   └─ Run          one message, worked through to the end
+```
+
+A project always has one session called **Main**. Every other session is a copy of one, made to work on something separately.
+
+## What a session owns
+
+| | Main | Another session |
+| --- | --- | --- |
+| Conversation | Its own | Its own |
+| Code | The project's main line | A copy of its parent's files, from the moment it was created |
+| Git branch | The repository's default branch | `session/<id>` |
+| Workspace | Its own sandbox, or your computer | Its own sandbox, or a worktree on your computer |
+| Preview address | `<name>.pre.dev` | `<name>-<session>.pre.dev` |
+
+The plan and memory belong to the project, so every session reads and updates the same ones.
+
+A project can have 10 active sessions. Archive one to free a slot.
 
 ## Start a session
 
@@ -12,38 +33,56 @@ A session is one conversation with its own copy of the code. A project starts wi
 | Web | The session controls, or `/sprint <feature>` |
 | CLI | `/sprint <feature>`, `/fork <prompt>`, a message starting with `>>`, or Ctrl+T |
 
-Each new session works on its own Git branch, in its own worktree in the CLI and its own sandbox and preview on the web, so parallel work does not collide until you merge. On the web, extra sessions need the project [connected to GitHub](/coding-agent/projects/creating-a-project#github-accounts). In the CLI, a folder Git cannot manage has no worktrees: its sessions share the folder, and the CLI says so.
+A new session starts from its parent's current files, Main unless you fork another session. GitHub is not required: without a repository, the session keeps its branch inside its sandbox and merges through the project's saved code.
 
-## Laptop or cloud
+## The cloud sandbox
 
-A session runs in one place at a time: the project's cloud sandbox, or your computer through the [CLI](/cli/overview). The web shows every session either way, with a laptop icon on the ones running on a computer, green while it is connected.
+Each session that runs in the cloud has its own sandbox: an isolated Linux machine with the repository checked out, the app's dev server, a local Postgres database, and a browser the agent uses to check its work.
 
-| You want to | Do this |
+| | |
 | --- | --- |
-| Run a web project on your computer | `predev open <project link>` |
-| Hand a laptop session to the cloud | `/cloud` in the CLI, or **Continue in the cloud** on the web |
-| Bring it back to your laptop | `/local` in the CLI |
-| Keep working here and start a copy in the cloud | `/fork cloud <prompt>` |
+| **Created** | With the session, from its parent's snapshot when there is one, so dependencies are already installed |
+| **Sleeps** | After 15 minutes with no activity, or 30 minutes while a run is in progress. Activity is agent work, the project open in a browser tab, or traffic to the preview |
+| **While asleep** | Files, installed dependencies, database rows, and running processes are frozen as they were |
+| **Wakes** | When you send a message, open the preview, or publish |
+| **If it is lost** | pre.dev rebuilds it from the project's saved code. A lost sandbox costs a restart, not your work |
 
-`/cloud` syncs the folder up first, and `/local` pulls the latest files down and keeps what you changed locally since the last sync.
+The preview address is served by the sandbox, so it sleeps with it. A [published](/coding-agent/building/publish) app is a separate built copy at a permanent address and does not depend on the sandbox.
 
-A message typed on the web for a laptop session runs on the laptop while it is connected. If the laptop is offline, the web asks whether to continue in the cloud or wait. A teammate's message for a session your computer runs waits for you: `/requests` lists them, and nothing runs on your computer without your answer.
+## Where a session runs
 
-## Merge
+A session runs in exactly one place at a time: its cloud sandbox, or a computer running the [CLI](/cli/overview). The web shows every session either way, with a laptop icon on the ones that run on a computer, green while it is connected.
+
+| The session runs | A message from the web |
+| --- | --- |
+| In the cloud | Runs in the sandbox |
+| On your computer, online | Runs on your computer |
+| On your computer, offline | The session moves to the cloud, from the last files your computer synced, and runs there. For a project created in the CLI, or when you turn this off for the project, the web asks first: continue in the cloud, or wait |
+| On a teammate's computer | Becomes a request. It runs when they say so, on their computer or in a cloud copy |
+
+Moving a session yourself, and what moves with it, is covered in [laptop and cloud](/cli/laptop-and-cloud).
+
+## Commits
+
+In the cloud, the agent commits at the end of each run as `Pre.dev Agent`, and pushes to the session's branch when the project has a GitHub repository. Main pushes to the default branch. If GitHub's branch moved in a way Git cannot merge on its own, pre.dev opens a pull request instead of pushing.
+
+Sub-agents never commit; only the run that started them does.
+
+## Merge, promote, archive
 
 | Action | Effect |
 | --- | --- |
-| **Merge into Main** | Opens a GitHub pull request from the session's branch and merges it when it is clean |
-| **Make this the Main** | This session becomes Main, and the main preview address moves to it. No code is merged |
-| **Archive session** | Hides the session and keeps its record. **Revive** brings it back while its branch still exists |
+| **Review and merge into Main** | Shows the changes, then merges the session into Main and archives it. With GitHub: commit, push, open a pull request, and squash-merge it. Without GitHub, or when Main runs on a computer: a three-way merge in the project's saved code |
+| **Make this the Main** | This session becomes Main and takes the main preview address. The old Main is kept as **Previous Main**. No code is merged |
+| **Archive session** | Hides the session and frees its slot. **Revive** brings it back while its GitHub branch still exists |
 
-Merge and Make this the Main ask you to click twice. If a merge has conflicts, ask the agent in Main to resolve them, or resolve them on GitHub. Branch protection on the repository still applies.
+- A merge is refused while Main has a run in progress. Wait for it, or stop it.
+- The person who created the session, or the project's owner, can merge it. Only the owner can make a session the Main.
+- If a merge has conflicts, pre.dev returns the pull request: resolve it on GitHub, or ask the agent in Main to.
+- Branch protection on your repository still applies.
 
-To review before anything merges, say so in the request:
+To leave a pull request open for review instead of merging, say so in the request:
 
 ```text
-Add CSV export on a branch and open a pull request against main.
-Leave it open for review.
+Add CSV export and open a pull request against main. Leave it open for review.
 ```
-
-In the CLI, closing a session tab with Ctrl+X offers to merge or discard its work, and `/merge` reviews a merge that a cloud copy brought back.
