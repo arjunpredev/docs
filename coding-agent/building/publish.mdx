@@ -29,7 +29,7 @@ Set access in the Publish sheet. It applies to both links Share offers, the publ
 | Plan | Published app |
 | --- | --- |
 | Plus | Stays live for 7 days, with a small "Built on pre.dev" badge. Republishing starts a new 7-day window. |
-| Premium, Pro, Team, and Enterprise | Stays live with no badge, and can use a custom domain |
+| Premium, Pro, Team, and Enterprise | Stays live with no badge, and can use a [custom domain](#address-and-custom-domain) |
 
 When a 7-day window ends, the address shows a paused page until you republish.
 
@@ -41,7 +41,23 @@ Server code, such as API routes, payment and webhook handlers, runs in the proje
 
 ## Address and custom domain
 
-While no custom domain is active, change the name in the address under **Address** in the Publish sheet. Premium and higher plans can connect a [custom domain](/coding-agent/building/custom-domains); it then serves the published app.
+While no custom domain is active, change the name in the address under **Address** in the Publish sheet.
+
+Premium, Pro, Team, and Enterprise plans can connect one custom domain per project. It serves the published app, and access must be set to **Anyone**.
+
+1. In the Publish sheet, under **Custom domain**, enter a hostname such as `app.example.com` and choose **Add**.
+2. At your DNS provider, add the CNAME record the sheet shows: your hostname pointing at the app's pre.dev address, as a bare hostname without `https://`. For an apex domain, use your provider's CNAME flattening or alias record.
+3. Choose **Verify Connection**. DNS can take a few minutes, and the certificate a little longer.
+4. Open the domain and check sign-in callback URLs, allowed origins, and cookies, which depend on the hostname.
+
+| Symptom | Check |
+| --- | --- |
+| No custom domain field | The plan is Premium or higher, access is **Anyone**, the project has a build, and no domain is set already |
+| Verification fails | The hostname resolves to the exact value shown; the change may still be propagating |
+| HTTPS is not ready | The certificate is still being issued. Leave the DNS record in place |
+| The app loads but sign-in or API calls fail | Callback URLs, allowed origins, and cookies still name the old address |
+
+Removing the domain in the sheet detaches it. The pre.dev address keeps working.
 
 ## Unpublish
 

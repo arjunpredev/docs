@@ -1,30 +1,63 @@
 ---
-title: "Create a project"
-description: "Start from a prompt or bring an existing repository."
+title: "Start a project"
+description: "Start from a prompt, a GitHub repository, or a folder on your computer."
 ---
 
-Start at [pre.dev](https://pre.dev). Describe a new application, or choose **Import** to work with an existing GitHub repository. To work on local files, [launch the CLI](/cli/overview) in your repository.
+| You have | Start here |
+| --- | --- |
+| An idea | Describe it at [pre.dev](https://pre.dev) |
+| A GitHub repository | Choose **Import** at [pre.dev](https://pre.dev) |
+| Code on your computer | Run `predev` in the folder ([CLI](/cli/overview)) |
 
-## Write a useful starting prompt
+All three give you the same project: one conversation history, one plan, and the same agent on the web and in the terminal.
 
-Include the intended users, the first outcome you want to deliver, technical constraints, and how you will judge success.
+## From a prompt
+
+Say who the app is for, the first thing that should work, any constraints, and how you will judge it.
 
 ```text
 Build a booking app for a small photography studio.
-Customers should choose a session type and an available time.
-Staff should see upcoming bookings and be able to cancel them.
-Use the existing payment provider; start with test payments.
-First milestone: a customer can complete one booking without a duplicate slot.
+Customers choose a session type and an available time.
+Staff see upcoming bookings and can cancel them.
+First milestone: a customer completes one booking and the slot cannot be booked twice.
 ```
 
-Attach relevant reference material and supply existing-system context when you have it. AI, payments, and sign-in are [built in](/coding-agent/built-in); connect other services through [Project setup](/coding-agent/integrations/overview).
+The agent builds a small request directly and plans a larger one first. To shape requirements and architecture before any code, ask for a plan or turn on [plan mode](/coding-agent/building/build-modes#auto-and-plan). AI, payments, and sign-in are [built in](/coding-agent/built-in); other services connect through [Integrations](/coding-agent/integrations/overview).
 
-## Choose the next step
+## From a GitHub repository
 
-The agent can start implementation directly or decide that more planning is useful. To focus on requirements, flows, and architecture first, ask for a plan in your message, then review the generated artifacts before asking the agent to build against them.
+<Steps>
+  <Step title="Import">
+    Choose **Import**, then pick a repository or paste its URL. Connect the GitHub account that can see it.
+  </Step>
+  <Step title="Let pre.dev map the code">
+    pre.dev reads the code and builds the architecture the agent works from. Run `/reverse` in the CLI to refresh it after a large structural change.
+  </Step>
+  <Step title="Fill in what the app needs to run">
+    Open **Project setup → API Keys** and fill the [environment variables](/coding-agent/integrations/env-vars) the code asks for.
+  </Step>
+  <Step title="Ask for a change">
+    ```text
+    Add a wishlist to the shop. Reuse the current auth, data layer,
+    and component library. One user must not read another user's list.
+    ```
+  </Step>
+</Steps>
 
-Fast and Deep specs are [different planning depths](/coding-agent/specifications/fast-vs-deep). Model choice is a separate setting in `/model`; the old `/pro` command has been retired.
+## From a folder on your computer
 
-## Continue the project
+```bash
+cd my-existing-app
+predev
+```
 
-Open it again from [Projects](https://pre.dev/projects). Ask for the next change, inspect the current code and preview, or start a dedicated sprint. Available planning views depend on which artifacts the project has produced. When it is ready, [publish](/coding-agent/building/publish) it.
+The CLI ties the folder to a project and resumes it on later launches. Accept the codebase analysis when it is offered, or run `/reverse`, and look at the result with `/arch`. The agent edits your checkout, so review its work with `git status` and `git diff`. A folder without code starts [chat only](/cli/chat-only-projects).
+
+## GitHub accounts
+
+A workspace can connect several GitHub accounts. Each project uses the workspace default or the account you pin in **Project setup → Connections**. Team projects use the team workspace's connections.
+
+- **A repository is missing.** Check the selected account, the organization's authorization of pre.dev, and your permissions on the repository.
+- **Code changed outside pre.dev.** Choose **Refresh from GitHub** before the next build.
+- **More than one web session.** Additional [sessions](/coding-agent/building/sessions-and-parallel-agents) on the web need a project connected to GitHub, because each session works on its own branch.
+- **The CLI.** It edits your local checkout. Push and pull with Git as usual.

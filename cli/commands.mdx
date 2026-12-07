@@ -1,138 +1,157 @@
 ---
-title: "CLI commands"
-description: "Terminal commands, keys, and launch flags."
+title: "CLI reference"
+description: "Every predev command, slash command, key, and environment variable."
 ---
 
-Type `/` to open the command palette. Use the arrow keys to select, Enter to run, and Escape to dismiss. Commands that take text keep the composer open for the rest of the request. `/help` lists every command and key.
+Type `/` in the app for the command menu and `/help` for this list in the terminal. Commands marked **web** also work in the web composer.
 
-## From scripts and the shell
+## Shell commands
 
-These run without opening the app, in the folder's project. They print text, or JSON with the flags shown.
-
-| Command | Action |
+| Command | Does |
 | --- | --- |
-| `predev run "…"` | One run of the agent, then exit. `--output-format text\|json\|stream-json`, `--max-credits N`, `--model <id>`, `--resume <session>` or `--continue`, `--allow <keys>` |
-| `predev plan "…"` | Plan the project from your words (plan mode), then exit. Takes every `predev run` flag |
-| `predev build ["task"]` | Build the next roadmap task, or the task you name. `--all` builds every remaining task. Takes every `predev run` flag |
-| `predev status [--json]` | The project, its sessions and where each runs (laptop or cloud), running and paused sprints, credits |
+| `predev ["<prompt>"]` | Opens the app in this folder, with an optional first message |
+| `predev open [<project link or id>]` | Runs a pre.dev project in this folder. With no argument, reopens the folder's project. `--here` uses this folder even if the project is open elsewhere; `--editor` then opens it in Cursor or VS Code |
+| `predev --new`, `-n` | A fresh project for this folder |
+| `predev run "<prompt>"` | One run without the app. See [Run it from a script](/cli/overview#run-it-from-a-script) for flags, output, and exit codes |
+| `predev -p "<prompt>"` | The same run, printing only the answer |
+| `predev plan "<idea>"` | Plans the project, no code |
+| `predev build ["<task>"] [--all]` | Builds the next task, the task you name, or every remaining task |
+| `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
 | `predev credits [--json]` | Credits left, used this period, and your plan |
+| `predev memory import [--dry-run]` | Imports what your other coding agents remember. See [Memory](/coding-agent/memory#import-and-export) |
+| `predev mcp setup` | Adds the [pre.dev MCP server](/architect-agent/mcp-setup) to Claude Code, Codex, Cursor, and others. Also `check`, `login`, `logout`, `uninstall`. Needs Node.js 22 or later |
+| `predev logout` | Forgets the saved login on this computer |
+| `predev --version`, `predev --help` | The installed version, and launch help |
 
-```bash
-predev plan "a tiny node CLI that adds two numbers, with a test"
-predev build --max-credits 20
-predev status --json
-```
+## Build
 
-## Work and models
-
-| Command | Action |
+| Command | Does |
 | --- | --- |
-| `/model` | Choose one model for every phase, a model per phase, or reset to automatic |
-| `/effort` | Choose auto, low, medium, or high sprint effort |
-| `/sprint <feature>` | Launch a dedicated sprint in a new session |
-| `/fork <prompt>` | Start a task in a new isolated session |
-| `/plan` | Plan mode: each message changes the plan (flows, spec, roadmap, architecture) and no code runs. It stays on until `/auto` |
-| `/auto` | Auto mode, the default: the agent decides whether to answer, plan, or build |
+| `/plan` **web** | Plan mode: messages change the plan and no code runs |
+| `/auto` **web** | Auto mode, the default: the agent answers, builds, or plans first |
+| `/sprint <feature>` **web** | Builds a feature in a new session |
+| `/fork <prompt>` | Starts a prompt in a new session. `/fork cloud <prompt>` starts it in the cloud while this computer keeps going. A message starting with `>>` forks too |
+| `/model` **web** | One model for every phase, one per phase, or automatic |
+| `/effort` **web** | Sprint effort: auto, low, medium, or high |
+| `/goal <condition>` | Keeps the agent working until the condition is met |
+| `/loop [interval] <prompt>` | Runs a prompt repeatedly while `predev` is open |
+| `/schedule add <when> <prompt>` | Runs a prompt in the cloud at set times |
+| `/review [base]`, `/security-review [base]` | Reviews your changes for bugs or security holes |
 
-A message that starts with `>>` also forks a task. Separate sessions use separate Git worktrees. Review their changes and integration result, particularly when tasks change related files.
-
-```text
-/fork add tests for the invoice date formatter
-```
-
-## Project
-
-| Command | Action |
-| --- | --- |
-| `/project` | Make a [chat-only](/cli/chat-only-projects) project a full project: Plan, Code, and Preview, with its code, keys, and data in step with the cloud |
-| `/reverse` | Analyze an existing codebase and produce architecture context |
-| `/init` | Have the agent write or refresh `CLAUDE.md` for this repository |
-| `/share` | Open the project's sharing controls in your browser |
-| `/publish [what changed]` | Publish the app to its permanent address, or ship your latest changes there |
-| `/unpublish` | Take the published app down; its address shows your latest draft again |
-| `/kanban`, `/roadmap`, `/arch` | Open the Kanban, roadmap, or architecture view |
-
-Escape returns from project views to chat. Views require the corresponding project data.
-
-## Memory
-
-| Command | Action |
-| --- | --- |
-| `/memory` | List this project's memory, yours, and your team's; add, import, or export, and press Enter on an entry to edit, pin, move, or delete it |
-| `/memory add <text>`, `/remember <text>` | Remember something for this project |
-| `/remember --me <text>` | Remember something for all your projects |
-| `/memory import` | Review and import what your other coding agents remember on this computer |
-| `/memory import <file>` | Import one file, such as `CLAUDE.md` or `AGENTS.md` |
-| `/memory search <words>` | Search this project's memory; `--all` searches your other projects too |
-| `/memory export [--me]` | Write this project's memory, and with `--me` yours, into `AGENTS.md` at the repository root |
-| `/memory claude on`, `/memory claude off` | Use [Claude Code's memory](/coding-agent/memory#claude-code-memory-in-the-cli) in this folder, or stop |
-| `/memory pause`, `/memory resume` | Stop or restart learning from this chat |
-| `/memory undo` | Take back the newest memory change from this chat |
-| `/forget <words>` | Find an entry and delete it after you confirm |
-
-See [Memory](/coding-agent/memory) for what each kind of memory is, who can see it, and how pre.dev learns.
+[How the agent works](/coding-agent/building/build-modes) explains each of these.
 
 ## Session
 
-| Command | Action |
+| Command | Does |
 | --- | --- |
-| `/clear` | Clear the visible chat feed; stored history is kept |
-| `/rename <name>` | Rename the current session tab |
-| `/undo` | Put the files back the way they were before your last message or sprint |
-| `/redo` | Bring back what the last `/undo` removed |
-| `/cloud` | Sync this folder up and hand the session to the cloud |
-| `/local` | Pull the session's latest files into this folder and run it here |
-| `/status` | Show where the session runs and which local processes are up |
-| `/help` | Show all commands and keys |
+| `/resume [name]` | Switches to another of the project's sessions |
+| `/rename <name>` | Renames the session tab |
+| `/clear` | Clears the visible chat. History is kept |
+| `/undo`, `/redo` | Puts the files back to before your last message or sprint, and brings the change back |
+| `/rewind` **web** | Goes back to before an earlier message: the conversation, the files, or both |
+| `/diff` | Your uncommitted changes, or what each message's run changed |
+| `/compact [what to keep]` **web** | Condenses the older conversation now |
+| `/context` **web** | What is filling the agent's context |
+| `/btw <question>` **web** | A side question that is not added to the session |
+| `/export [file]` **web**, `/copy [N]` **web** | The conversation as text, or one reply to the clipboard |
+| `/monitor` | Processes the agent is watching. `/monitor stop <id\|all>` |
+| `/notify on\|off` | Desktop notifications when a run finishes or the agent asks you something |
 
-## Integrations
+## Laptop and cloud
 
-| Command | Action |
+| Command | Does |
 | --- | --- |
-| `/integrations` | Show your connected accounts, MCP servers, and skills |
-| `/skills` | List, toggle, or remove your agent skills |
-| `/skills add <name> <instructions>` | Add an agent skill |
-| `/mcp` | List, toggle, or remove your MCP servers |
-| `/mcp add <name> <url or command>` | Add an MCP server, for example `/mcp add linear https://mcp.linear.app/sse` |
-| `/chrome` | Let the agent use your own Chrome: your open tabs, every profile, and the sites you are signed in to. See [Browser Agents Local](/browser-agents/local#use-it-in-the-cli) |
-| `/chrome off` | Stop the agent from using your Chrome |
+| `/status` | Where the session runs and which local processes are up |
+| `/cloud` | Syncs this folder up and runs the session in the cloud |
+| `/local` | Pulls the session's latest files and runs it here |
+| `/push` | Sends files you edited here to the session in the cloud, while the cloud is idle |
+| `/merge review\|accept\|keep` | Handles a merge that a cloud copy brought back |
+| `/requests [run\|cloud\|dismiss] [n]` | Teammates' messages for a session this computer runs |
+| `/preview share [minutes]`, `/preview stop` | Shares the app running on this computer with the project's members |
+| `/app` | Starts your app on this computer again after it stopped |
+| `/db` | Your app's database follows the session. `/db pull` brings the cloud's, `/db undo` puts back what was here |
+| `/env` | Compares the project's keys with this folder's `.env`. `/env pull`, `/env push`, `/env show NAME` |
 
-In the Skills and MCP panels, press Enter or Space to toggle an entry, `d` to remove it, and `o` to open workspace Integrations in the browser. Connecting provider accounts happens on the web. These panels show your personal entries; use [Project setup](/coding-agent/integrations/overview) on the web for project entries and team settings.
+See [sessions](/coding-agent/building/sessions-and-parallel-agents#laptop-or-cloud).
 
-## Account and billing
+## Project
 
-| Command | Action |
+| Command | Does |
 | --- | --- |
-| `/balance` | Show remaining credits |
-| `/usage` | Show what this project's credits went on, turn by turn |
-| `/topup` | Open credit purchasing in the browser |
-| `/upgrade` | Open plan selection in the browser |
-| `/login` | Sign in or switch accounts through the browser |
-| `/logout` | Sign this machine out and quit; every session is saved first |
+| `/reverse` | Maps an existing codebase into the project's architecture |
+| `/init` | Writes or refreshes `CLAUDE.md` for the repository |
+| `/kanban`, `/roadmap`, `/arch` **web** | Opens the board, the roadmap, or the architecture graph. Esc returns to the chat |
+| `/publish [what changed]`, `/unpublish` | [Publishes](/coding-agent/building/publish) the app, or takes it down |
+| `/share` **web** | Opens sharing |
+| `/project` | In a [chat-only folder](/cli/chat-only-projects): says how to start a project in a folder of its own |
+
+## Memory
+
+| Command | Does |
+| --- | --- |
+| `/memory` | The list: this project's memory, yours, and your team's. Enter on an entry edits, moves, or forgets it |
+| `/remember <text>`, `/memory add <text>` | Saves an entry for this project. `/remember --me <text>` saves it for all your projects |
+| `/forget <words>` | Finds an entry by its words and forgets it. `/memory undo` brings it back |
+| `/memory search <words>` | Searches this project's memory. `--all` searches your other projects too |
+| `/memory import [file]` | Reviews and imports what your other coding agents remember, or one file |
+| `/memory export [--me]` | Writes the project's memory into `AGENTS.md` at the repository root |
+| `/memory claude on\|off` | Uses [Claude Code's memory](/coding-agent/memory#claude-code-memory-in-the-cli) in this folder, or stops |
+| `/memory pause`, `/memory resume` | Turns learning from your chats off or on, for all your chats |
+| `/memory undo` | Takes back the newest memory change from this chat |
+
+When pre.dev saves something from the chat, a line under the reply reads `Remembered · <text> · /memory undo`. See [Memory](/coding-agent/memory).
+
+## Customize
+
+| Command | Does |
+| --- | --- |
+| `/integrations` **web** | Your connected accounts, MCP servers, and skills |
+| `/skills` | Lists, toggles, or removes your [skills](/coding-agent/integrations/skills). `/skills add <name> <instructions>` |
+| `/mcp` | Lists, toggles, or removes your [MCP servers](/coding-agent/integrations/mcp-servers). `/mcp add <name> <url or command>`, `/mcp import` from Claude Code |
+| `/chrome`, `/chrome off` | Lets the agent use your own Chrome, with your tabs and logins. See [Browser Agents Local](/browser-agents/local#use-it-in-the-cli) |
+| `/agents` | Your custom agents from `.claude/agents` and `.predev/agents`. `/agents trust` lets a repository's agent pick its model |
+| `/hooks` | Your hooks, in Claude Code's `settings.json` format: what runs and from which file |
+| `/permissions` | What pre.dev asks before doing, and your own allow, ask, and deny rules |
+
+Your own slash commands and skills appear in the `/` menu with the built-in ones. Hooks and agents that come from a repository stay off until you trust them.
+
+## Account
+
+| Command | Does |
+| --- | --- |
+| `/balance` **web**, `/usage` **web** | Credits left, and what this project spent them on, turn by turn |
+| `/topup`, `/upgrade`, `/autopay` | Opens credits, plans, or auto-recharge in the browser |
+| `/login`, `/logout` | Signs in or switches accounts, or signs this computer out |
+| `/doctor` | Checks the install: version, sign-in, connection, Git, and editor |
+| `/feedback <note>`, `/release-notes` | Sends the team a note, or shows what is new |
+
+`/goal`, `/loop`, `/schedule`, and the Monitor tool start runs on their own, so they need a plan with auto-recharge on.
 
 ## Keys
 
-| Key | Action |
+| Key | Does |
 | --- | --- |
-| `/` | Open the command palette |
-| Enter | Send your message |
-| Esc | Stop the running agent, or cancel |
-| Ctrl+N / Ctrl+P | Next or previous session tab |
-| Ctrl+T | New session tab |
-| Ctrl+X | Close a session tab (merge or discard) |
-| Shift+Tab | Cycle views: chat, Kanban, roadmap, architecture |
-| Ctrl+C | Quit; every session is saved |
+| `/` | Opens the command menu |
+| Enter | Sends your message. While the agent works, it reads the message at its next step |
+| `\` + Enter, Ctrl+J | New line |
+| `!command` | Runs a shell command here. Its output goes with your next message |
+| `@path` | Attaches a file to your message |
+| Ctrl+R | Searches earlier prompts |
+| Ctrl+G | Writes the message in your `$EDITOR` |
+| Ctrl+V | Pastes an image |
+| Esc | Stops the running agent, or cancels |
+| Ctrl+T, Ctrl+X | New session tab, close a session tab (merge or discard) |
+| Ctrl+N, Ctrl+P | Next or previous session tab |
+| Shift+Tab | Cycles views: chat, board, roadmap, architecture |
+| Ctrl+C | During a run, stops it; press again within 2 seconds to quit. Otherwise clears what you typed, or quits when nothing is typed |
 
-## Launch flags
+## Environment variables
 
-| Invocation | Effect |
+| Variable | Effect |
 | --- | --- |
-| `predev "<prompt>"` | Start with an opening prompt |
-| `predev open <project link or id>` | Bring an existing pre.dev project into this folder and run it here; a chat-only project opens in the folder it last ran in |
-| `predev --new` or `predev -n` | Create a fresh project for this directory |
-| `predev --version` or `predev -v` | Print the installed version and exit |
-| `predev --help` or `predev -h` | Print launch help and exit |
-| `predev run "<prompt>"` | Run one request without the app, then exit. See [Run one task without the app](/cli/overview#run-one-task-without-the-app) |
-| `predev logout` | Forget the saved login on this computer; with `PREDEV_API_KEY` set, the CLI then signs in with the key |
-| `predev memory import` | Import what your other coding agents remember on this computer, then exit. `--dry-run` shows what would come in. See [Import](/coding-agent/memory#import) |
-| `predev mcp setup` | Add the [pre.dev MCP server](/architect-agent/mcp-setup) to your other coding agents, such as Claude Code, Codex, and Cursor. Needs Node.js 22 or later |
+| `PREDEV_API_KEY` | Signs in with your API key when the computer has no saved login |
+| `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/overview#what-a-run-may-do-beyond-this-folder) |
+| `CI` | When set, a scripted run never pulls the session's files into the checkout |
+| `PREDEV_CLAUDE_MEMORY` | `1` uses Claude Code's memory in every folder without asking, `0` never |
+| `PREDEV_NO_AUTORUN` | `1` installs without starting the CLI |
+| `PREDEV_NO_TELEMETRY` | `1` turns off usage telemetry |
