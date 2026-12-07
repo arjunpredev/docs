@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="320" viewBox="0 0 540 320" role="img" aria-labelledby="title desc">
+<title id="title">A browser flow that proves a feature end to end</title>
+<desc id="desc">One browser flow run as a single call in a real browser: navigate to /issues, fill the title, click add issue, assert the new row shows, assert the count is 3. Around the flow: the click sent POST /api/issues, the page shows the new issue in the list, the server kept a new row in issues, you get a video with a step timeline, and pre.dev keeps the flow and replays it after later runs.</desc>
+<style>
+text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#ffffff;stroke:#e2e2df}
+.n{fill:#ffffff;stroke:#b9b9b5}
+.na{fill:#f1f1ee;stroke:#111110}
+.soft{fill:#efefec}
+.fa{fill:#111110}
+.fsa{fill:#f1f1ee}
+.t1{fill:#111110}
+.t2{fill:#454542}
+.t3{fill:#6b6b67}
+.ta{fill:#000000}
+.ton{fill:#ffffff}
+.ln{fill:none;stroke:#8b8b87}
+.lna{fill:none;stroke:#111110}
+.hd{fill:#8b8b87}
+.hda{fill:#111110}
+.rule{fill:none;stroke:#e2e2df}
+</style>
+<rect x="0.5" y="0.5" width="539" height="319" rx="2" class="bg"/>
+<text x="20" y="36" font-size="13" class="t3">one flow, one call, a real browser</text>
+<circle cx="58" cy="76" r="7" class="fa"/>
+<text x="58" y="104" font-size="13" class="t1" text-anchor="middle">navigate</text>
+<text x="58" y="122" font-size="13" class="t3" text-anchor="middle">/issues</text>
+<path d="M68 76L148 76" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M153 76L147 79.3L147 72.7Z" class="hda"/>
+<circle cx="164" cy="76" r="7" class="fa"/>
+<text x="164" y="104" font-size="13" class="t1" text-anchor="middle">fill</text>
+<text x="164" y="122" font-size="13" class="t3" text-anchor="middle">title</text>
+<path d="M174 76L254 76" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M259 76L253 79.3L253 72.7Z" class="hda"/>
+<circle cx="270" cy="76" r="7" class="fa"/>
+<text x="270" y="104" font-size="13" class="t1" text-anchor="middle">click</text>
+<text x="270" y="122" font-size="13" class="t3" text-anchor="middle">add issue</text>
+<path d="M280 76L360 76" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M365 76L359 79.3L359 72.7Z" class="hda"/>
+<circle cx="376" cy="76" r="7" class="fa"/>
+<text x="376" y="104" font-size="13" class="t1 b" text-anchor="middle">assert</text>
+<text x="376" y="122" font-size="13" class="t3" text-anchor="middle">row shows</text>
+<path d="M386 76L466 76" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M471 76L465 79.3L465 72.7Z" class="hda"/>
+<circle cx="482" cy="76" r="7" class="fa"/>
+<text x="482" y="104" font-size="13" class="t1 b" text-anchor="middle">assert</text>
+<text x="482" y="122" font-size="13" class="t3" text-anchor="middle">count is 3</text>
+<path d="M20 152L520 152" class="rule" stroke-width="1.25"/>
+<text x="20" y="180" font-size="13" class="t3">the click sent</text>
+<text x="152.6" y="180" font-size="13" class="t1">POST /api/issues</text>
+<text x="20" y="202" font-size="13" class="t3">the page shows</text>
+<text x="152.6" y="202" font-size="13" class="t1">&quot;fix login&quot; in the list</text>
+<text x="20" y="224" font-size="13" class="t3">the server kept</text>
+<text x="152.6" y="224" font-size="13" class="t1">a new row in issues</text>
+<text x="20" y="246" font-size="13" class="t3">you get</text>
+<text x="152.6" y="246" font-size="13" class="t1">a video with a step timeline</text>
+<text x="20" y="268" font-size="13" class="t3">pre.dev keeps</text>
+<text x="152.6" y="268" font-size="13" class="t1">the flow, replayed after later runs</text>
+<text x="20" y="302" font-size="13" class="t3">fig — proof from the running app, front to back.</text>
+</svg>

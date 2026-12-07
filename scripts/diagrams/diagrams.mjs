@@ -563,6 +563,45 @@ function harnessCore() {
   };
 }
 
+// Verification in a real browser: one flow, every step observed, kept as a check.
+function browserFlow() {
+  const b = [];
+  let y = PAD + 16;
+  b.push(mt(PAD, y, 'one flow, one call, a real browser', { cls: 't3' }));
+  y += 40;
+  const X = [58, 164, 270, 376, 482];
+  const steps = [['navigate', '/issues'], ['fill', 'title'], ['click', 'add issue'], ['assert', 'row shows'], ['assert', 'count is 3']];
+  steps.forEach(([t, sub], i) => {
+    b.push(dot(X[i], y, 'done'));
+    b.push(mt(X[i], y + 28, t, { cls: 't1', bold: i > 2, anchor: 'middle' }));
+    b.push(mt(X[i], y + 46, sub, { cls: 't3', anchor: 'middle' }));
+    if (i < 4) b.push(edge(X[i], y, X[i + 1], y, true));
+  });
+  y += 76;
+  b.push(line(PAD, y, RIGHT, y, 'rule', 1.25));
+  y += 28;
+  const rows = [
+    ['the click sent', 'POST /api/issues'],
+    ['the page shows', '"fix login" in the list'],
+    ['the server kept', 'a new row in issues'],
+    ['you get', 'a video with a step timeline'],
+    ['pre.dev keeps', 'the flow, replayed after later runs'],
+  ];
+  rows.forEach(([k, v]) => {
+    b.push(mt(PAD, y, k, { cls: 't3' }));
+    b.push(mt(PAD + 17 * CH, y, v, { cls: 't1' }));
+    y += 22;
+  });
+  y += 12;
+  b.push(figcap(y, 0, 'proof from the running app, front to back.'));
+  return {
+    h: y + 18, mono: true,
+    title: 'A browser flow that proves a feature end to end',
+    desc: 'One browser flow run as a single call in a real browser: navigate to /issues, fill the title, click add issue, assert the new row shows, assert the count is 3. Around the flow: the click sent POST /api/issues, the page shows the new issue in the list, the server kept a new row in issues, you get a video with a step timeline, and pre.dev keeps the flow and replays it after later runs.',
+    body: b.join('\n'),
+  };
+}
+
 // Fig. 1: the plan, every story with a status.
 function planTree() {
   const b = [];
@@ -770,6 +809,7 @@ export default {
   'task-graph': taskGraph,
   'memory-graph': memoryGraph,
   'session-places': sessionPlaces,
+  'browser-flow': browserFlow,
   'async-jobs': asyncJobs,
   'browser-task-states': browserTaskStates,
   'gateway-routing': gatewayRouting,

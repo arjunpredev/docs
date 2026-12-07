@@ -88,6 +88,13 @@ The agent does not grade its own work. Before a run that changed code can finish
 | **4/4 proven** | Every criterion has evidence |
 | **3/4 proven, 1 needs proof** | The unproven criterion goes back to the agent |
 
+For anything with a screen, the proof comes from the running app. The agent drives a real browser through whole user flows in a single call each, fast enough to test every flow instead of a sample, and checks the other side too: the request the click sent and the row the server kept.
+
+<img className="block dark:hidden" src="/images/diagrams/browser-flow-light.svg" alt="One browser flow run as a single call: navigate, fill, click, then two asserts. The click's request, what the page shows, and the row the server kept are all observed; you get a video, and the flow is kept and replayed after later runs." />
+<img className="hidden dark:block" src="/images/diagrams/browser-flow-dark.svg" alt="One browser flow run as a single call: navigate, fill, click, then two asserts. The click's request, what the page shows, and the row the server kept are all observed; you get a video, and the flow is kept and replayed after later runs." />
+
+A passing flow is kept and replayed after later runs, and you get a video of it in the chat.
+
 Anything still unproven at the limit is reported as unproven, not as done. Checks keep running after the run, so a feature that worked and later broke shows as **stopped working**.
 
 More: [verification](/coding-agent/building/acceptance-criteria).
