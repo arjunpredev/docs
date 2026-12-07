@@ -219,6 +219,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body https://api.pre.dev/fast-spec \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"input\": \"Build a team task manager with projects, assignees, and due dates.\",\n  \"async\": true\n}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst job = await client.fastSpecAsync({\n  input: 'Add CSV exports to the reporting dashboard.',\n  currentContext: 'Existing TypeScript app with a reports API.',\n});\nconsole.log(job.specId); // poll with getSpecStatus(job.specId)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\njob = client.fast_spec_async(\n    input_text=\"Add CSV exports to the reporting dashboard.\",\n    current_context=\"Existing TypeScript app with a reports API.\",\n)\nprint(job[\"specId\"])  # poll with get_spec_status(job[\"specId\"])"
           }
         ]
       }
@@ -406,6 +416,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body https://api.pre.dev/deep-spec \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"input\": \"Build a team task manager with projects, assignees, and due dates.\",\n  \"async\": true\n}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst job = await client.deepSpecAsync({\n  input: 'Design a multi-tenant billing system with usage metering.',\n});\nconsole.log(job.specId); // poll with getSpecStatus(job.specId)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\njob = client.deep_spec_async(input_text=\"Design a multi-tenant billing system with usage metering.\")\nprint(job[\"specId\"])  # poll with get_spec_status(job[\"specId\"])"
           }
         ]
       }
@@ -538,7 +558,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/spec-status/507f1f77bcf86cd799439011\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst spec = await client.getSpecStatus('507f1f77bcf86cd799439011');\nif (spec.status === 'completed') console.log(spec.codingAgentSpecMarkdown);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nspec = client.get_spec_status(\"507f1f77bcf86cd799439011\")\nif spec[\"status\"] == \"completed\":\n    print(spec.get(\"codingAgentSpecMarkdown\"))"
+          }
+        ]
       }
     },
     "/list-specs": {
@@ -682,7 +718,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/list-specs?limit=20&status=completed\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst page = await client.listSpecs({ limit: 20, status: 'completed' });\nfor (const spec of page.specs) console.log(spec._id, spec.input);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\npage = client.list_specs(limit=20, status=\"completed\")\nfor spec in page[\"specs\"]:\n    print(spec[\"_id\"], spec.get(\"input\"))"
+          }
+        ]
       }
     },
     "/find-specs": {
@@ -850,7 +902,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/find-specs?query=report%7Cexport&status=completed\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst page = await client.findSpecs({ query: 'report|export', status: 'completed' });\nfor (const spec of page.specs) console.log(spec._id, spec.input);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\npage = client.find_specs(query=\"report|export\", status=\"completed\")\nfor spec in page[\"specs\"]:\n    print(spec[\"_id\"], spec.get(\"input\"))"
+          }
+        ]
       }
     },
     "/get-plan": {
@@ -1272,7 +1340,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/credits-balance\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst balance = await client.getCreditsBalance();\nconsole.log(balance.creditsRemaining);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nbalance = client.get_credits_balance()\nprint(balance.creditsRemaining)"
+          }
+        ]
       }
     },
     "/browser-agent": {
@@ -1535,6 +1619,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body https://api.pre.dev/browser-agent \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"tasks\": [\n    {\n      \"url\": \"https://example.com\",\n      \"instruction\": \"Extract the main page heading.\",\n      \"output\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"heading\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"heading\"\n        ]\n      },\n      \"mode\": \"extract\",\n      \"maxSteps\": 10,\n      \"maxDurationSeconds\": 60\n    }\n  ],\n  \"async\": true\n}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst run = await client.browserAgent(\n  [{\n    url: 'https://example.com',\n    instruction: 'Extract the main page heading.',\n    output: { type: 'object', properties: { heading: { type: 'string' } }, required: ['heading'] },\n  }],\n  { async: true },\n);\nconsole.log(run.id); // poll with getBrowserAgent(run.id)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nrun = client.browser_agent(\n    [{\n        \"url\": \"https://example.com\",\n        \"instruction\": \"Extract the main page heading.\",\n        \"output\": {\"type\": \"object\", \"properties\": {\"heading\": {\"type\": \"string\"}}, \"required\": [\"heading\"]},\n    }],\n    run_async=True,\n)\nprint(run[\"id\"])  # poll with get_browser_agent(run[\"id\"])"
           }
         ]
       }
@@ -1685,7 +1779,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/browser-agent/507f1f77bcf86cd799439011\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst run = await client.getBrowserAgent('507f1f77bcf86cd799439011');\nif (run.status === 'completed') {\n  for (const task of run.results) console.log(task?.status, task?.data);\n}"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nrun = client.get_browser_agent(\"507f1f77bcf86cd799439011\")\nif run[\"status\"] == \"completed\":\n    for task in run[\"results\"]:\n        print(task and task.get(\"status\"), task and task.get(\"data\"))"
+          }
+        ]
       }
     },
     "/list-browser-agents": {
@@ -1799,7 +1909,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/list-browser-agents?limit=20&status=completed\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst runs = await client.listBrowserAgents({ limit: 20, status: 'completed' });\nfor (const run of runs.batches) console.log(run.id, run.totalCreditsUsed);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nruns = client.list_browser_agents(limit=20, status=\"completed\")\nfor run in runs[\"batches\"]:\n    print(run[\"id\"], run[\"totalCreditsUsed\"])"
+          }
+        ]
       }
     },
     "/browser-agent-status": {
@@ -1867,7 +1993,23 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/browser-agent-status\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst queue = await client.browserAgentStatus();\nconsole.log(queue.total, queue.cap);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nqueue = client.browser_agent_status()\nprint(queue[\"total\"], queue[\"cap\"])"
+          }
+        ]
       }
     },
     "/browser-agent-capacity": {
@@ -2276,6 +2418,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"prompt\":\"A habit tracker with daily streaks\",\"mode\":\"plan\"}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst project = await client.agent.createProject({\n  prompt: 'A habit tracker with daily streaks',\n  mode: 'plan', // 'build' (default) builds right away\n});\nconsole.log(project.projectId);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nproject = client.agent.create_project(\"A habit tracker with daily streaks\", mode=\"plan\")\nprint(project[\"projectId\"])"
           }
         ]
       }
@@ -2445,6 +2597,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/messages\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"message\":\"Add reminders by email\"}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nawait client.agent.send('507f1f77bcf86cd799439011', { message: 'Use email reminders, not push.' });"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nclient.agent.send(\"507f1f77bcf86cd799439011\", \"Use email reminders, not push.\")"
           }
         ]
       }
@@ -2612,6 +2774,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body -N \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/events\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nfor await (const ev of client.agent.stream('507f1f77bcf86cd799439011')) {\n  if (ev.event === 'message.delta') process.stdout.write(ev.data.delta);\n  else if (ev.event === 'tool') console.log(`\\n[${ev.data.tool}]`);\n} // ends after the run's done event"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nfor event in client.agent.stream(\"507f1f77bcf86cd799439011\"):\n    if event[\"event\"] == \"message.delta\":\n        print(event[\"data\"][\"delta\"], end=\"\", flush=True)\n    elif event[\"event\"] == \"tool\":\n        print(f\"\\n[{event['data']['tool']}]\")\n# ends after the run's done event"
           }
         ]
       }
@@ -2795,6 +2967,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/build\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"maxCredits\":50}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\n// The next task in the plan, capped at 50 credits\nawait client.agent.buildNext('507f1f77bcf86cd799439011', { maxCredits: 50 });\n\n// Or every remaining task\nawait client.agent.buildAll('507f1f77bcf86cd799439011');"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\n# The next task in the plan, capped at 50 credits\nclient.agent.build_next(\"507f1f77bcf86cd799439011\", max_credits=50)\n\n# Or every remaining task\nclient.agent.build_all(\"507f1f77bcf86cd799439011\")"
           }
         ]
       }
@@ -2956,6 +3138,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/status\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst status = await client.agent.status('507f1f77bcf86cd799439011');\nconsole.log(status.state, `${status.progress.percent}% built`, status.creditsUsed);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nstatus = client.agent.status(\"507f1f77bcf86cd799439011\")\nprint(status[\"state\"], status[\"progress\"][\"percent\"], status[\"creditsUsed\"])"
           }
         ]
       }
@@ -3097,6 +3289,16 @@
           {
             "lang": "cURL",
             "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/stop\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst result = await client.agent.stop('507f1f77bcf86cd799439011');\nconsole.log(result.stopped);"
+          },
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nresult = client.agent.stop(\"507f1f77bcf86cd799439011\")\nprint(result[\"stopped\"])"
           }
         ]
       }

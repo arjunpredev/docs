@@ -33,7 +33,7 @@ curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/status" \
   -H "Authorization: Bearer $PREDEV_API_KEY"
 ```
 
-The [TypeScript](/architect-agent/sdks/node#build-with-the-agent) and [Python](/architect-agent/sdks/python#build-with-the-agent) SDKs wrap every endpoint under `client.agent`. Their `stream()` reconnects and resumes for you.
+The TypeScript and Python [SDKs](/architect-agent/sdks/overview#build-with-the-agent) wrap every endpoint under `client.agent`. Their `stream()` reconnects and resumes for you.
 
 ## Endpoints
 

@@ -1,15 +1,25 @@
 ---
 title: "SDKs"
-description: "The official TypeScript and Python SDKs: build with the coding agent, generate specifications, and run browser tasks."
+description: "The official TypeScript and Python SDKs: build with the coding agent, generate specs, and run browser tasks."
 ---
 
 import SdkInstall from "/snippets/sdk-install.mdx";
 
-Both SDKs use the package name **`predev-api`**. Each covers the coding agent (`client.agent`), specifications, browser agents, and the credit balance.
+Both SDKs use the package name **`predev-api`** and wrap the same REST API: the coding agent (`client.agent`), specs, browser agents, and the credit balance. Every endpoint page in the reference shows its curl, TypeScript, and Python call side by side; this page covers what is not per endpoint: setup, complete flows, streams, and errors.
 
 ## Install
 
 <SdkInstall />
+
+This guide targets **1.2.0**; `client.agent` needs 1.2.0 or later.
+
+| | TypeScript | Python |
+| --- | --- | --- |
+| Runtime | Node.js 18+ (ESM, ships its own types) | Python 3.8+ |
+| Calls | Promises | Blocking calls |
+| Streams | Async generators | Iterators |
+| Results | Typed JavaScript objects | Dictionaries (the credit balance is a `CreditsBalanceResponse` object) |
+| Option names | `camelCase` | `snake_case` |
 
 ## Set up the client
 
@@ -21,71 +31,446 @@ const client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });
 ```
 ```python Python
 import os
+import time
+
 from predev_api import PredevAPI
 
 client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
 ```
 </CodeGroup>
 
-Use the API key from [Integrations](/api-reference/authentication). Both clients accept an optional base URL. Neither has a client-wide timeout, retry, or custom-header option.
+The client takes the API key from [Integrations](/api-reference/authentication) and an optional base URL (default `https://api.pre.dev`). Neither client has a client-wide timeout, retry, or custom-header option; use direct HTTP when you need those. In Python, spec generation and browser submissions use a 300-second HTTP timeout, and status, list, and search calls 60 seconds.
 
 ## Build with the agent
 
+`client.agent` runs the pre.dev coding agent: create a project from a prompt, stream its work, build the plan, and check progress. Each method calls one [Agent API](/agent-api/overview) endpoint.
+
 <CodeGroup>
 ```typescript TypeScript
-const { projectId } = await client.agent.createProject({ prompt: 'A habit tracker with streaks' });
-for await (const ev of client.agent.stream(projectId)) {
+// 1. Create a project. The agent starts planning right away.
+const project = await client.agent.createProject({
+  prompt: 'A habit tracker with daily streaks and reminders',
+  mode: 'plan', // 'build' (default) builds right away
+});
+console.log('Save this project ID:', project.projectId);
+
+// 2. Stream the agent's work until this run is done.
+for await (const ev of client.agent.stream(project.projectId)) {
   if (ev.event === 'message.delta') process.stdout.write(ev.data.delta);
+  else if (ev.event === 'tool') console.log(`\n[${ev.data.tool}]`);
+  else if (ev.event === 'status') console.log(`\n(${ev.data.agentStatus ?? ev.data.state})`);
 }
-await client.agent.buildNext(projectId);
-console.log(await client.agent.status(projectId));
+
+// 3. Build the next task in the plan, capped at 50 credits, and follow it.
+await client.agent.buildNext(project.projectId, { maxCredits: 50 });
+for await (const ev of client.agent.stream(project.projectId)) {
+  if (ev.event === 'message') console.log(ev.data.content);
+}
+
+// 4. Check progress and spend.
+const progress = await client.agent.status(project.projectId);
+console.log(`${progress.progress.percent}% built, ${progress.creditsUsed} credits used`);
+for (const feature of progress.features) console.log(feature.name, feature.statusText);
 ```
 ```python Python
-project_id = client.agent.create_project("A habit tracker with streaks")["projectId"]
+# 1. Create a project. The agent starts planning right away.
+project = client.agent.create_project(
+    "A habit tracker with daily streaks and reminders",
+    mode="plan",  # "build" (default) builds right away
+)
+project_id = project["projectId"]
+print("Save this project ID:", project_id)
+
+# 2. Stream the agent's work until this run is done.
 for event in client.agent.stream(project_id):
     if event["event"] == "message.delta":
-        print(event["data"]["delta"], end="")
-client.agent.build_next(project_id)
-print(client.agent.status(project_id))
+        print(event["data"]["delta"], end="", flush=True)
+    elif event["event"] == "tool":
+        print(f"\n[{event['data']['tool']}]")
+    elif event["event"] == "status":
+        print(f"\n({event['data']['agentStatus'] or event['data']['state']})")
+
+# 3. Build the next task in the plan, capped at 50 credits, and follow it.
+client.agent.build_next(project_id, max_credits=50)
+for event in client.agent.stream(project_id):
+    if event["event"] == "message":
+        print(event["data"]["content"])
+
+# 4. Check progress and spend.
+progress = client.agent.status(project_id)
+print(f"{progress['progress']['percent']}% built, {progress['creditsUsed']} credits used")
+for feature in progress["features"]:
+    print(feature["name"], feature["statusText"])
 ```
 </CodeGroup>
 
-The [TypeScript](/architect-agent/sdks/node#build-with-the-agent) and [Python](/architect-agent/sdks/python#build-with-the-agent) guides have the full example. The REST endpoints are in the [Agent API](/agent-api/overview) reference.
+Steer the agent with `send`, and stop it with `stop`:
 
-## By language
+<CodeGroup>
+```typescript TypeScript
+await client.agent.send(project.projectId, { message: 'Use email reminders, not push.' });
+await client.agent.stop(project.projectId);
+```
+```python Python
+client.agent.send(project_id, "Use email reminders, not push.")
+client.agent.stop(project_id)
+```
+</CodeGroup>
 
-| | TypeScript | Python |
+`stream` yields `{ event, data }` for `message.delta`, `message`, `tool`, `status`, `done`, and `cursor` (see [the event contract](/agent-api/events#event-contract)). It skips heartbeats and ends after `done`. If the connection drops, it reconnects from the last cursor. To pick up later in another process, save the last `cursor` event's cursor and pass it as `cursor`. An `error` event raises an exception. In TypeScript, pass an `AbortSignal` as `signal` to stop listening early.
+
+## Specs
+
+Submit, save the ID, and poll:
+
+<CodeGroup>
+```typescript TypeScript
+const job = await client.fastSpecAsync({
+  input: 'Build a team task manager with projects and assignees.',
+  currentContext: 'Use TypeScript and preserve organization-scoped access.',
+});
+console.log('Save this ID:', job.specId);
+const deadline = Date.now() + 600_000;
+
+async function waitForSpec() {
+  while (Date.now() < deadline) {
+    const spec = await client.getSpecStatus(job.specId);
+    if (spec.status === 'completed') return spec;
+    if (spec.status === 'failed') {
+      throw new Error(spec.errorMessage ?? 'Specification failed');
+    }
+    await new Promise(resolve => setTimeout(resolve, 5_000));
+  }
+  throw new Error('Polling deadline reached; retrieve the saved spec ID later.');
+}
+
+const spec = await waitForSpec();
+console.log(spec.codingAgentSpecMarkdown);
+```
+```python Python
+job = client.fast_spec_async(
+    input_text="Build a team task manager with projects and assignees.",
+    current_context="Use TypeScript and preserve organization-scoped access.",
+)
+print("Save this ID:", job["specId"])
+deadline = time.monotonic() + 600
+
+while time.monotonic() < deadline:
+    spec = client.get_spec_status(job["specId"])
+    if spec["status"] == "completed":
+        print(spec.get("codingAgentSpecMarkdown", "No Markdown returned"))
+        break
+    if spec["status"] == "failed":
+        raise RuntimeError(spec.get("errorMessage", "Specification failed"))
+    time.sleep(5)
+else:
+    raise TimeoutError("Polling deadline reached; retrieve the saved spec ID later.")
+```
+</CodeGroup>
+
+A polling deadline does not abort an in-flight request. The `*Async` / `*_async` methods submit server-side work and return its ID; in Python they are ordinary blocking calls, not coroutines.
+
+<Note>
+  In Python, spec, status, search, list, and browser methods return **dictionaries** at runtime, despite dataclass return annotations in the package. Use `job["specId"]` and `spec["status"]`, not `job.specId` or `spec.status`. `get_credits_balance()` is the exception: it constructs a `CreditsBalanceResponse` object.
+</Note>
+
+### History
+
+<CodeGroup>
+```typescript TypeScript
+const page = await client.findSpecs({ query: 'report|export', status: 'completed' });
+for (const summary of page.specs) {
+  console.log(summary._id, summary.input);
+}
+```
+```python Python
+page = client.find_specs(query="report|export", status="completed", limit=20)
+for summary in page["specs"]:
+    print(summary["_id"], summary.get("input"))
+```
+</CodeGroup>
+
+List and search return summaries. Retrieve a specific ID for full Markdown, JSON, and graphs. Optional artifacts can be absent or null; see [inputs and outputs](/architect-agent/inputs-and-outputs).
+
+### File uploads
+
+In TypeScript, pass a **Blob with an accepted MIME type**. The `{ data: Buffer, name }` alternative is encoded as `application/octet-stream`, which the API's file filter does not accept. The SDK generates a filename for Blob uploads.
+
+The Python SDK accepts a file path or binary file object via `file`, but it does not set a file-part MIME type or JSON-encode multipart `doc_urls`, so upload with direct HTTP:
+
+<CodeGroup>
+```typescript TypeScript
+import { readFile } from 'node:fs/promises';
+
+const bytes = await readFile('requirements.pdf');
+const upload = await client.fastSpecAsync({
+  input: 'Create an implementation plan from these requirements.',
+  file: new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
+  docURLs: ['https://www.postgresql.org/docs/current/'],
+});
+console.log(upload.specId);
+```
+```python Python
+import json
+import requests
+
+with open("requirements.pdf", "rb") as document:
+    response = requests.post(
+        "https://api.pre.dev/fast-spec",
+        headers={"Authorization": "Bearer " + os.environ["PREDEV_API_KEY"]},
+        data={
+            "input": "Create an implementation plan from these requirements.",
+            "docURLs": json.dumps(["https://www.postgresql.org/docs/current/"]),
+            "async": "true",
+        },
+        files={"file": ("requirements.pdf", document, "application/pdf")},
+        timeout=60,
+    )
+    response.raise_for_status()
+    job = response.json()
+print(job["specId"])
+```
+</CodeGroup>
+
+See [accepted formats and limits](/architect-agent/inputs-and-outputs#upload-a-file).
+
+## Browser agents
+
+### Run tasks and poll
+
+<CodeGroup>
+```typescript TypeScript
+const tasks = [{
+  url: 'https://example.com',
+  instruction: 'Extract the main page heading.',
+  output: {
+    type: 'object',
+    properties: { heading: { type: 'string' } },
+    required: ['heading'],
+  },
+}];
+const browserJob = await client.browserAgent(tasks, { async: true });
+console.log('Save this run ID:', browserJob.id);
+const runDeadline = Date.now() + 600_000;
+
+async function waitForRun() {
+  while (Date.now() < runDeadline) {
+    const run = await client.getBrowserAgent(browserJob.id);
+    if (run.status === 'completed' || run.status === 'failed') return run;
+    await new Promise(resolve => setTimeout(resolve, 5_000));
+  }
+  throw new Error('Polling deadline reached; retrieve the saved run later.');
+}
+
+const run = await waitForRun();
+for (const task of run.results) {
+  if (task?.status === 'SUCCESS') console.log(task.data);
+  else console.error(task?.error ?? 'No successful result');
+}
+```
+```python Python
+tasks = [{
+    "url": "https://example.com",
+    "instruction": "Extract the main page heading.",
+    "output": {
+        "type": "object",
+        "properties": {"heading": {"type": "string"}},
+        "required": ["heading"],
+    },
+    "mode": "extract",
+    "maxSteps": 10,
+    "maxDurationSeconds": 120,
+}]
+browser_job = client.browser_agent(tasks, run_async=True)
+print("Save this run ID:", browser_job["id"])
+run_deadline = time.monotonic() + 600
+
+while time.monotonic() < run_deadline:
+    run = client.get_browser_agent(browser_job["id"])
+    if run["status"] in ("completed", "failed"):
+        for task in run["results"]:
+            if task and task.get("status") == "SUCCESS":
+                print(task.get("data"))
+            else:
+                print("Task failed:", (task or {}).get("error", "No result"))
+        break
+    time.sleep(5)
+else:
+    raise TimeoutError("Polling deadline reached; retrieve the saved run later.")
+```
+</CodeGroup>
+
+Use batch `status` to detect completion, and inspect every task result. The Python SDK passes task dictionaries through to REST, including per-task controls such as `mode`, `maxSteps`, and `maxDurationSeconds`. The TypeScript task types do not declare those three, and lag some REST fields (running stubs, nullable result slots): guard missing values at runtime, and use [direct REST](/browser-agents/api/run-task) when you need the controls without extending the types.
+
+### Stream a new submission
+
+<CodeGroup>
+```typescript TypeScript
+let sawDone = false;
+for await (const message of client.browserAgent(tasks, { stream: true })) {
+  if (message.event === 'task_event') {
+    console.log(message.data.taskIndex, message.data.type);
+  } else if (message.event === 'done') {
+    sawDone = true;
+    console.log(message.data.status, message.data.totalCreditsUsed);
+  }
+}
+if (!sawDone) throw new Error('The stream ended before a final result arrived.');
+```
+```python Python
+saw_done = False
+for message in client.browser_agent(tasks, stream=True):
+    if message["event"] == "task_event":
+        print(message["data"]["taskIndex"], message["data"]["type"])
+    elif message["event"] == "done":
+        saw_done = True
+        final = message["data"]
+        print(final["status"], final["totalCreditsUsed"])
+if not saw_done:
+    raise RuntimeError("The stream ended before a final result arrived.")
+```
+</CodeGroup>
+
+Streaming creates a **new run**. Streamed `error` frames raise exceptions, and a stream that ends without `done` still needs recovery. To attach to an existing run, use [direct HTTP SSE](/browser-agents/api/stream-task).
+
+### History and evidence
+
+<CodeGroup>
+```typescript TypeScript
+const queue = await client.browserAgentStatus();
+console.log(queue.total, queue.cap);
+
+const runs = await client.listBrowserAgents({ limit: 20, status: 'completed' });
+for (const summary of runs.batches) console.log(summary.id, summary.totalCreditsUsed);
+
+const evidence = await client.getBrowserAgent(browserJob.id, { includeEvents: true });
+console.log(evidence.status);
+```
+```python Python
+queue = client.browser_agent_status()
+print(queue["total"], queue["cap"])
+
+runs = client.list_browser_agents(limit=20, status="completed")
+for summary in runs["batches"]:
+    print(summary["id"], summary["totalCreditsUsed"])
+
+evidence = client.get_browser_agent(browser_job["id"], include_events=True)
+```
+</CodeGroup>
+
+Timelines and screenshots can be large; omit the events option for routine polling. See [status and results](/browser-agents/api/task-status) for event shapes and per-task fields.
+
+## Credits
+
+<CodeGroup>
+```typescript TypeScript
+const balance = await client.getCreditsBalance();
+console.log(balance.creditsRemaining);
+```
+```python Python
+balance = client.get_credits_balance()
+print(balance.creditsRemaining)
+```
+</CodeGroup>
+
+This reads the key's account or organization balance. For one agent project's spend, read `creditsUsed` from `client.agent.status(...)`.
+
+## Errors
+
+<CodeGroup>
+```typescript TypeScript
+import {
+  AuthenticationError,
+  InsufficientCreditsError,
+  PredevAPIError,
+  QueueFullError,
+  RateLimitError,
+} from 'predev-api';
+
+try {
+  await client.agent.buildNext(project.projectId);
+} catch (error) {
+  if (error instanceof InsufficientCreditsError) {
+    console.error(error.message, error.actionUrl);
+  } else if (error instanceof RateLimitError) {
+    console.error('Back off before retrying.');
+  } else if (error instanceof AuthenticationError) {
+    console.error('Check the API key and account access.');
+  } else if (error instanceof PredevAPIError) {
+    console.error(error.message);
+  } else {
+    throw error;
+  }
+}
+
+try {
+  await client.browserAgent(tasks, { async: true });
+} catch (error) {
+  if (error instanceof QueueFullError) {
+    console.error('Wait for tasks to finish before submitting more work.');
+  } else if (error instanceof PredevAPIError) {
+    console.error(error.message);
+  } else {
+    throw error;
+  }
+}
+```
+```python Python
+from predev_api import (
+    AuthenticationError,
+    InsufficientCreditsError,
+    PredevAPIError,
+    QueueFullError,
+    RateLimitError,
+)
+
+try:
+    client.agent.build_next(project_id)
+except InsufficientCreditsError as error:
+    print(str(error), error.action_url)
+except RateLimitError:
+    print("Back off before retrying.")
+except AuthenticationError:
+    print("Check the API key and account access.")
+except PredevAPIError as error:
+    print(str(error))
+
+try:
+    browser_job = client.browser_agent(tasks, run_async=True)
+except QueueFullError:
+    print("Wait for tasks to finish before submitting more work.")
+except PredevAPIError as error:
+    print(str(error))
+```
+</CodeGroup>
+
+The base exception has no status-code property. Errors with a machine-readable `code` (`RATE_LIMITED`, `INSUFFICIENT_CREDITS`, `SUBSCRIPTION_REQUIRED`, `QUEUE_FULL`, `BATCH_TOO_LARGE`) raise typed subclasses. Any other code, such as the Agent API's `NOT_FOUND` or `FORBIDDEN`, raises `PredevAPIError` with the server's message. See [errors and retries](/api-reference/errors).
+
+## Methods
+
+| Endpoint | TypeScript | Python |
 | --- | --- | --- |
-| Import | `import { PredevAPI } from 'predev-api'` | `from predev_api import PredevAPI` |
-| Runtime | Node.js 18+ (ESM) | Python 3.8+ |
-| Calls | Promises | Blocking calls |
-| Streams | Async generators | Iterators |
-| Results | Typed JavaScript objects | Dictionaries (the credit balance is a `CreditsBalanceResponse` object) |
+| [Create an agent project](/agent-api/create-project) | `agent.createProject({ prompt, mode?, model?, idempotencyKey? })` | `agent.create_project(prompt, mode=, model=, idempotency_key=)` |
+| [Message the agent](/agent-api/send-message) | `agent.send(id, { message, sessionId?, mode?, model? })` | `agent.send(id, message, session_id=, mode=, model=)` |
+| [Stream agent events](/agent-api/events) | `agent.stream(id, { sessionId?, cursor?, untilDone?, maxReconnects?, signal? })` | `agent.stream(id, session_id=, cursor=, until_done=, max_reconnects=)` |
+| [Build the plan](/agent-api/build) | `agent.buildNext(id, { task?, sessionId?, maxCredits? })`, `agent.buildAll(id, { maxCredits? })` | `agent.build_next(id, task=, session_id=, max_credits=)`, `agent.build_all(id, max_credits=)` |
+| [Agent progress and spend](/agent-api/status) | `agent.status(id, { sessionId? })` | `agent.status(id, session_id=)` |
+| [Stop the agent](/agent-api/stop) | `agent.stop(id, { sessionId? })` | `agent.stop(id, session_id=)` |
+| [Fast spec](/architect-agent/api/fast-spec) | `fastSpec`, `fastSpecAsync` `({ input, currentContext?, docURLs?, file? })` | `fast_spec`, `fast_spec_async` `(input_text, current_context=, doc_urls=, file=)` |
+| [Deep spec](/architect-agent/api/deep-spec) | `deepSpec`, `deepSpecAsync` (same options) | `deep_spec`, `deep_spec_async` (same arguments) |
+| [Spec status](/architect-agent/api/spec-status) | `getSpecStatus(specId)` | `get_spec_status(spec_id)` |
+| [List specs](/architect-agent/api/list-specs) | `listSpecs({ limit?, skip?, endpoint?, status? })` | `list_specs(limit=, skip=, endpoint=, status=)` |
+| [Find specs](/architect-agent/api/find-specs) | `findSpecs({ query, ...filters })` | `find_specs(query, ...filters)` |
+| [Get a plan](/architect-agent/api/get-plan) | REST only | REST only |
+| [Run browser tasks](/browser-agents/api/run-task) | `browserAgent(tasks, { concurrency?, stream?, async? })` | `browser_agent(tasks, concurrency=, stream=, run_async=)` |
+| [Browser run status](/browser-agents/api/task-status) | `getBrowserAgent(id, { includeEvents? })` | `get_browser_agent(id, include_events=)` |
+| [List browser runs](/browser-agents/api/list-tasks) | `listBrowserAgents({ limit?, skip?, status? })` | `list_browser_agents(limit=, skip=, status=)` |
+| [Browser queue](/browser-agents/api/queue-status) | `browserAgentStatus()` | `browser_agent_status()` |
+| [Stream an existing browser run](/browser-agents/api/stream-task) | REST only | REST only |
+| [Live browser](/browser-agents/api/live-browser) | REST only | REST only |
+| [Browser capacity](/browser-agents/api/capacity) | REST only | REST only |
+| [Credit balance](/architect-agent/api/credits-balance) | `getCreditsBalance()` | `get_credits_balance()` |
 
-| Operation | TypeScript | Python |
-| --- | --- | --- |
-| Create an agent project | `agent.createProject({ prompt })` | `agent.create_project(prompt)` |
-| Message the agent | `agent.send(id, { message })` | `agent.send(id, message)` |
-| Stream agent events | `agent.stream(id)` | `agent.stream(id)` |
-| Build the plan | `agent.buildNext(id)`, `agent.buildAll(id)` | `agent.build_next(id)`, `agent.build_all(id)` |
-| Agent progress and spend | `agent.status(id)` | `agent.status(id)` |
-| Stop the agent | `agent.stop(id)` | `agent.stop(id)` |
-| Generate a spec | `fastSpec`, `deepSpec` | `fast_spec`, `deep_spec` |
-| Submit a spec and poll | `fastSpecAsync`, `getSpecStatus` | `fast_spec_async`, `get_spec_status` |
-| List or search specs | `listSpecs`, `findSpecs` | `list_specs`, `find_specs` |
-| Run browser tasks | `browserAgent(tasks, options)` | `browser_agent(tasks, ...)` |
-| Stream a new browser submission | `{ stream: true }` | `stream=True` |
-| Retrieve or list browser runs | `getBrowserAgent`, `listBrowserAgents` | `get_browser_agent`, `list_browser_agents` |
-| Read your browser queue | `browserAgentStatus()` | `browser_agent_status()` |
-| Read the credit balance | `getCreditsBalance()` | `get_credits_balance()` |
+Browser idempotency keys are also [REST only](/browser-agents/api/run-task#idempotency); `agent.createProject` / `agent.create_project` takes its own idempotency key. The [AI Gateway](/ai-gateway/overview) has no wrapper: point the OpenAI or Anthropic SDK at `https://api.pre.dev/v1`.
 
-Use direct REST for live browser URLs, existing-run browser SSE, capacity statistics, and browser idempotency keys.
-
-<CardGroup cols={2}>
-  <Card title="TypeScript SDK" icon="node-js" href="/architect-agent/sdks/node">
-    The agent, specifications, uploads, browser runs, streams, and errors.
-  </Card>
-  <Card title="Python SDK" icon="python" href="/architect-agent/sdks/python">
-    The same methods with dictionary results, blocking calls, and iterators.
-  </Card>
-</CardGroup>
+Packages: [npm](https://www.npmjs.com/package/predev-api), [PyPI](https://pypi.org/project/predev-api/), [source](https://github.com/predotdev/predev-api).

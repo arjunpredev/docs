@@ -6,7 +6,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 
-const guides = ['architect-agent/sdks/node', 'browser-agents/quickstart'];
+const guides = ['architect-agent/sdks/overview', 'browser-agents/quickstart'];
 const sources = new Map();
 for (const guide of guides) {
   const text = await fs.readFile(`${guide}.mdx`, 'utf8');
@@ -14,6 +14,19 @@ for (const guide of guides) {
   assert.ok(blocks.length, `No TypeScript examples in ${guide}`);
   sources.set(path.resolve(`__doc_examples/${guide.replaceAll('/', '_')}.ts`), blocks.map(m => m[1]).join('\n'));
 }
+// The SDK sample on each endpoint page (x-codeSamples in the OpenAPI file): each one compiles and runs on its own.
+const openapi = JSON.parse(await fs.readFile('api-reference/openapi.json', 'utf8'));
+let endpointSamples = 0;
+for (const [url, methods] of Object.entries(openapi.paths)) {
+  for (const [method, operation] of Object.entries(methods)) {
+    for (const sample of operation['x-codeSamples'] ?? []) {
+      if (sample.lang !== 'TypeScript') continue;
+      sources.set(path.resolve(`__doc_examples/openapi_${method}_${url.replace(/[^a-z]+/gi, '_')}.ts`), sample.source);
+      endpointSamples++;
+    }
+  }
+}
+assert.ok(endpointSamples >= 16, `Only ${endpointSamples} TypeScript endpoint samples`);
 const options = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ['node'] };
 const host = ts.createCompilerHost(options);
 const originalRead = host.readFile.bind(host);
@@ -72,7 +85,7 @@ globalThis.fetch = async (url, options = {}) => {
       return json({specId:id,status:'pending'});
     }
     const body = JSON.parse(options.body);
-    if (parsed.pathname === '/fast-spec') {
+    if (parsed.pathname === '/fast-spec' || parsed.pathname === '/deep-spec') {
       assert.ok(body.input);
       return json(body.async ? {specId:id,status:'pending'} : spec);
     }
@@ -112,7 +125,7 @@ try {
     assert.ok(agentCalls.includes(call), `agent example never called ${call}`);
   }
   assert.ok(calls >= 10);
-  console.log(`Node guide checks passed: ${sources.size} compiled guides, ${calls} mocked requests (${agentCalls.length} agent), multipart MIME and SSE verified`);
+  console.log(`Node guide checks passed: ${sources.size - endpointSamples} compiled guides, ${endpointSamples} endpoint samples, ${calls} mocked requests (${agentCalls.length} agent), multipart MIME and SSE verified`);
 } finally {
   globalThis.fetch = realFetch;
   await fs.rm(temporary, {recursive:true,force:true});

@@ -24,6 +24,7 @@ pre.dev is the Long Horizon Coding Agent: it plans, builds, verifies and ships s
 | --- | --- |
 | Read data from a website, or act on one | `POST https://api.pre.dev/browser-agent` |
 | Call a model (AI Gateway): chat, embeddings, images, video, speech | `https://api.pre.dev/v1` with an OpenAI or Anthropic SDK |
+| Build software with the coding agent from code | `POST https://api.pre.dev/agent/projects`, then `/agent/projects/{id}/events`, `/build`, `/status`, `/stop`; or `client.agent` in the `predev-api` SDK |
 | Plan software before building it | `POST https://api.pre.dev/fast-spec` or `/deep-spec`, or the `fast_spec` MCP tool |
 | Give an agent pre.dev tools, plus the user's own Chrome, profiles, and logins | The pre.dev MCP server: `npx -y @predotdev/mcp setup` signs in to pre.dev and adds it to every coding agent on the Mac (run it with a 10 minute timeout and tell the user what to click). Without Node.js, the hosted server `https://api.pre.dev/mcp` has every tool except the Chrome ones. See https://docs.pre.dev/browser-agents/local.md |
 | Follow what the user told pre.dev to remember, or save a lasting preference they state | The MCP tools `memory_list` (call it before you answer or write anything), `memory_search`, `memory_remember`, and `memory_forget`. See https://docs.pre.dev/coding-agent/memory.md |
