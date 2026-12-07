@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the documented Python SDK
-        run: python -m pip install predev-api==1.1.0
+        run: python -m pip install predev-api==1.2.0
       - name: Exercise Python guide examples with mocked HTTP
         run: npm run check:python
       - name: Guard against fictional packages

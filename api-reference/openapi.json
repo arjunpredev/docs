@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "pre.dev API",
-    "description": "Public REST API for software specifications, browser automation, and credit balance. Base URL: https://api.pre.dev. MCP is documented separately at https://docs.pre.dev/mcp/tools.",
+    "description": "Public REST API for the coding agent, software specifications, browser automation, and credit balance. Base URL: https://api.pre.dev. MCP is documented separately at https://docs.pre.dev/mcp/tools.",
     "version": "1.1.0",
     "contact": {
       "name": "pre.dev Support",
@@ -2146,6 +2146,957 @@
           },
           {
             "xApiKey": []
+          }
+        ]
+      }
+    },
+    "/agent/projects": {
+      "post": {
+        "operationId": "agentCreateProject",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Create a project from a prompt",
+        "description": "Creates a project and starts the coding agent on it. Returns at once; follow the work with GET /agent/projects/{id}/events.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentCreateProjectRequest"
+              },
+              "example": {
+                "prompt": "A habit tracker with daily streaks",
+                "mode": "plan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Project created (or the one an earlier call with the same idempotencyKey created).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProject"
+                },
+                "example": {
+                  "projectId": "64b7f3e1c2a9d5e6f8a01234",
+                  "sessionId": "64b7f3e1c2a9d5e6f8a05678"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_USER_INPUT",
+                  "error": "prompt is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or ineligible authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing_key": {
+                    "summary": "No key sent",
+                    "value": {
+                      "error": "Missing API key",
+                      "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                    }
+                  },
+                  "invalid_key": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": "Authentication failed",
+                      "message": "Invalid API key"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A paid plan is needed to start a project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Subscribe to start a project.",
+                  "code": "SUBSCRIPTION_REQUIRED"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 10 createProject per minute for this account. Retry-After says when to retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded: 10 createProject requests per minute",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets."
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"prompt\":\"A habit tracker with daily streaks\",\"mode\":\"plan\"}'"
+          }
+        ]
+      }
+    },
+    "/agent/projects/{id}/messages": {
+      "post": {
+        "operationId": "agentSendMessage",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Send the agent a message",
+        "description": "Saves the message and starts (or queues) the agent's turn. Returns 202 once the agent accepted it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Project ID from POST /agent/projects.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentSendMessageRequest"
+              },
+              "example": {
+                "message": "Add reminders by email",
+                "mode": "auto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. Stream the reply from the events endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentMessageAccepted"
+                },
+                "example": {
+                  "sessionId": "64b7f3e1c2a9d5e6f8a05678"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_USER_INPUT",
+                  "error": "mode must be one of auto, plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or ineligible authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing_key": {
+                    "summary": "No key sent",
+                    "value": {
+                      "error": "Missing API key",
+                      "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                    }
+                  },
+                  "invalid_key": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": "Authentication failed",
+                      "message": "Invalid API key"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Not enough credits on the account that pays for this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Out of credits",
+                  "code": "INSUFFICIENT_CREDITS"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key's account is not an owner or member of this project with the needed role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden: you do not have access to this project",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project, or the session is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Project not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 sendMessage per minute for this account. Retry-After says when to retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded: 30 sendMessage requests per minute",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets."
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/messages\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"message\":\"Add reminders by email\"}'"
+          }
+        ]
+      }
+    },
+    "/agent/projects/{id}/events": {
+      "get": {
+        "operationId": "agentEvents",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Stream agent events (SSE)",
+        "description": "Server-Sent Events: message.delta, message, tool, status, done, cursor, error. A comment line (\": ping\") every 15 seconds keeps the connection open. Pass the last cursor (query or Last-Event-ID) to get every message that changed since, then live events.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Project ID from POST /agent/projects.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "A chat session in the project. Default: the Main session.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "The data.cursor of the last cursor event you saw."
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Same as cursor; EventSource-style clients send it on reconnect."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE stream. Errors after the headers arrive as an error event.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "id: W1siNjRiN2YiLDNdXQ\nevent: cursor\ndata: {\"cursor\":\"W1siNjRiN2YiLDNdXQ\"}\n\nevent: status\ndata: {\"state\":\"running\",\"agentStatus\":\"Planning\",\"runTitle\":null}\n\nevent: message.delta\ndata: {\"messageId\":\"64b7f3e1c2a9d5e6f8a01234\",\"delta\":\"I'll start with\"}\n\nevent: tool\ndata: {\"messageId\":\"64b7f3e1c2a9d5e6f8a05678\",\"tool\":\"write_file\",\"toolId\":\"t1\",\"text\":\"Using tool: write_file\",\"completed\":false}\n\nevent: message\ndata: {\"messageId\":\"64b7f3e1c2a9d5e6f8a01234\",\"role\":\"assistant\",\"content\":\"I'll start with the data model.\",\"completed\":true}\n\nevent: done\ndata: {\"state\":\"idle\"}\n\n"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or ineligible authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing_key": {
+                    "summary": "No key sent",
+                    "value": {
+                      "error": "Missing API key",
+                      "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                    }
+                  },
+                  "invalid_key": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": "Authentication failed",
+                      "message": "Invalid API key"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key's account is not an owner or member of this project with the needed role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden: you do not have access to this project",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project, or the session is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Project not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 events per minute for this account. Retry-After says when to retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded: 30 events requests per minute",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets."
+              }
+            }
+          },
+          "503": {
+            "description": "Too many open streams on this server. Retry shortly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Too many open streams. Retry shortly.",
+                  "code": "BUSY"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body -N \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/events\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          }
+        ]
+      }
+    },
+    "/agent/projects/{id}/build": {
+      "post": {
+        "operationId": "agentBuild",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Build the next task, or all of them",
+        "description": "Starts a build run from the project's plan: the next task (or a custom one), or every remaining task with all: true.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Project ID from POST /agent/projects.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentBuildRequest"
+              },
+              "example": {
+                "maxCredits": 50
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Build started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentBuildAccepted"
+                },
+                "example": {
+                  "sessionId": "64b7f3e1c2a9d5e6f8a05678",
+                  "kind": "next"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BAD_USER_INPUT",
+                  "error": "maxCredits must be a positive number"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or ineligible authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing_key": {
+                    "summary": "No key sent",
+                    "value": {
+                      "error": "Missing API key",
+                      "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                    }
+                  },
+                  "invalid_key": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": "Authentication failed",
+                      "message": "Invalid API key"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Not enough credits on the account that pays for this project.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Out of credits",
+                  "code": "INSUFFICIENT_CREDITS"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key's account is not an owner or member of this project with the needed role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden: you do not have access to this project",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project, or the session is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Project not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 20 buildNext per minute for this account. Retry-After says when to retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded: 20 buildNext requests per minute",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets."
+              }
+            }
+          },
+          "503": {
+            "description": "The project's agent could not be started. Retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Build agent unavailable. No sandbox or BACKUP_AGENT_URL could handle the request.",
+                  "code": "AGENT_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/build\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"maxCredits\":50}'"
+          }
+        ]
+      }
+    },
+    "/agent/projects/{id}/status": {
+      "get": {
+        "operationId": "agentStatus",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Get project status",
+        "description": "Plan progress, whether the agent is running, and credits used so far.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Project ID from POST /agent/projects.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "A chat session in the project. Default: the Main session.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentStatus"
+                },
+                "example": {
+                  "projectId": "64b7f3e1c2a9d5e6f8a01234",
+                  "sessionId": "64b7f3e1c2a9d5e6f8a05678",
+                  "state": "running",
+                  "agentStatus": "Writing the habits API",
+                  "runTitle": "Habit tracker",
+                  "chatMode": "auto",
+                  "progress": {
+                    "percent": 40,
+                    "done": 2,
+                    "total": 5,
+                    "left": 3,
+                    "ready": 1
+                  },
+                  "summary": "2 of 5 features built",
+                  "features": [
+                    {
+                      "id": "f1",
+                      "name": "Sign in",
+                      "status": "works",
+                      "statusText": "Works, checked 2 min ago",
+                      "doneStories": 2,
+                      "totalStories": 2
+                    }
+                  ],
+                  "creditsUsed": 12.5
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or ineligible authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing_key": {
+                    "summary": "No key sent",
+                    "value": {
+                      "error": "Missing API key",
+                      "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                    }
+                  },
+                  "invalid_key": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": "Authentication failed",
+                      "message": "Invalid API key"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key's account is not an owner or member of this project with the needed role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden: you do not have access to this project",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project, or the session is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Project not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 120 status per minute for this account. Retry-After says when to retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded: 120 status requests per minute",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets."
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/status\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\""
+          }
+        ]
+      }
+    },
+    "/agent/projects/{id}/stop": {
+      "post": {
+        "operationId": "agentStop",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Stop the agent",
+        "description": "Stops the running turn or build. Work already saved stays.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Project ID from POST /agent/projects.",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentStopRequest"
+              },
+              "example": {
+                "sessionId": "64b7f3e1c2a9d5e6f8a05678"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stopped, or nothing was running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentStopResult"
+                },
+                "example": {
+                  "stopped": true,
+                  "message": "Session stopped"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or ineligible authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "missing_key": {
+                    "summary": "No key sent",
+                    "value": {
+                      "error": "Missing API key",
+                      "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                    }
+                  },
+                  "invalid_key": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": "Authentication failed",
+                      "message": "Invalid API key"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key's account is not an owner or member of this project with the needed role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden: you do not have access to this project",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project, or the session is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Project not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 stop per minute for this account. Retry-After says when to retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded: 30 stop requests per minute",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until the window resets."
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body -X POST \"https://api.pre.dev/agent/projects/64b7f3e1c2a9d5e6f8a01234/stop\" \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'"
           }
         ]
       }
@@ -4710,10 +5661,310 @@
             "description": "The plan as Markdown for a coding agent."
           }
         }
+      },
+      "AgentCreateProjectRequest": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000,
+            "description": "What to build, in plain words."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "build",
+              "plan"
+            ],
+            "default": "build",
+            "description": "build starts building right away; plan writes the plan first."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "A model key; omit for the default. Premium models need a plan that includes them."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Retrying with the same key returns the same project instead of creating another."
+          }
+        }
+      },
+      "AgentProject": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "sessionId"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          },
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project's Main chat session."
+          }
+        }
+      },
+      "AgentSendMessageRequest": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "description": "Default: the Main session."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "plan"
+            ],
+            "description": "auto lets the agent act; plan restricts it to planning. Sticks for the project until changed."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Switch the project to this model key first."
+          }
+        }
+      },
+      "AgentMessageAccepted": {
+        "type": "object",
+        "required": [
+          "sessionId"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "messageId": {
+            "type": "string",
+            "description": "The agent's reply message, when known before the call returned."
+          }
+        }
+      },
+      "AgentBuildRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "type": "boolean",
+            "default": false,
+            "description": "true builds every remaining task; false builds the next one."
+          },
+          "task": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "Build next only: a custom task instead of the next planned one."
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "description": "Build next only. Default: the Main session."
+          },
+          "maxCredits": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Stop the run once it has spent this many credits on the project."
+          }
+        }
+      },
+      "AgentBuildAccepted": {
+        "type": "object",
+        "required": [
+          "sessionId",
+          "kind"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "next",
+              "all"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentFeatureStatus": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "doneStories": {
+            "type": "integer"
+          },
+          "totalStories": {
+            "type": "integer"
+          }
+        }
+      },
+      "AgentStatus": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "state",
+          "progress",
+          "features",
+          "creditsUsed"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "idle"
+            ]
+          },
+          "agentStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the agent is doing now, in a few words."
+          },
+          "runTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chatMode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "plan"
+            ]
+          },
+          "progress": {
+            "type": "object",
+            "required": [
+              "percent",
+              "done",
+              "total"
+            ],
+            "properties": {
+              "percent": {
+                "type": "number"
+              },
+              "done": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "left": {
+                "type": "integer"
+              },
+              "ready": {
+                "type": "integer",
+                "description": "Built and passing their feature checks."
+              }
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentFeatureStatus"
+            }
+          },
+          "creditsUsed": {
+            "type": "number",
+            "description": "Credits spent on this project so far."
+          }
+        }
+      },
+      "AgentStopRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "description": "Stop one session. Omit to stop every run on the project."
+          }
+        }
+      },
+      "AgentStopResult": {
+        "type": "object",
+        "required": [
+          "stopped",
+          "message"
+        ],
+        "properties": {
+          "stopped": {
+            "type": "boolean",
+            "description": "false when nothing was running."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       }
     }
   },
   "tags": [
+    {
+      "name": "Agent"
+    },
     {
       "name": "Specifications"
     },

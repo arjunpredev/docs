@@ -1,21 +1,80 @@
 ---
-title: "Node.js SDK"
-description: "Generate specifications and run browser tasks with the published predev-api TypeScript client."
+title: "TypeScript SDK"
+description: "Build with the coding agent, generate specifications, and run browser tasks with the predev-api TypeScript client."
 icon: "node-js"
 ---
 
-import SdkInstall from "/snippets/sdk-install.mdx";
+## Install
 
-<SdkInstall />
+```bash
+npm install predev-api
+```
 
-The package is ESM and supports Node.js 18+. This guide targets published **1.1.0**.
+The package is ESM, ships its own type definitions, and supports Node.js 18+. This guide targets **1.2.0**. `client.agent` needs 1.2.0 or later.
 
-## Generate and wait for a specification
+## Set up the client
 
 ```typescript
 import { PredevAPI } from 'predev-api';
 
 const client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });
+```
+
+The constructor takes `apiKey` and an optional `baseUrl` (default `https://api.pre.dev`). It has no timeout, retry, or custom-header option. Use direct HTTP when you need those controls. Get a key from [Integrations](/api-reference/authentication).
+
+## Build with the agent
+
+`client.agent` runs the pre.dev coding agent: create a project from a prompt, stream its work, build the plan, and check progress. Each method calls one [Agent API](/agent-api/overview) endpoint.
+
+```typescript
+// 1. Create a project. The agent starts planning right away.
+const project = await client.agent.createProject({
+  prompt: 'A habit tracker with daily streaks and reminders',
+  mode: 'plan', // 'build' (default) builds right away
+});
+console.log('Save this project ID:', project.projectId);
+
+// 2. Stream the agent's work until this run is done.
+for await (const ev of client.agent.stream(project.projectId)) {
+  if (ev.event === 'message.delta') process.stdout.write(ev.data.delta);
+  else if (ev.event === 'tool') console.log(`\n[${ev.data.tool}]`);
+  else if (ev.event === 'status') console.log(`\n(${ev.data.agentStatus ?? ev.data.state})`);
+}
+
+// 3. Build the next task in the plan, capped at 50 credits, and follow it.
+await client.agent.buildNext(project.projectId, { maxCredits: 50 });
+for await (const ev of client.agent.stream(project.projectId)) {
+  if (ev.event === 'message') console.log(ev.data.content);
+}
+
+// 4. Check progress and spend.
+const progress = await client.agent.status(project.projectId);
+console.log(`${progress.progress.percent}% built, ${progress.creditsUsed} credits used`);
+for (const feature of progress.features) console.log(feature.name, feature.statusText);
+```
+
+Steer the agent with `send`, and stop it with `stop`:
+
+```typescript
+await client.agent.send(project.projectId, { message: 'Use email reminders, not push.' });
+await client.agent.stop(project.projectId);
+```
+
+| Method | Parameters | Return |
+| --- | --- | --- |
+| `agent.createProject(options)` | `prompt`; optional `mode` (`build` or `plan`), `model`, `idempotencyKey` | `Promise<{ projectId, sessionId }>` |
+| `agent.send(projectId, options)` | `message`; optional `sessionId`, `mode` (`auto` or `plan`), `model` | `Promise<{ sessionId, messageId? }>` |
+| `agent.stream(projectId, options)` | Optional `sessionId`, `cursor`, `untilDone` (default `true`), `maxReconnects` (default 5), `signal` | Async generator of events |
+| `agent.buildNext(projectId, options)` | Optional `task`, `sessionId`, `maxCredits` | `Promise<{ sessionId, kind }>` |
+| `agent.buildAll(projectId, options)` | Optional `maxCredits` | `Promise<{ sessionId, kind }>` |
+| `agent.status(projectId, options)` | Optional `sessionId` | `Promise<AgentStatus>` |
+| `agent.stop(projectId, options)` | Optional `sessionId` | `Promise<{ stopped, message }>` |
+
+`stream` yields `{ event, data }` for `message.delta`, `message`, `tool`, `status`, `done`, and `cursor` (see [the event contract](/agent-api/events#event-contract)). It skips heartbeats and ends after `done`. If the connection drops, it reconnects from the last cursor. To pick up later in another process, save the last `cursor` event's `data.cursor` and pass it as `cursor`. An `error` event raises an exception. Pass an `AbortSignal` as `signal` to stop listening early.
+
+## Specifications
+
+```typescript
 const job = await client.fastSpecAsync({
   input: 'Build a team task manager with projects and assignees.',
   currentContext: 'Use TypeScript and preserve organization-scoped access.',
@@ -39,8 +98,6 @@ const spec = await waitForSpec();
 console.log(spec.codingAgentSpecMarkdown);
 ```
 
-## Method reference
-
 | Method | Parameters | Return |
 | --- | --- | --- |
 | `fastSpec(options)` | `input`, optional `currentContext`, `docURLs`, `file` | `Promise<SpecResponse>` |
@@ -50,30 +107,23 @@ console.log(spec.codingAgentSpecMarkdown);
 | `getSpecStatus(specId)` | Specification ID | `Promise<SpecResponse>` |
 | `listSpecs(params)` | Optional `limit`, `skip`, `endpoint`, `status` | `Promise<ListSpecsResponse>` |
 | `findSpecs(params)` | Required `query`; same filters | `Promise<ListSpecsResponse>` |
-| `getCreditsBalance()` | None | `Promise<CreditsBalanceResponse>` |
-| `browserAgent(tasks, options)` | Task array; optional `concurrency`, `stream`, `async` | A Promise, or an async generator when `stream: true` |
-| `getBrowserAgent(id, options)` | Run ID; optional `includeEvents` | A Promise of the run |
-| `listBrowserAgents(params)` | Optional `limit`, `skip`, `status` | A Promise of `batches`, `total`, `hasMore` |
-| `browserAgentStatus()` | None | A Promise of your queue and `cap` |
 
-All methods use `https://api.pre.dev` by default. The constructor accepts `apiKey` and optional `baseUrl`; it has no timeout, retry, or custom-header option. Use direct HTTP when you need those controls. A polling deadline does not abort an in-flight SDK request.
+A polling deadline does not abort an in-flight SDK request.
 
-## Specification history and credits
+### History
 
 ```typescript
 const page = await client.findSpecs({ query: 'report|export', status: 'completed' });
 for (const summary of page.specs) {
   console.log(summary._id, summary.input);
 }
-const balance = await client.getCreditsBalance();
-console.log(balance.creditsRemaining);
 ```
 
 List and search return summaries. Retrieve a specific ID for full bodies and graphs. Optional artifacts can be absent or null; see [inputs and outputs](/architect-agent/inputs-and-outputs).
 
-## File uploads
+### File uploads
 
-Pass a **Blob with an accepted MIME type**. SDK 1.1.0 encodes its `{ data: Buffer, name }` alternative as `application/octet-stream`, which the API's file filter does not accept.
+Pass a **Blob with an accepted MIME type**. The `{ data: Buffer, name }` alternative is encoded as `application/octet-stream`, which the API's file filter does not accept.
 
 ```typescript
 import { readFile } from 'node:fs/promises';
@@ -89,7 +139,16 @@ console.log(upload.specId);
 
 The SDK serializes `docURLs` correctly for multipart requests. It generates a filename for Blob uploads; use direct multipart HTTP if preserving the original filename matters. See [accepted formats and limits](/architect-agent/inputs-and-outputs#upload-a-file).
 
-## Run browser tasks and poll
+## Browser agents
+
+| Method | Parameters | Return |
+| --- | --- | --- |
+| `browserAgent(tasks, options)` | Task array; optional `concurrency`, `stream`, `async` | A Promise, or an async generator when `stream: true` |
+| `getBrowserAgent(id, options)` | Run ID; optional `includeEvents` | A Promise of the run |
+| `listBrowserAgents(params)` | Optional `limit`, `skip`, `status` | A Promise of `batches`, `total`, `hasMore` |
+| `browserAgentStatus()` | None | A Promise of your queue and `cap` |
+
+### Run tasks and poll
 
 ```typescript
 const tasks = [{
@@ -121,9 +180,9 @@ for (const task of run.results) {
 }
 ```
 
-Use batch `status` to detect completion and inspect every task result. The current TypeScript declarations lag some REST fields, including running stubs and nullable result slots; guard missing values at runtime. Published task types do not declare `mode`, `maxSteps`, or `maxDurationSeconds`; use [direct REST](/browser-agents/api/run-task) when your integration needs those controls without extending the package's types.
+Use batch `status` to detect completion and inspect every task result. The TypeScript declarations lag some REST fields, including running stubs and nullable result slots; guard missing values at runtime. Task types do not declare `mode`, `maxSteps`, or `maxDurationSeconds`; use [direct REST](/browser-agents/api/run-task) when your integration needs those controls without extending the package's types.
 
-## Stream a new browser submission
+### Stream a new submission
 
 ```typescript
 let sawDone = false;
@@ -140,7 +199,7 @@ if (!sawDone) throw new Error('The stream ended before a final result arrived.')
 
 `stream: true` returns an async generator; synchronous and async-submission modes return a Promise. The stream example creates a **new run**. Streamed `error` frames raise exceptions. To attach to an existing run, use [direct HTTP SSE](/browser-agents/api/stream-task).
 
-## Browser history and evidence
+### History and evidence
 
 ```typescript
 const queue = await client.browserAgentStatus();
@@ -155,6 +214,15 @@ console.log(evidence.status);
 
 Timelines can be large; omit `includeEvents` for routine polling. See [status and results](/browser-agents/api/task-status) for event shapes and per-task fields.
 
+## Credits
+
+```typescript
+const balance = await client.getCreditsBalance();
+console.log(balance.creditsRemaining);
+```
+
+`getCreditsBalance()` reads the key's account or organization balance. For one agent project's spend, read `creditsUsed` from `client.agent.status(projectId)`.
+
 ## Errors
 
 ```typescript
@@ -167,12 +235,14 @@ import {
 } from 'predev-api';
 
 try {
-  await client.listSpecs({ limit: 20 });
+  await client.agent.buildNext(project.projectId);
 } catch (error) {
-  if (error instanceof AuthenticationError) {
-    console.error('Check the API key and account access.');
+  if (error instanceof InsufficientCreditsError) {
+    console.error(error.message, error.actionUrl);
   } else if (error instanceof RateLimitError) {
     console.error('Back off before retrying.');
+  } else if (error instanceof AuthenticationError) {
+    console.error('Check the API key and account access.');
   } else if (error instanceof PredevAPIError) {
     console.error(error.message);
   } else {
@@ -183,9 +253,7 @@ try {
 try {
   await client.browserAgent(tasks, { async: true });
 } catch (error) {
-  if (error instanceof InsufficientCreditsError) {
-    console.error(error.message, error.actionUrl);
-  } else if (error instanceof QueueFullError) {
+  if (error instanceof QueueFullError) {
     console.error('Wait for tasks to finish before submitting more work.');
   } else if (error instanceof PredevAPIError) {
     console.error(error.message);
@@ -195,6 +263,6 @@ try {
 }
 ```
 
-The base exception has no `statusCode` property. Browser gate errors have typed subclasses; see [errors and retries](/api-reference/errors). An Architect `402` without a machine-readable browser gate code raises `PredevAPIError`. Use [direct REST](/browser-agents/api/run-task#idempotency) for an idempotency key; the SDK does not forward arbitrary options as headers or request fields.
+The base exception has no `statusCode` property. Errors with a machine-readable `code` (`RATE_LIMITED`, `INSUFFICIENT_CREDITS`, `SUBSCRIPTION_REQUIRED`, `QUEUE_FULL`, `BATCH_TOO_LARGE`) raise typed subclasses. Any other code, such as the Agent API's `NOT_FOUND` or `FORBIDDEN`, raises `PredevAPIError` with the server's message. See [errors and retries](/api-reference/errors). Use [direct REST](/browser-agents/api/run-task#idempotency) for a browser idempotency key; `agent.createProject` takes its own `idempotencyKey`.
 
 See the [npm package](https://www.npmjs.com/package/predev-api) or the [SDK source](https://github.com/predotdev/predev-api).

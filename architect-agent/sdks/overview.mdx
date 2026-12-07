@@ -1,42 +1,91 @@
 ---
 title: "SDKs"
-description: "The official Node.js and Python SDKs for specifications and browser tasks."
+description: "The official TypeScript and Python SDKs: build with the coding agent, generate specifications, and run browser tasks."
 ---
 
 import SdkInstall from "/snippets/sdk-install.mdx";
 
-Both SDKs use the package name **`predev-api`** and cover specification generation and Browser Agents.
+Both SDKs use the package name **`predev-api`**. Each covers the coding agent (`client.agent`), specifications, browser agents, and the credit balance.
+
+## Install
 
 <SdkInstall />
 
-| | Node.js / TypeScript | Python |
+## Set up the client
+
+<CodeGroup>
+```typescript TypeScript
+import { PredevAPI } from 'predev-api';
+
+const client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });
+```
+```python Python
+import os
+from predev_api import PredevAPI
+
+client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
+```
+</CodeGroup>
+
+Use the API key from [Integrations](/api-reference/authentication). Both clients accept an optional base URL. Neither has a client-wide timeout, retry, or custom-header option.
+
+## Build with the agent
+
+<CodeGroup>
+```typescript TypeScript
+const { projectId } = await client.agent.createProject({ prompt: 'A habit tracker with streaks' });
+for await (const ev of client.agent.stream(projectId)) {
+  if (ev.event === 'message.delta') process.stdout.write(ev.data.delta);
+}
+await client.agent.buildNext(projectId);
+console.log(await client.agent.status(projectId));
+```
+```python Python
+project_id = client.agent.create_project("A habit tracker with streaks")["projectId"]
+for event in client.agent.stream(project_id):
+    if event["event"] == "message.delta":
+        print(event["data"]["delta"], end="")
+client.agent.build_next(project_id)
+print(client.agent.status(project_id))
+```
+</CodeGroup>
+
+The [TypeScript](/architect-agent/sdks/node#build-with-the-agent) and [Python](/architect-agent/sdks/python#build-with-the-agent) guides have the full example. The REST endpoints are in the [Agent API](/agent-api/overview) reference.
+
+## By language
+
+| | TypeScript | Python |
 | --- | --- | --- |
 | Import | `import { PredevAPI } from 'predev-api'` | `from predev_api import PredevAPI` |
-| Runtime | Node.js 18+ | Python 3.8+ |
-| HTTP behavior | Promises; async generator for browser streams | Blocking requests; iterator for browser streams |
-| Specification and browser results | JavaScript objects | Dictionaries |
-| Credit balance | JavaScript object | `CreditsBalanceResponse` object |
+| Runtime | Node.js 18+ (ESM) | Python 3.8+ |
+| Calls | Promises | Blocking calls |
+| Streams | Async generators | Iterators |
+| Results | Typed JavaScript objects | Dictionaries (the credit balance is a `CreditsBalanceResponse` object) |
 
-| Operation | Node | Python |
+| Operation | TypeScript | Python |
 | --- | --- | --- |
+| Create an agent project | `agent.createProject({ prompt })` | `agent.create_project(prompt)` |
+| Message the agent | `agent.send(id, { message })` | `agent.send(id, message)` |
+| Stream agent events | `agent.stream(id)` | `agent.stream(id)` |
+| Build the plan | `agent.buildNext(id)`, `agent.buildAll(id)` | `agent.build_next(id)`, `agent.build_all(id)` |
+| Agent progress and spend | `agent.status(id)` | `agent.status(id)` |
+| Stop the agent | `agent.stop(id)` | `agent.stop(id)` |
 | Generate a spec | `fastSpec`, `deepSpec` | `fast_spec`, `deep_spec` |
 | Submit a spec and poll | `fastSpecAsync`, `getSpecStatus` | `fast_spec_async`, `get_spec_status` |
 | List or search specs | `listSpecs`, `findSpecs` | `list_specs`, `find_specs` |
-| Read the credit balance | `getCreditsBalance()` | `get_credits_balance()` |
 | Run browser tasks | `browserAgent(tasks, options)` | `browser_agent(tasks, ...)` |
-| Submit browser tasks asynchronously | `{ async: true }` | `run_async=True` |
-| Stream a new browser submission | `{ stream: true }` → async generator | `stream=True` → iterator |
-| Retrieve a browser run | `getBrowserAgent(id, options)` | `get_browser_agent(id, include_events=False)` |
-| List browser runs | `listBrowserAgents(params)` | `list_browser_agents(...)` |
+| Stream a new browser submission | `{ stream: true }` | `stream=True` |
+| Retrieve or list browser runs | `getBrowserAgent`, `listBrowserAgents` | `get_browser_agent`, `list_browser_agents` |
 | Read your browser queue | `browserAgentStatus()` | `browser_agent_status()` |
+| Read the credit balance | `getCreditsBalance()` | `get_credits_balance()` |
 
-Both clients accept an API key and optional base URL. Neither exposes a client-wide timeout, retry, or arbitrary-header option. Use direct REST for live browser URLs, existing-run SSE, capacity statistics, and idempotency keys.
+Use direct REST for live browser URLs, existing-run browser SSE, capacity statistics, and browser idempotency keys.
 
 <CardGroup cols={2}>
-  <Card title="Node SDK" icon="node-js" href="/architect-agent/sdks/node">
-    Specifications, uploads, browser runs, streams, and errors.
+  <Card title="TypeScript SDK" icon="node-js" href="/architect-agent/sdks/node">
+    The agent, specifications, uploads, browser runs, streams, and errors.
   </Card>
   <Card title="Python SDK" icon="python" href="/architect-agent/sdks/python">
-    Dictionary results, blocking calls, browser runs, and streaming iterators.
+    The same methods with dictionary results, blocking calls, and iterators.
   </Card>
 </CardGroup>
