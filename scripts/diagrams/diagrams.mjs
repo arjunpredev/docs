@@ -506,7 +506,4 @@ export default {
   'browser-task-states': browserTaskStates,
   'gateway-routing': gatewayRouting,
   'money-flow': moneyFlow,
-  'rl-task-pipeline': rlTaskPipeline,
-  'reward-bands': rewardBands,
-  'codebase-flow': codebaseFlow,
 };
