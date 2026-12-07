@@ -744,7 +744,7 @@
       "discord": "https://discord.gg/ejVTRJ6WXS"
     }
   },
-  "description": "Documentation for pre.dev: one long-horizon coding agent (the pre.dev harness) you can use from the web, the CLI and your own code, plus browser agents, the AI Gateway and pre.dev labs.",
+  "description": "Documentation for pre.dev, a long-horizon optimized coding harness you can use on the web, in the CLI, from your own code and as a team, plus browser tasks, model calls and pre.dev labs.",
   "seo": {
     "metatags": {
       "twitter:site": "@predotdev"
