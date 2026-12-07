@@ -14,7 +14,7 @@ You need a [pre.dev account](https://pre.dev) and available [credits](/coding-ag
 
 <Steps>
   <Step title="Create a project">
-    Sign in at [pre.dev](https://pre.dev) and describe what you want to build, or [import a GitHub repository](/coding-agent/projects/importing-repos).
+    Sign in at [pre.dev](https://pre.dev) and describe what you want to build, or [import a GitHub repository](/coding-agent/projects/creating-a-project#from-a-github-repository).
 
     ```text
     Build an issue tracker for a small design team.
@@ -23,39 +23,30 @@ You need a [pre.dev account](https://pre.dev) and available [credits](/coding-ag
     ```
   </Step>
   <Step title="Let the agent choose the approach">
-    The agent chooses the next step itself: it can build a small change directly or plan a larger one first. To work on the requirements and architecture first, ask for a plan in your message.
-
-    For an existing app, include the expected behavior, the current problem, and any files or constraints you already know.
+    The agent builds a small change directly and plans a larger one first. To settle requirements and architecture before any code, type `/plan`.
   </Step>
   <Step title="Connect what the project needs">
-    Open `/integrations` for **Project setup**. Choose the relevant connection account, enable skills or MCP servers, and fill required values under **API Keys**. AI, payments, and sign-in are [already built in](/coding-agent/built-in). Use [environment variables](/coding-agent/integrations/env-vars) for other secrets and configuration.
+    AI, payments, and sign-in are [already built in](/coding-agent/built-in). For anything else, open `/integrations` and fill the [keys](/coding-agent/integrations/env-vars) the app needs.
   </Step>
   <Step title="Build a concrete change">
-    Ask the agent to implement the first useful piece. For a dedicated sprint, use:
+    Ask for the first useful piece in the chat, or give it its own sprint:
 
     ```text
     /sprint add filtering by assignee and status, with an empty state
     ```
 
-    A useful result lets you combine both filters, shows only matching issues, and explains when no issues match. Include these criteria in your request so you can check them in the preview.
-
-    Follow the active session and its progress. Additional web sessions may require a connected GitHub repository.
+    State what must be true when it is done, such as "both filters combine" and "an empty result offers to clear them". Those become the criteria the agent is checked against.
   </Step>
   <Step title="Review and ship">
-    Inspect the code changes, the verification result, and the preview. Test your acceptance criteria, then request any corrections. When the app is ready, choose **Publish** in the header to put it at its permanent address.
-
-    For code in GitHub, the session's **Merge into Main** action can create a pull request and merge it automatically when clean. Use a review-first request if you want a PR left open.
+    Read the diff and the Verify card, and try the app in Preview. Ask for corrections in the same session. Then choose **Publish** in the header to put the app at its permanent address, or **Merge into Main** to merge the session through a GitHub pull request.
   </Step>
 </Steps>
 
-## Check the result
+## Next
 
-Select an assignee and a status, then clear each filter. Try a combination with no matching issues. Compare that behavior with the code changes and the agent's verification report.
-
-| If you need to… | Continue with |
+| To | Read |
 | --- | --- |
-| Find code, plans, or the active session | [The workspace](/coding-agent/workspace) |
-| Understand which checks ran | [Verification](/coding-agent/building/acceptance-criteria) |
-| Open a preview or troubleshoot a missing one | [Preview and hosting](/coding-agent/building/preview-and-hosting) |
-| Review and merge the code | [Pull requests](/coding-agent/building/pull-requests) |
-| Put the app at a permanent address | [Publish](/coding-agent/building/publish) |
+| Understand modes, sprints, and effort | [How the agent works](/coding-agent/building/build-modes) |
+| See what was checked | [Verification](/coding-agent/building/acceptance-criteria) |
+| Run several pieces of work at once | [Sessions](/coding-agent/building/sessions-and-parallel-agents) |
+| Work in your terminal | [CLI](/cli/overview) |

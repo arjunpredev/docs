@@ -1,47 +1,81 @@
 ---
 title: "How the agent works"
-description: "How the agent decides whether to answer, plan, or build, and how sprints and effort shape the work."
+description: "Auto and plan mode, sprints, models and effort, and the controls for long runs."
 ---
 
-There is no mode to pick before you send a request. The agent reads each message and decides whether to answer, ask for context, implement directly, or plan first. Two controls shape the work itself: **sprints** define a unit of work, and **effort** sets how deeply a sprint approaches it. [Model selection](/coding-agent/building/pro-mode) chooses the models used for that work.
+pre.dev is one agent. The web workspace, the CLI, and the [Agent API](/agent-api/overview) run the same agent on the same project, so a session started in one continues in another.
 
-## How the agent decides
+Each message starts a run. The agent reads the project, uses its tools (files, shell, browser, your [integrations](/coding-agent/integrations/overview)), and stops when the work is done and [checked](/coding-agent/building/acceptance-criteria), or when it needs an answer from you.
 
-| Your message | What the agent does |
+## Auto and plan
+
+| Mode | What a message does |
 | --- | --- |
-| A question | Answers without changing code |
-| A focused change | Implements it directly in the current session |
-| A larger product or feature | Can plan requirements, user flows, roadmap, and architecture before it builds |
+| Auto (default) | The agent decides: answer a question, make the change directly, or plan a larger piece of work first |
+| Plan (`/plan`) | Changes the plan only: flows, spec, roadmap, and architecture. No code runs |
 
-To plan first, say so in your message, for example "plan the architecture before you build". Review the plan in **Plan**, then ask for implementation. Planning never starts a build on its own.
+In plan mode the web shows a **Plan updated** card after each message, with what changed and **Build it**. Plan mode stays on until `/auto`, or until you turn off the plan chip in the web composer. It is available on every plan, and a re-plan uses credits like any other message.
 
-To keep working on the plan, turn on plan mode with `/plan`, in the CLI or the web workspace. Each message then changes the plan (flows, spec, roadmap, architecture) and no code runs; on the web, a **Plan updated** card lists what changed, and **Build it** starts building. Plan mode stays on until `/auto`, or until you turn off the plan chip in the web composer. It works on every plan, and each re-plan uses credits like any other message.
+In auto mode you can still ask for a plan in words: "plan the architecture before you build".
 
-## Choose a unit of work
+## Sprints
 
-For a small change, describe it in chat. Use a dedicated sprint for a defined feature:
+A sprint builds one feature from start to finish.
 
-```text
-/sprint add CSV export to the reports page with a progress indicator
-```
-
-A sprint runs in a new session. In projects with a roadmap, the sprint controls can build the next planned task or continue through the roadmap on **Autopilot**.
-
-Follow the session that owns the run. Parallel work, queuing, and admission limits depend on the client and account; sending another message does not guarantee that it starts immediately.
-
-## Sprint effort
-
-Set effort with `/effort` before launching the sprint.
-
-| Setting | Approach |
+| Start it with | What it builds |
 | --- | --- |
-| `auto` | Choose an approach for each sprint (recommended) |
-| `low` | A fast direct loop for focused changes |
-| `medium` | A direct loop organized around a task list |
-| `high` | A full research, coding, and verification pipeline |
+| `/sprint <feature>` | The feature you describe, in a new [session](/coding-agent/building/sessions-and-parallel-agents) |
+| **Next task** on the roadmap, or `predev build` | The next task in the [plan](/coding-agent/building/progress-tracking) |
+| **Autopilot**, or `predev build --all` | Every remaining task, one after another, until the plan is built, credits run out, or you stop it |
 
-Higher effort can involve more model work and credits. Effort controls the workflow; it does not promise a particular duration or result.
+For a small change, skip the sprint and say what you want in the chat.
 
-## Review the outcome
+## Models and effort
 
-Builds that change code end with an independent [verification](/coding-agent/building/acceptance-criteria) of your acceptance criteria. State the checks you need in the request, for example type checking, a specific test suite, or a browser journey, and read the diff before shipping.
+`/effort` sets how a sprint works:
+
+| Effort | How the sprint runs |
+| --- | --- |
+| `auto` (default) | pre.dev picks one of the three below for each sprint |
+| `low` | Straight to the code, with no planning step |
+| `medium` | The agent writes a task list first, then works through it |
+| `high` | Three phases: research, coding, then acceptance, where each criterion is checked and failures go back to coding |
+
+`/model` chooses the models. Pick one for everything, or one per phase:
+
+| Phase | Used for |
+| --- | --- |
+| Chat | Conversation, direct changes, and `low` and `medium` sprints |
+| Research, Coding, Acceptance | The three phases of a `high` sprint |
+
+On the web, `/model all <model>` sets every phase, `/model <phase> <model>` sets one, and `/model reset` returns to automatic. Choosing a model needs the Premium plan or higher; other plans use the automatic choice. The choice is saved with the project.
+
+## Keep the agent working
+
+These run without you typing each message. All three need a plan with auto-recharge on, and each has a credit budget.
+
+| Command | What it does | Defaults |
+| --- | --- | --- |
+| `/goal <condition>` | Keeps working until the condition is met. A judge checks after each step | 25 steps, 10 credits. `--max-credits N` changes the budget |
+| `/loop [interval] <prompt>` | Runs the prompt again and again while `predev` is open. Without an interval, the agent picks each next time | 10 credits per loop, 1 minute minimum, ends after 7 days |
+| `/schedule add <when> <prompt>` | Runs the prompt in the cloud at set times, also while `predev` is closed: `every 2h`, `daily 9am`, `weekdays 9am`, or a cron line | At least an hour apart. Each run is billed like a message |
+
+`/goal`, `/loop`, and `/schedule` with no arguments list what is running. `/goal stop`, `/loop stop <id>`, and `/schedule rm <id>` end them.
+
+## Steer a long session
+
+| Command | What it does |
+| --- | --- |
+| Type while the agent works | Your message is read at the agent's next step |
+| `/btw <question>` | A side question about the session. No tools run and nothing is added to the conversation |
+| `/context` | What is filling the agent's context |
+| `/compact [what to keep]` | Condenses the older conversation now. pre.dev also does this on its own when a session grows long |
+| `/rewind` | Goes back to before an earlier message: the conversation, the files, or both. On the web, the conversation |
+| `/undo`, `/redo` (CLI) | Puts the files back to before your last message or sprint, and brings the change back |
+| `/review`, `/security-review` (CLI) | Read-only review of your changes for bugs or security holes: a ranked list with file and line. Shows a cost estimate first |
+
+## Make it yours
+
+- [Memory](/coding-agent/memory): what the agent remembers about you, the project, and your team.
+- [Skills](/coding-agent/integrations/skills) and [MCP servers](/coding-agent/integrations/mcp-servers): instructions and tools you add.
+- **Custom agents, hooks, and permission rules** in the CLI, in Claude Code's formats: agents in `.claude/agents` or `.predev/agents`, hooks and allow, ask, and deny rules in `settings.json`. `/agents`, `/hooks`, and `/permissions` show what is active. Hooks and agents that come from a repository stay off until you trust them. See the [CLI reference](/cli/commands#customize).

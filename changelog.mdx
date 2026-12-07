@@ -7,6 +7,22 @@ User-facing changes to pre.dev: the agent, the CLI, the web app, the API and SDK
 the [GitHub releases page](https://github.com/predotdev/predev-api/releases)
 to get notified on every SDK bump.
 
+## 2026-12-07
+
+### Agent API and SDK 1.2.0
+
+- **Drive the coding agent from your code.** The [Agent API](/agent-api/overview) creates a project from a prompt, sends it messages, streams its events, builds the next task or every task, reports status and credits, and stops it. Projects you create this way are in your dashboard like any other.
+- **`predev-api` 1.2.0** is on npm and PyPI. `client.agent` wraps every Agent API endpoint in TypeScript and Python, and its `stream()` reconnects and resumes for you. See the [SDK page](/architect-agent/sdks/overview#build-with-the-agent).
+
+### Web app
+
+- **A running turn always shows its status.** The chat says what the agent is doing from the moment you send, instead of leaving a blank gap before the first step.
+
+### Docs
+
+- **An API reference tab.** Every endpoint, the SDKs and the MCP tools are under [API reference](/api-reference/overview), and each endpoint page shows its cURL, TypeScript SDK and Python SDK call side by side.
+- **Shorter Coding Agent guides that match the agent.** [How the agent works](/coding-agent/building/build-modes) covers modes, sprints, effort, `/goal`, `/loop` and `/schedule` on one page. [Memory](/coding-agent/memory) says what the agent reads on each message. [Verification](/coding-agent/building/acceptance-criteria) lists what each Verify card means. The [CLI reference](/cli/commands) lists every command, key and environment variable.
+
 ## 2026-12-05
 
 ### CLI
@@ -14,14 +30,21 @@ to get notified on every SDK bump.
 - **Plan, build and check on a project from the command line.** `predev plan "..."` writes a project's architecture. `predev build` runs the next task, `predev build "task"` runs the task you name, and `predev build --all` runs every task, the same as **Next task** and **Autopilot** in the app. `predev status` lists the folder's project, its sessions and where each runs, the sprints that are running or paused, and your credits. `predev credits` shows your balance, this period's usage and your plan. `plan` and `build` take every `predev run` flag, and `status` and `credits` take `--json`. See [CLI commands](/cli/commands).
 - **Watch the architecture take shape.** The architecture panel ticks each stage off as the agent moves on, and each row shows what the agent is doing right now, such as `reading src/app.tsx`, `mapping 3 flows` or `writing story: Set a due date`.
 - **Sessions come back to your laptop.** If a session moved to the cloud only because your laptop quit or went offline, relaunching `predev` on the project brings it back, pulling the cloud's work first. A session you moved with `/cloud` stays there. The CLI says where the session runs in the same words as the web, and only a person's message wakes the laptop.
-- **Starting from your home folder makes a project folder.** When a chat in `~`, Desktop, Downloads or Documents starts a project, pre.dev creates `~/<project-name>`, moves the chat there and carries on. See [Chat-only and full projects](/cli/chat-only-projects).
+- **Starting from your home folder makes a project folder.** When a chat in `~`, Desktop, Downloads or Documents starts a project, pre.dev creates `~/<project-name>`, moves the chat there and carries on. See [chat-only folders](/cli/chat-only-projects).
 - **A faster first message.** Your MCP servers start when `predev` launches, so the first message no longer waits up to 8 seconds for them, and in a home folder it no longer waits on an `/undo` snapshot.
 - **Sprints on your laptop finish cleanly.** When a sprint verifies, its todos close and its checked stories show as done on the roadmap. The agent no longer asks empty placeholder questions or stops processes on a port that it does not own.
+- **Every folder is a project.** A folder no longer needs code to get Plan, Code and Preview. Only your home folder, Desktop, Downloads and Documents stay [chat only](/cli/chat-only-projects).
+- **A finished turn folds to one row**: steps, files read and edited, commands run and tests, like the web.
+- **Ctrl+C stops the run first.** Press it again within 2 seconds to quit. The quit line says what was saved and which dev server stopped.
+- **Scripted runs ask before reading outside the folder.** `--allow` has two new keys, `reads` and `ports`, and only the run's own temporary folder is writable without `writes`. See [what a run may do beyond this folder](/cli/overview#what-a-run-may-do-beyond-this-folder).
+- **Runs survive a server restart.** A run in progress carries on when pre.dev deploys.
+- **`predev plan` prints the plan**: milestones, tasks, the plan's link and the next command.
 - **Smoother scrolling.** **▼ latest** scrolls to the bottom again, clicking it no longer shows a stray "ctrl-c to copy" hint, and scrolling up while a reply streams no longer shakes.
 
 ### Web app
 
 - **Answer the CLI's permission asks on the web.** When a laptop session stops on "Allow this?", the web shows it as a question card with the same choices as the terminal. Answer on either side and the other closes; a web answer carries on the run without starting a new turn.
+- **Each turn's work folds into one line.** While the agent works, the chat shows its recent steps in plain words; when it finishes, the line reads how long it worked, and opens to the steps. Architecture stages show as quiet rows with **Open in Plan**.
 - **The sprint in the composer opens the roadmap.** Clicking the active sprint opens the roadmap, and the arrow beside its title shows the sprint's steps.
 
 ### Website
@@ -145,7 +168,7 @@ to get notified on every SDK bump.
 
 ### Memory
 
-- **Other agents check your memory before every answer.** The [pre.dev MCP server](/coding-agent/memory#use-it-in-claude-code-cursor-and-other-agents) now tells connected agents to read your memory before they answer or write anything, code, commit messages and tests included, not only at the start of a task. For agents that don't act on a server's instructions, such as Codex, add the one line on that page to `AGENTS.md`.
+- **Other agents check your memory before every answer.** The [pre.dev MCP server](/coding-agent/memory#in-other-coding-agents) now tells connected agents to read your memory before they answer or write anything, code, commit messages and tests included, not only at the start of a task. For agents that don't act on a server's instructions, such as Codex, add the one line on that page to `AGENTS.md`.
 
 ### Browser agents
 
@@ -177,7 +200,7 @@ to get notified on every SDK bump.
 
 ### Chat-only projects, in one Projects list
 
-- Every folder you run `predev` in is a project. A folder without code starts **chat only**: the agent and all of its tools, with no keys, database, or file sync until you build something there. It becomes a **full project**, with Plan, Code, and Preview, when the agent writes code, a plan or build starts, or you type `/project`. See [Chat-only and full projects](/cli/chat-only-projects).
+- Every folder you run `predev` in is a project. A folder without code starts **chat only**: the agent and all of its tools, with no keys, database, or file sync until you build something there. It becomes a **full project**, with Plan, Code, and Preview, when the agent writes code, a plan or build starts, or you type `/project`. See [chat-only folders](/cli/chat-only-projects).
 - On the web, chat-only projects are in your Projects list with a **Chat only** tag and where they run, and the separate Sessions list is gone. A chat-only project you opened but never wrote in stays out of the list.
 - A chat-only project's page has a **Chat only** tag, shows Plan, Code, and Preview switched off, and has a **Make it a full project** button; they switch on in the open page when it becomes one.
 - In the CLI, the top bar shows **chat only** until the project is full, the first line says what that means, and `predev --help` describes both.
@@ -320,8 +343,8 @@ to get notified on every SDK bump.
 
 ### CLI: sign in with an API key, and run one task with `predev run`
 
-- **Sign in without a browser.** Set `PREDEV_API_KEY` to your workspace API key and the CLI signs in with it when the computer has no saved login, as in CI, coding agents and fresh machines. A saved browser login still wins. See [Sign in without a browser](/cli/overview#sign-in-without-a-browser).
-- **`predev run "<prompt>"`** sends one request to the agent in the current directory, prints the result, and exits: `0` finished, `1` failed or stopped, `2` not signed in or the key was rejected. With no prompt argument it reads the prompt from stdin. See [Run one task without the app](/cli/overview#run-one-task-without-the-app).
+- **Sign in without a browser.** Set `PREDEV_API_KEY` to your workspace API key and the CLI signs in with it when the computer has no saved login, as in CI, coding agents and fresh machines. A saved browser login still wins. See [Sign in without a browser](/cli/overview#sign-in-with-an-api-key).
+- **`predev run "<prompt>"`** sends one request to the agent in the current directory, prints the result, and exits: `0` finished, `1` failed or stopped, `2` not signed in or the key was rejected. With no prompt argument it reads the prompt from stdin. See [Run one task without the app](/cli/overview#run-it-from-a-script).
 - **`predev logout`** forgets the saved login on this computer, so the CLI signs in with `PREDEV_API_KEY` when it is set.
 
 ### Documentation for agents
@@ -429,7 +452,7 @@ to get notified on every SDK bump.
 - **Choose Edit for manual changes.** Find and replace, undo and redo, reset, and saving remain available. Switching files keeps drafts; failed saves can be retried.
 - **Large files stay responsive.** They open in plain text with optional syntax highlighting. Mobile uses a file drawer and wrapped unified diffs.
 
-See [The workspace](/coding-agent/workspace#inspect-and-edit-code) for the controls and shortcuts.
+See [The workspace](/coding-agent/workspace#code) for the controls and shortcuts.
 
 ## 2026-09-14
 

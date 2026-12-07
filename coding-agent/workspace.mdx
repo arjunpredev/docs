@@ -3,76 +3,51 @@ title: "The workspace"
 description: "Navigate agent chat, planning artifacts, code, preview, and project settings."
 ---
 
-The project workspace brings the agent conversation, code, and project artifacts into one place. Use the session tabs to switch workstreams and the view switcher to inspect the current project.
+A project on the web has one chat per [session](/coding-agent/building/sessions-and-parallel-agents) and a set of views of the same project. Session tabs switch between workstreams; the view switcher changes what you look at.
 
 ## Views
 
-| View | Shortcut | What it shows |
+| View | Shortcut | Shows |
 | --- | --- | --- |
-| Agent | Cmd/Ctrl + 1 | Chat, tool activity, and the current run |
-| Plan → Overview | | Project summary and progress |
-| Plan → Roadmap | Cmd/Ctrl + 2 | Milestones, stories, and timeline |
+| Agent | Cmd/Ctrl + 1 | The chat, what the agent is doing, and the current run |
+| Plan → Overview | | What the app is for, each feature's status, and what is left |
+| Plan → Roadmap | Cmd/Ctrl + 2 | Milestones and stories, as a board or a timeline |
 | Plan → Architecture | Cmd/Ctrl + 3 | System and user-flow graphs |
-| Plan → Spec | Cmd/Ctrl + 4 | Specification documents |
-| Code | Cmd/Ctrl + 5 | Source files and Git information |
+| Plan → Spec | Cmd/Ctrl + 4 | The specification |
+| Code | Cmd/Ctrl + 5 | Files, diffs, commits, and branches |
 | Preview | | The running app with your latest changes |
 
-Roadmap, Architecture, and Spec appear when their artifacts exist. A direct build can have working code before it has a roadmap or architecture graph.
+A Plan view appears once there is something behind it. A project built directly from a prompt has code before it has a roadmap. See [plan and roadmap](/coding-agent/building/progress-tracking).
 
-The header also holds **Memory**, **Share**, and **Publish**. **Memory** opens what pre.dev remembers for this project, for you, and for your team; see [Memory](/coding-agent/memory). [Publish](/coding-agent/building/publish) puts the app at its permanent address.
+The header holds [**Memory**](/coding-agent/memory), [**Share**](/coding-agent/building/collaboration), and [**Publish**](/coding-agent/building/publish).
 
-## Inspect and edit code
+## Code
 
-Code opens as a viewer for browsing generated files. Select a file in the tree,
-or search file names and contents. Content matches jump to the matching line.
-On mobile, use the folder button to open the file drawer.
+**Code** is a viewer: pick a file in the tree, or search names and contents. Changes show as diffs, unified or split.
 
-Use the toolbar to wrap long lines or copy the complete file. Large files open
-in plain text to stay responsive; choose **Syntax highlighting** to enable colors.
-Changes appear as unified diffs, with an optional split view on desktop.
+**Edit** opens the file for a manual change, with undo, redo, find and replace, and **Reset file**. Drafts survive switching files. **Save changes** saves; **Done** returns to the viewer without saving.
 
-Choose **Edit** for a manual change. Undo, redo, find and replace, and **Reset file**
-are available while editing. Switching files keeps your drafts and undo history.
-Choose **Save changes** to save, and **Done** to return to viewing. Done does not
-save pending changes. If saving fails, the draft stays available so you can retry.
-
-| Editing shortcut | Action |
+| Shortcut | Action |
 | --- | --- |
-| Cmd/Ctrl + F | Find in the current file |
+| Cmd/Ctrl + F | Find in the file |
 | Cmd/Ctrl + Alt + F | Find and replace |
 | Cmd/Ctrl + S | Save changes |
 
-The editor supports basic changes without autocomplete, diagnostics, or code folding.
+## Commands
 
-## Chat controls
-
-Type `/` in the composer to see the commands for the current project.
+Type `/` in the composer for the commands this project has. The ones you will use most:
 
 | Command | Action |
 | --- | --- |
-| `/model` | Choose models for chat, research, coding, and acceptance |
-| `/effort` | Set sprint effort to auto, low, medium, or high |
-| `/balance` | View remaining credits |
-| `/sprint <feature>` | Start a dedicated sprint in a new session |
-| `/integrations` | Open Project setup |
-| `/share` | Open sharing controls |
-| `/kanban`, `/roadmap`, `/arch` | Open planning views, when the project has them |
+| `/plan`, `/auto` | Turn [plan mode](/coding-agent/building/build-modes#auto-and-plan) on or off |
+| `/sprint <feature>` | Build a feature in a new session |
+| `/model`, `/effort` | Choose [models and effort](/coding-agent/building/build-modes#models-and-effort) |
+| `/compact`, `/context` | Condense the conversation, or see what fills the agent's context |
+| `/rewind` | Go back to before an earlier message |
+| `/btw <question>` | Ask a side question without adding to the session |
+| `/integrations` | Open [Project setup](/coding-agent/integrations/overview) |
+| `/balance`, `/usage` | Credits left, and what this project spent them on |
+| `/share` | Open [sharing](/coding-agent/building/collaboration) |
+| `/kanban`, `/roadmap`, `/arch` | Open a Plan view |
 
-The composer also shows the credits used on the project; select it for a turn-by-turn breakdown. The [CLI command reference](/cli/commands) lists terminal commands and keys; the web and CLI palettes differ.
-
-## Project setup
-
-Open `/integrations` or the composer's **+** menu. **Project setup** has the same tabs as workspace [Integrations](/coding-agent/integrations/overview), for this project:
-
-- **Built-in**: AI, the project's payments mode (test or live), and its sign-in app.
-- **Connections**: choose a workspace account for each provider.
-- **Agent Skills**: reusable instructions for the agent.
-- **MCP Servers**: additional tools and data sources.
-- **API Keys**: the project's environment variables.
-- **Memory**: whether this project's chats use your personal and team memory, and whether pre.dev learns here. Only Project setup has this tab. See [Memory](/coding-agent/memory#controls).
-
-## Sessions and sharing
-
-A session has its own conversation and branch of work. The active session determines what you are inspecting. Presence indicators show which session collaborators are viewing.
-
-Use **Share** to invite collaborators and copy links to the app. See [sessions](/coding-agent/building/sessions-and-parallel-agents) and [collaboration](/coding-agent/building/collaboration).
+The credits pill beside the composer shows what the project has used; select it for a turn-by-turn breakdown. The terminal has more commands: see the [CLI reference](/cli/commands).

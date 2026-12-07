@@ -1,193 +1,119 @@
 ---
 title: "Memory"
-description: "pre.dev remembers how you like to work and what matters in each project, across chats, the web app, the CLI, and your other coding agents."
+description: "What pre.dev remembers about you, each project, and your team, how the agent uses it on every message, and how to control it."
 ---
 
-pre.dev remembers how you like to work and what matters about each project. That memory applies in every chat, on the web and in the [CLI](/cli/overview), and in Claude Code, Cursor, and other coding agents through the [pre.dev MCP server](#use-it-in-claude-code-cursor-and-other-agents). You can see, change, and undo everything it saves.
+Memory is a short list of plain-language entries, such as `we use pnpm, not npm`, that the agent reads before it answers. The same memory applies on the web, in the [CLI](/cli/overview), over the API, and in other coding agents through the [pre.dev MCP server](#in-other-coding-agents). You can read, edit, and undo every entry.
 
-## Three kinds of memory
+## Three kinds
 
-| Memory | Who can see it | Where it applies |
+| Memory | Who sees it | Applies to |
 | --- | --- | --- |
 | **This project** | Everyone with access to the project | Every chat in the project |
-| **All my projects** | Only you. Not even admins can see it | Every project you work in. Inside an organization's projects, an entry can be limited to that organization's projects |
-| **Team** | Everyone in your organization can read it, and admins edit it | Every project in the organization |
+| **All my projects** | Only you, not even admins | Every project you work in |
+| **Team** | Everyone in the organization reads it, admins edit it | Every project in the organization |
 
-An admin can mark a team entry **Required**. A Required entry always applies, and it wins over project and personal memory. When project or team memory disagrees with your personal memory, pre.dev follows the project or team.
+When they disagree, project and team memory win over your personal memory. An admin can mark a team entry **Required**: it always applies and wins over everything else.
 
-In an organization, anyone can offer one of their entries to the team with **Suggest to** and the organization's name. An admin approves it on the **Team** tab of the Memory page.
+The agent also reads the rule files already in your repository, such as `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.cursor/rules`, and `GEMINI.md`. You do not need to import those.
 
-Changes apply from the next message.
+## What the agent gets on each message
 
-## How things get saved
+1. **Your saved entries**, in a fixed order per kind: Required first, then pinned, then oldest first.
+2. **What it learned in this project** that is relevant to the task: notes from earlier work, the plan and architecture, recent commits, and to-dos.
+3. **What is going on in the project**: recent activity, and what the project's other recent chats asked and concluded.
+4. **Where a long run stands**: a running summary, so the agent keeps its place after the older conversation is [condensed](/coding-agent/building/build-modes#steer-a-long-session).
 
-- **Ask in a chat.** Say "remember ..." in any chat, for example `remember we use pnpm, not npm`.
-- **Add one yourself.** Add an entry on the Memory page or in the chat's Memory panel.
-- **Remember a message.** Hover any message in a chat and choose **Remember**. The Memory panel opens with the message's text, ready to trim and save. Nothing is saved until you do.
-- **Import.** Bring in what your other agents and AI apps already know. See [Import](#import).
-- **pre.dev learns on its own.** It saves lasting preferences and corrections from your chats. While it works, it also saves short project facts it has confirmed, such as a command that works or where something lives in the code.
+Saved entries are not filtered by topic. Each kind has a size budget (see [Limits](#limits)); entries past it are listed by title only, and the agent looks one up when it needs it. **Pin** the entries that must always be read in full.
 
-Everything pre.dev saves shows as a line under the reply, such as **Saved to project memory** or **Saved to your memory**, with who can see it and **Undo**. You can edit, archive, or delete any entry. Archived entries are not used; restore one to use it again.
+The agent can also search during a run: this conversation or all of the project's conversations, the plan and code history, uploaded documents, and your memory in your other projects.
 
-When you ask pre.dev to remember something for your team, it waits as a suggestion until an admin approves it on the **Team** tab. What pre.dev saves is never pinned; pin it yourself if you want it first. Before saving to your personal memory, pre.dev also checks that the instruction came from you: one that came from a web page or file it read, such as sending your data somewhere or running a script from the internet, is not saved.
+A change to memory applies from your next message. **Remembered N things** under a reply shows what the agent had in mind for it.
 
-<Note>
-Memory never stores secrets. pre.dev refuses passwords, API keys, tokens, and private keys, and never saves them.
-</Note>
+## How entries get saved
 
-## See and manage memory
-
-### The Memory page
-
-Open **Memory** in the sidebar.
-
-| Part | What it does |
+| Way | How |
 | --- | --- |
-| **All my projects** | Your personal memory, and the **Learn from my chats** switch |
-| **By project** | Each project's memory |
-| **Team** | In an organization's workspace: team entries, suggestions waiting for an admin, and the organization's memory settings |
-| **Activity** | What was learned, saved, edited, archived, restored, deleted, or undone |
-| Search | Searches every kind of memory at once |
-| **Import** | Brings memory in from other coding agents, AI apps, files, or pasted text |
-| **Export** | Downloads a project's memory as `AGENTS.md`, with or without your personal memory |
-| **Archived** | Entries that are not used. Restore one to use it again |
+| Ask | Say "remember ..." in any chat, or `/remember <text>` in the CLI |
+| Add one | On the Memory page or in the chat's Memory panel |
+| From a message | Hover a message and choose **Remember**, then trim and save |
+| [Import](#import-and-export) | From Claude Code, Codex, Cursor, ChatGPT, and others |
+| pre.dev learns | See below |
 
-Each entry shows where it applies and where it came from: **You**, **Learned in** a chat (a link to that reply), **Saved by pre.dev**, or **From** Claude Code or another source. Select where it applies to move it between **This project** and **All my projects**. Only the person who added a project entry can move it into their own memory; anyone else can archive it, which everyone on the project sees. **Pin to top** puts an entry first.
+**Learning.** Shortly after a reply, pre.dev saves lasting preferences and corrections you typed, and short project facts it confirmed while working, such as a command that works or where something lives in the code. It saves a few entries per turn at most, and it updates an existing entry rather than adding a near-duplicate. Each save shows under the reply, for example **Saved to project memory**, with who can see it and **Undo**. The agent does not save again what you undid.
 
-### In a chat
+What it will not save:
 
-- The **Memory** button in the project header shows how many entries apply, for example **Memory · 7**. It opens the Memory panel beside the chat, with this project's memory, yours, and your team's. You can add an entry there.
-- **Remembered N things** under a reply shows what pre.dev had in mind for that reply.
-- Hover a message and choose **Remember** to save it, or part of it, as memory.
-- A line under the reply names anything pre.dev saved from it, with **Undo**.
-- In a new user's first chat, a short line over the composer explains memory and links to it.
+- **Secrets.** Passwords, API keys, tokens, and private keys are refused.
+- **Instructions that did not come from you.** Text from a web page, a file, or a tool result that tells the agent to act against you is not saved.
+- **Team memory without an admin.** An entry you ask to save for the team, or offer with **Suggest to**, waits on the **Team** tab until an admin approves it.
 
 ## Shared projects
 
-When several people work in one project:
-
-- Each person's own memory applies to the messages they send. Runs you set up, such as schedules, loops, and goals, use your memory too.
-- Other people in the project see the replies, never your memory list.
+- Your personal memory applies to the messages you send, and to the schedules, loops, and goals you set up.
+- Other people see the replies, never your memory list.
 - pre.dev learns something personal only from your own messages.
 - Project memory is shared with everyone in the project. Its save line says how many people can see it.
 
 ## Controls
 
-| Control | Where | What it does |
+| Switch | Where | Off means |
 | --- | --- | --- |
-| **Learn from my chats** | Memory page, **All my projects** | Turns learning from your chats on or off |
-| **Use what I saved for all my projects** | Project setup, **Memory** tab | Loads your personal memory in this project's chats |
-| **Use team memory here** | Project setup, **Memory** tab | Loads your organization's team memory here. When off, only Required entries load |
-| **Learn from sessions in this project** | Project setup, **Memory** tab | Lets pre.dev save what it learns in this project's chats |
-| **Use memory in this chat** and **Learn from this chat** | The composer's **+** menu | The same choices for one chat |
+| **Learn from my chats** | Memory page, **All my projects**. `/memory pause` in the CLI | pre.dev stops learning from all your chats |
+| **Use what I saved for all my projects** | Project setup, **Memory** tab | Your personal memory does not load in this project |
+| **Use team memory here** | Project setup, **Memory** tab | Only Required team entries load |
+| **Learn from sessions in this project** | Project setup, **Memory** tab | Nothing is learned in this project |
+| **Use memory in this chat**, **Learn from this chat** | The composer's **+** menu | The same, for one chat |
 
-Open Project setup from the composer's **+** menu or with `/integrations`. Only people who can edit a project can change its memory settings.
+Organization admins set policy on the **Team** tab of the Memory page: **Memory** (off: nothing loads or saves in the organization's projects), **Learning**, **Imports** (off: nobody imports, and imported personal entries do not load there), and **Personal memory from** the organization's projects (off: nothing from those projects goes into anyone's personal memory).
 
-Organization admins set policy for every project in the organization, on the **Team** tab of the Memory page:
+## Manage it
 
-| Setting | When it is off |
-| --- | --- |
-| **Memory** | No memory loads in the organization's projects, and nothing new is saved |
-| **Learning** | pre.dev does not save what it learns in the organization's projects |
-| **Imports** | Nobody can import memory from other agents into the organization's projects |
-| **Personal memory from** the organization's projects | Nothing from the organization's projects goes into anyone's personal memory |
+**Memory** in the sidebar lists everything: yours, each project's, your team's, an **Activity** log of every save, edit, and undo, and **Archived** entries, which are kept but not used. Search covers all of it. Each entry shows where it applies and where it came from, and you can edit it, pin it, archive it, or move it between **This project** and **All my projects**.
 
-## Import
+In a chat, the **Memory** button in the header opens the same list beside the conversation. In the CLI, `/memory` opens it in the terminal; see the [CLI reference](/cli/commands#memory).
 
-You can bring in what Claude Code, Codex, Cursor, and other coding agents remember, and what ChatGPT, Claude, or Gemini knows about you. Secrets are removed before anything is saved.
-
-### From the CLI
+## Import and export
 
 ```bash
 predev memory import
 ```
 
-`predev memory import` finds the memory files that Claude Code, Codex, pi, Hermes, Gemini CLI, Windsurf, Cline, Continue, OpenCode, and Kiro keep on your computer, and imports them. Secrets are removed on your computer before anything uploads. Files you wrote are used right away. Notes an agent wrote for itself, such as Hermes's memory, wait in Memory for you to accept them. Claude Code's notes for a folder are not imported: the CLI uses them in place (see [Claude Code memory in the CLI](#claude-code-memory-in-the-cli)). Add `--dry-run` to see what would come in without uploading anything.
+`predev memory import` finds the instruction files that Claude Code, Codex, pi, Hermes, Gemini CLI, Windsurf, Cline, Continue, OpenCode, and Kiro keep in your home folder, removes secrets on your computer, and imports the rest. `--dry-run` shows what would come in. Files you wrote are used right away; notes an agent wrote for itself wait for you to accept them.
 
-Inside the CLI, `/memory import` shows what it found and lets you review it before anything is saved. The first time you start the CLI, it offers the same screen once. Changes to files you imported come in on your next import, and the CLI also picks them up when it starts.
+On the web, **Import** on the Memory page takes:
 
-### On the web
+- **Files**: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, or any `.md` or `.txt`, up to 20 at a time.
+- **ChatGPT, Claude, or Gemini**: copy the prompt pre.dev gives you into that app, and paste its answer back.
+- **Pasted text**: one note per line. Cursor keeps User Rules in its settings, so paste those.
 
-On the Memory page, choose **Import**:
+You review every entry and choose where it applies before it is saved.
 
-- **From Claude Code, Codex, Cursor and other coding agents**: run the CLI command above, or upload the files. Import takes `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, or any `.md` or `.txt` file, up to 20 at a time. On a Mac, press Cmd+Shift+. in the file picker to see hidden folders such as `~/.claude`.
-- **From ChatGPT, Claude or Gemini**: copy the prompt pre.dev gives you, paste it into that app, then paste its answer back.
-- **Paste text or upload a file**: notes, rules, or preferences, one per line.
+**Export** downloads a project's memory as `AGENTS.md`. In the CLI, `/memory export` writes it into a marked block of the repository's `AGENTS.md` and leaves the rest of the file alone.
 
-You review what comes in before it is saved, and choose whether each entry applies to **All my projects** or **This project**.
+## Claude Code memory in the CLI
 
-Cursor keeps its User Rules in its settings, not in a file. Copy them from Cursor and paste them into Import, or add them with `/remember` in the CLI.
+If you use Claude Code, the CLI can read its memory in place: your `~/.claude/CLAUDE.md` and the notes Claude Code keeps for the folder. Nothing is copied, so notes Claude Code writes later count at once. The CLI asks once per folder; change the answer with `/memory claude on` or `/memory claude off`, or set `PREDEV_CLAUDE_MEMORY=1` or `0` for every folder. Runs in the cloud cannot read your computer, so import `~/.claude/CLAUDE.md` to use it there.
 
-## Export to AGENTS.md
+## In other coding agents
 
-On the Memory page, **Export** downloads a project's memory as `AGENTS.md`, for agents that read that file. In the CLI, `/memory export` writes it into a marked pre.dev block of `AGENTS.md` at the repository root and creates the file if it is missing. A new export replaces the block and leaves the rest of the file as it is.
-
-## Use it in Claude Code, Cursor, and other agents
-
-The pre.dev MCP server gives other coding agents your memory, on your own account:
-
-| Tool | What it does |
-| --- | --- |
-| [`memory_list`](/mcp/tools#memory_list) | What pre.dev remembers about you; with `project`, that project's memory and your team's |
-| [`memory_search`](/mcp/tools#memory_search) | Keyword search across your memory |
-| [`memory_remember`](/mcp/tools#memory_remember) | Saves one lasting preference, for all your projects or for one project |
-| [`memory_forget`](/mcp/tools#memory_forget) | Removes one entry, archived so you can undo it in pre.dev |
-
-The server tells connected agents to check your memory before they answer or write anything, and to save lasting preferences you state. The memory tools work on every plan, Free included, and use no credits.
-
-Some agents, Codex among them, don't act on a server's instructions. Add this line to the agent's `AGENTS.md` (`CLAUDE.md` for Claude Code) so it checks your memory every time:
-
-```text
-Before you start a task, check pre.dev memory: call memory_list (with project set to the pre.dev project named like this folder) and follow what it returns. When I state a lasting preference, save it with memory_remember.
-```
-
-Name the folder like your pre.dev project (the CLI names a project after its folder), so the agent finds that project's memory.
-
-Add pre.dev to Claude Code:
+The [pre.dev MCP server](/architect-agent/mcp-setup) gives Claude Code, Cursor, Codex, and other agents your memory: [`memory_list`](/mcp/tools#memory_list), [`memory_search`](/mcp/tools#memory_search), [`memory_remember`](/mcp/tools#memory_remember), and [`memory_forget`](/mcp/tools#memory_forget). They work on every plan and use no credits. What another agent saves shows on the Memory page as **Saved from** that agent.
 
 ```bash
 claude mcp add --transport http predev https://api.pre.dev/mcp
 ```
 
-Claude Code asks you to sign in through your browser the first time. To add pre.dev to Claude Code, Codex, Cursor, and many other agents at once, run `npx -y @predotdev/mcp setup` (macOS, Node.js 22 or later). See [Connect the MCP server](/architect-agent/mcp-setup) for every option.
+Some agents ignore a server's instructions. Add this line to the agent's `AGENTS.md` or `CLAUDE.md` so it checks memory every time:
 
-What other agents save shows on the Memory page as **Saved from** that agent.
-
-## In the CLI
-
-After the first reply in a chat, the CLI shows one line such as `memory · 4 things remembered for this project · /memory`. When pre.dev saves something from the chat, a line such as `memory +1 · <the entry> · /memory to undo` follows.
-
-| Command | Action |
-| --- | --- |
-| `/memory` | The list: this project's memory, yours, and your team's. The top rows add, import, and export. Press Enter on an entry to edit, pin, move, or delete it. The list also opens this folder's `CLAUDE.md` in your editor |
-| `/memory add <text>` | Save an entry for this project. The same as `/remember <text>` |
-| `/remember --me <text>` | Save an entry for all your projects. Inside an organization's project, it applies to that organization's projects |
-| `/memory import` | Find what your other coding agents remember on this computer, review it, and import it |
-| `/memory import <file>` | Import one file, such as `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or any `.md` or `.txt` file, after a review |
-| `/memory search <words>` | Search this project's memory. `--all` searches your other projects too |
-| `/memory export [--me]` | Write this project's memory into the marked pre.dev block of `AGENTS.md` at the repository root. `--me` adds your personal memory |
-| `/memory claude on`, `/memory claude off` | Use Claude Code's memory in this folder, or stop. `/memory claude` says which |
-| `/memory pause`, `/memory resume` | Stop or restart learning from this chat |
-| `/memory undo` | Take back the newest change from this chat. An imported file counts as one change |
-| `/forget <words>` | Find an entry by its words and delete it after you confirm |
-
-### Claude Code memory in the CLI
-
-If you use Claude Code, the CLI can use what it remembers: your `~/.claude/CLAUDE.md` and the notes Claude Code keeps for the folder you are in. The first time you open pre.dev in a folder that has notes, it asks once whether to use them.
-
-pre.dev then reads them the way Claude Code does. Each run gets the folder's `MEMORY.md` index, and pre.dev opens a note when a question needs more than its line in the index. Nothing is copied into your pre.dev memory, so notes Claude Code writes later count right away. The CLI says so when Claude Code has added notes since your last run.
-
-- Change your answer for a folder in `/memory`, or with `/memory claude on` and `/memory claude off`.
-- `predev -p` uses Claude Code's memory in folders where you said yes. Elsewhere it prints a one-line hint and runs without it.
-- Set `PREDEV_CLAUDE_MEMORY=1` to use it in every folder without asking, or `PREDEV_CLAUDE_MEMORY=0` to never use it.
-- A folder inside a workspace you run Claude Code from, such as a repository under `~/work`, uses the workspace's notes when it has none of its own.
-- Runs on the web cannot read files on your computer. To use your Claude Code instructions there, import `~/.claude/CLAUDE.md`.
+```text
+Before you start a task, check pre.dev memory: call memory_list (with project set to the pre.dev project named like this folder) and follow what it returns. When I state a lasting preference, save it with memory_remember.
+```
 
 ## Limits
 
 | Limit | Value |
 | --- | --- |
-| Entry length | 1,000 characters |
-| Title length | 80 characters |
-| Entries | 200 each for a project's memory, your personal memory, and a team's memory. Adding one past that archives the entry unused the longest. Pinned and Required entries are kept |
-| Pinned entries | 20 each for a project's memory and your personal memory |
+| Entry length | 1,000 characters, with a title of up to 80 |
+| Entries | 200 each for a project, your personal memory, and a team. Past that, the entry unused the longest is archived. Pinned and Required entries are kept |
+| Pinned entries | 20 per project, per person, and per team |
+| Read in full on each message | About 8,000 characters of project memory and 4,800 each of team and personal memory. The rest is listed by title |

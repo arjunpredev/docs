@@ -1,37 +1,41 @@
 ---
 title: "Integrations"
-description: "Built-in services, provider accounts, agent skills, MCP servers, and API keys for your workspace and projects."
+description: "Connect accounts, skills, MCP servers, and keys for your workspace and each project."
 ---
 
-Workspace [Integrations](https://pre.dev/projects/integrations) manages reusable settings for your personal workspace; a team workspace has its own Integrations page. In a web project, `/integrations` opens **Project setup**, which has the same tabs for that project.
+[Integrations](https://pre.dev/projects/integrations) holds what your whole workspace reuses. In a project, `/integrations` or the composer's **+** menu opens **Project setup**, which has the same tabs for that project. A team workspace has its own Integrations page.
 
-| Tab | Purpose | Guide |
+| Tab | What it holds | Guide |
 | --- | --- | --- |
-| Built-in | Your pre.dev API key, Payments, and sign-in apps that pre.dev sets up for every project | [Built into every app](/coding-agent/built-in) |
-| Connections | Authorize a provider account and choose which account a project uses | [Provider connections](/coding-agent/integrations/oauth) |
-| Agent Skills | Reusable instructions for the coding agent | [Agent skills](/coding-agent/integrations/skills) |
-| MCP Servers | Tools exposed by an external MCP server | [External MCP servers](/coding-agent/integrations/mcp-servers) |
-| API Keys | Third-party credentials and environment variables for your apps | [Service API keys](/coding-agent/integrations/api-keys) and [environment variables](/coding-agent/integrations/env-vars) |
+| Built-in | Your pre.dev API key, payments, and sign-in, set up for every project | [Built into every app](/coding-agent/built-in) |
+| Connections | Accounts the agent can act through, such as GitHub, Slack, or Linear | [Below](#connections) |
+| Agent Skills | Reusable instructions for the agent | [Agent skills](/coding-agent/integrations/skills) |
+| MCP Servers | Tools from external MCP servers | [External MCP servers](/coding-agent/integrations/mcp-servers) |
+| API Keys | Third-party keys and environment variables for your apps | [Keys and environment variables](/coding-agent/integrations/env-vars) |
+| Memory (Project setup only) | Whether this project uses and adds to memory | [Memory](/coding-agent/memory#controls) |
 
-## Connection selection
+## Connections
 
-A personal project uses its personal workspace's connections. A team project uses its team's connections. Each workspace can connect multiple accounts for the same provider.
+A connection lets the agent use a service through your account. The catalog covers code hosts, project management, chat, documents, design, CRM, deployment, and monitoring: GitHub, GitLab, Bitbucket, Linear, Jira, Slack, Notion, Google Workspace, Microsoft 365, Figma, HubSpot, Vercel, Supabase, Sentry, and more.
 
-| Project setting | Account the project uses |
+1. Open **Connections** in Integrations or Project setup.
+2. Pick the provider and finish its sign-in.
+3. In the project, leave the provider on the workspace default or pin an account.
+
+A workspace can hold several accounts for one provider, for example two GitHub accounts. A project's pinned account wins over the workspace default. Connecting an account from Project setup pins it for that project.
+
+A connection only grants access. The agent acts when you ask it to, within the permissions the provider granted.
+
+**Needs re-auth** on a connection means its sign-in expired: reconnect it on the web. Before you disconnect an account, check which projects pin it or use it as their default.
+
+## What applies where
+
+| Set in | Applies to |
 | --- | --- |
-| No account pinned | The workspace default for that provider |
-| Account pinned | The pinned account, which takes precedence over the workspace default |
+| Personal workspace | All your personal projects |
+| A personal project | That project. A skill or MCP server with the same name replaces the personal one |
+| A team workspace or team project | Every project in the organization |
 
-In either case, connect or reauthorize the account if its connection is missing or expired.
+The CLI's `/integrations`, `/skills`, and `/mcp` panels show and edit your personal entries. Project and team settings are on the web.
 
-In **Connections**, leave a provider on **workspace default** or pin an account for this project. Connecting an account from Project setup selects it for that project.
-
-## Skill and MCP scope
-
-Personal projects inherit personal entries and can add project-specific entries. A project entry with the same name takes precedence over its personal default. Organization entries remain shared within the organization, including when managed from a team project.
-
-The CLI's `/skills`, `/mcp`, and `/integrations` panels manage or display personal entries, and `/skills add` and `/mcp add` create them. Use the web for team configuration and project overrides.
-
-## Connect pre.dev to another agent
-
-To give an external assistant pre.dev's specification and browser tools, use the [product MCP server](/architect-agent/mcp-setup). That is a separate direction of integration from adding an external MCP server to the Coding Agent.
+To give another assistant pre.dev's own tools, use the [pre.dev MCP server](/architect-agent/mcp-setup). That is the opposite direction from adding an external MCP server here.

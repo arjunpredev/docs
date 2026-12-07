@@ -1,43 +1,53 @@
 ---
 title: "Verification"
-description: "Define acceptance criteria and read how an independent judge checks the work before a build finishes."
+description: "How pre.dev checks the agent's work before a run finishes, and what the Verify card tells you."
 ---
 
-Acceptance criteria describe observable behavior that should hold when the work is complete. Include them in the task or specification so implementation and review use the same definition of success.
+The agent does not grade its own work. Before a run that changed code finishes, a separate judge decides whether each acceptance criterion is proven.
+
+## How a run is verified
+
+1. **Criteria.** pre.dev takes the acceptance criteria from your request, or from the task's story in the plan. State the ones you care about in your message to control them.
+2. **The judge.** A separate model reads what actually happened in the run: the commands, their output, and the browser checks. It never reads the agent's summary. Each criterion is proven only by output that shows it, and anything edited after its last check counts as unproven.
+3. **QA on what is unproven.** For criteria the judge could not prove, a QA agent exercises the app, fixes what it finds, and the judge scores every criterion again.
+4. **Fix and resubmit.** The agent works on what is still unproven and submits again, up to a limit: once for a chat change or a `low` effort sprint, three times for other sprints. A `high` effort sprint instead runs a full acceptance phase that checks each criterion on its own.
+
+When the limit is reached, the run ends and says what is unproven. It does not report those as done.
+
+## The Verify card
+
+The card in the chat reads **Verifying…** and then the verdict:
+
+| Card | Meaning |
+| --- | --- |
+| **15/15 proven** | Every criterion has evidence |
+| **13/15 proven, 2 need proof** | The card lists each unproven criterion and why |
+| **No independent check needed** | A simple, contained change. The judge is skipped |
+| **No code changes to verify** | The run answered or planned and edited nothing |
+| **Verification budget used** | The resubmit limit was reached with criteria still unproven |
+| **Out of credits, not verified** | Add credits and ask the agent to verify |
+
+Each judge call uses credits like a turn and appears in the project's [credit breakdown](/coding-agent/plans-and-credits#check-usage-and-recover).
+
+## Checks that keep running
+
+Verification covers one run. pre.dev also keeps checks for the project and runs them again when later runs finish:
+
+- **Smoke checks**: the app type-checks, builds, starts, and renders a usable page.
+- **Feature checks**: browser flows a run walked, such as "add an item and see it in the list", saved and replayed.
+
+Their results set each feature's status in [Plan](/coding-agent/building/progress-tracking): **Works** only ever comes from a passing check, and a check that passed before and fails now shows as **Stopped working**. A run cannot report its task done while it has broken a check that passed when it started.
+
+## Write criteria the judge can prove
 
 ```text
 A team member can export only the invoices they can access.
-The CSV preserves currency and timezone information.
-An empty result shows a useful message.
-A failed request leaves the export button usable for retry.
+The CSV keeps the currency and timezone of each amount.
+An empty result shows a message instead of an empty file.
 ```
 
-## How a build is verified
+- Describe what a user sees or what a command prints, not how the code is written.
+- For permissions, state both the allowed and the denied case.
+- Give the agent what it needs to run the app: setup commands, a test account, and the [keys](/coding-agent/integrations/env-vars) the feature depends on.
 
-Before a build that changed code finishes, the agent submits the work to an independent judge. The judge reads the recorded commands, tool results, and browser checks from the run, never the agent's own summary, and scores every acceptance criterion. For criteria it cannot prove, a separate QA agent checks the app live. The agent then fixes what is still unproven and submits again.
-
-The **Verify** card in the chat reads "Verifying…" while the judge runs and then shows the verdict, for example 13/15 proven and 2 needing proof, with each unproven criterion and why. Each judge call uses credits like a turn and appears in the project's credit breakdown as the verification judge.
-
-## Evidence to inspect
-
-| Check | Useful evidence |
-| --- | --- |
-| Types and lint | Actual commands, exit results, and relevant failures |
-| Tests | Which behavior and regression cases were exercised |
-| Browser flows | The user action and its observed result in the same flow |
-| Screenshots | Captured state, viewport, and the feature being reviewed |
-| Design review | Specific layout, accessibility, or component-state findings |
-
-Browser tools can navigate, interact, assert outcomes, and capture screenshots. A screenshot establishes visible state; a passing interaction assertion establishes more about behavior. Both can be useful in review.
-
-## Make the checks reproducible
-
-Provide the project's setup commands, test accounts or role requirements, and any services needed to run the application. Ask the agent to identify skipped checks and blockers such as missing configuration or an unavailable preview.
-
-For permissions-sensitive features, verify both allowed and denied cases. For UI changes, include the relevant screen sizes and interaction states. Review test data and external side effects as part of the task scope.
-
-## Before shipping
-
-Read the diff and the verification result. A passed verification covers the criteria the judge scored, not every possible behavior. Repository CI and your review process still decide whether a change is ready to merge or publish.
-
-Continue with [pull requests](/coding-agent/building/pull-requests), [preview](/coding-agent/building/preview-and-hosting), and [publish](/coding-agent/building/publish).
+A passed verification covers the criteria that were scored. Your repository's CI and review still decide what merges.

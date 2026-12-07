@@ -1,11 +1,23 @@
 ---
-title: "Roadmap and progress"
-description: "Inspect planned work, active sessions, and completion evidence."
+title: "Plan and roadmap"
+description: "What the plan holds, how progress is counted from checks, and how the board and timeline work."
 ---
 
-Open **Plan** in your project. Its tabs describe the same app at the same moment: **Overview** (what the app is for, progress, each feature with its status, and what is left before launch), **Document** (the project page you can share, with the same progress, statuses and roadmap), **Roadmap**, **Architecture**, **Spec**, **App map** (the screens, routes and data in the code) and **Changes** (what changed since yesterday or the start). A tab shows only when there is something behind it, and Roadmap, Architecture and Spec each say when they last changed.
+**Plan** is the project's source of truth for what it is meant to be and how much of it works. The agent writes it when it plans, updates it as it builds, and reads it on every run.
 
-The roadmap organizes available planning artifacts into milestones, stories, and subtasks. Use `/kanban` or `/roadmap`, or open **Plan → Roadmap**. A project needs roadmap data for this view; a direct build may not have generated it.
+| Tab | Shows |
+| --- | --- |
+| **Overview** | What the app is for, each feature with its status, the next step, and what is left before launch |
+| **Document** | A page you can share, with the same progress and roadmap |
+| **Roadmap** | Milestones and stories, as a board or a timeline |
+| **Architecture** | System and user-flow graphs |
+| **Spec** | Requirements and acceptance criteria |
+| **App map** | The screens, routes, and data that exist in the code |
+| **Changes** | What changed since yesterday or since the start |
+
+A tab appears once there is something behind it. A project built straight from a prompt has code before it has a roadmap; ask for a plan, or use [plan mode](/coding-agent/building/build-modes#auto-and-plan), to create one. To change the plan, tell the agent, or edit stories on the board. Changing the plan does not change shipped code: ask for the build that follows from it.
+
+The plan reads top down: **goal → architecture → milestone → story → acceptance criteria**. Acceptance criteria are what [verification](/coding-agent/building/acceptance-criteria) checks.
 
 ## How progress is counted
 
@@ -35,37 +47,25 @@ When a run that changed code finishes, a card in the chat summarizes it: what ch
 
 ## Build next
 
-**Build next** and sprints pick the next feature from your plan: features that others depend on go first, then the plan's order. Work a sprint builds is recorded as **Built, not checked yet**, not as done, and it is never rebuilt just because no check has confirmed it. When **Build all** finishes, it says how many features are built and lists anything still planned.
+**Build next** and **Autopilot** pick the next feature from your plan: features that others depend on go first, then the plan's order. Work a sprint builds is recorded as **Built, not checked yet**, not as done, and it is never rebuilt just because no check has confirmed it. When **Autopilot** finishes, it says how many features are built and lists anything still planned.
 
 A run cannot report a task as done while a check that passed when the run started fails at the end inside the code it changed. The agent keeps working on the regression, or reports the task as not verified.
 
-## Kanban
+## Board and timeline
 
-| Column | Meaning |
+`/kanban` or **Plan → Roadmap** opens the board:
+
+| Column | Holds |
 | --- | --- |
 | Backlog | Planned work that is not prioritized |
-| Next Tasks | Upcoming work, including stories you prioritize, and work whose own check failed (Build next picks it again) |
-| In Progress | Work a run is building, or that a run started and did not finish |
+| Next Tasks | Upcoming work, and work whose check failed, which **Build next** picks again |
+| In Progress | Work a run is building, or started and did not finish |
 | Done | Built work |
 
-Each card shows its status in the Overview's words (**Built, not checked yet**, **Works**, **Needs a look**, **Not working**) and the feature it is part of. A feature that stops working after it was built keeps its cards in Done with that status; ask pre.dev to fix it from the run card or the chat. A story that takes something out of the app reads **Removed** once its run has taken it out, and **Not removed yet** before.
+Each card shows its feature and its status in the Overview's words. Drag cards to reorder Backlog and Next Tasks, and open a story to edit it. Where built work and work in progress sit follows the plan. A status you change by hand records a decision; the checks still say what works.
 
-Where editing is enabled for your role and project, drag cards, reorder upcoming work, and open stories to edit their details. Cards keep the place you give them in Backlog and Next Tasks; where built work and work in progress sit follows the plan. Some transitions are restricted during active builds. Status changes and incoming updates are reflected in the board.
+**Timeline** shows the same milestones and stories as a Gantt chart with estimates. Estimates describe expected effort. They are not deadlines.
 
-A manually changed status records a planning decision. Use the run's messages, diff, and [verification evidence](/coding-agent/building/acceptance-criteria) to establish what was implemented and tested.
+## Sync to Linear or Jira
 
-## Timeline and artifacts
-
-Switch to **Timeline** for the Gantt view of milestones, stories, estimates, and progress. Screenshots attached to milestones can be opened in the gallery when captures are available.
-
-Planning estimates describe expected effort. They are not deadlines or a promise that a live agent run will take the displayed number of hours.
-
-## Sync to a project management tool
-
-Use the roadmap's sync controls with a connected Linear or Jira account. Review the selected provider workspace and the sync result. When the roadmap changes, the interface can offer **Sync new changes**.
-
-This workflow pushes the pre.dev roadmap to the external tool. Do not assume arbitrary edits in the external tool automatically update the pre.dev plan. GitHub code synchronization is a separate [repository workflow](/coding-agent/projects/github-integration).
-
-## Follow active work
-
-The session feed shows current actions, questions, errors, and results. Notifications can link back to a question, missing configuration, or completed work. Return to the session to inspect its latest status before starting duplicate work.
+The roadmap's sync controls push milestones and stories to a connected Linear or Jira workspace. The sync goes one way: edits made in Linear or Jira do not change the pre.dev plan.

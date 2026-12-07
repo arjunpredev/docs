@@ -3,18 +3,18 @@ title: "Coding Agent"
 description: "Build and maintain software in the web workspace or your local terminal."
 ---
 
-Describe a change, give the agent the project context it needs, and review the code and evidence it produces. pre.dev supports new apps, existing repositories, planning, implementation, browser verification, and publishing.
+Describe what you want. The agent plans it when it is large, writes the code, checks its own work, and gives you a running app and a diff to review. It works on new apps and existing repositories, on the web and in your terminal.
 
 ## How a change moves
 
 <img className="block dark:hidden" src="/images/diagrams/life-of-a-change-light.svg" alt="Life of a change in five steps: you describe the change, the agent picks an approach, it builds on the session branch, an independent judge verifies the work and unproven criteria go back to the build, and you review and ship." />
 <img className="hidden dark:block" src="/images/diagrams/life-of-a-change-dark.svg" alt="Life of a change in five steps: you describe the change, the agent picks an approach, it builds on the session branch, an independent judge verifies the work and unproven criteria go back to the build, and you review and ship." />
 
-1. **You describe the change** in the web workspace or the CLI: the behavior you want, the context, and the constraints.
-2. **The agent picks an approach.** It answers a question, changes the code directly, or plans a larger task first. Ask for a plan in your message when you want to shape requirements and architecture before it builds. See [how the agent works](/coding-agent/building/build-modes).
-3. **It builds on the session's branch.** Every [session](/coding-agent/building/sessions-and-parallel-agents) has its own branch. Sprints set the scope of the work, and effort sets its depth.
-4. **It verifies the work.** An independent judge scores each acceptance criterion from the recorded run, and the agent fixes what is unproven. See [verification](/coding-agent/building/acceptance-criteria).
-5. **You review and ship.** Read the diff, the verification result, and the preview, then merge through a [pull request](/coding-agent/building/pull-requests) or [publish](/coding-agent/building/publish) the app.
+1. **You describe the change** on the web or in the CLI: the behavior you want and any constraints.
+2. **The agent picks an approach.** It answers, changes the code directly, or plans first. `/plan` keeps it to planning. See [how the agent works](/coding-agent/building/build-modes).
+3. **It builds in a session.** Each [session](/coding-agent/building/sessions-and-parallel-agents) has its own branch, so parallel work stays apart.
+4. **It verifies the work.** A separate judge decides whether each acceptance criterion is proven from what the run actually did, and the agent fixes what is not. See [verification](/coding-agent/building/acceptance-criteria).
+5. **You review and ship.** Read the diff and the verdict, try the preview, then merge the session or [publish](/coding-agent/building/publish) the app.
 
 ## Make the first request useful
 
@@ -26,21 +26,21 @@ Keep the existing card layout. Filters should work together,
 and an empty result should offer a way to clear them.
 ```
 
-For existing code, include what happens today and what should change. For a new app, start with one working flow before expanding the scope.
+For existing code, say what happens today and what should change. For a new app, start with one working flow.
 
-## Choose your workspace
+## Where to work
 
-| Surface | Best starting point |
+| Surface | Use it to |
 | --- | --- |
-| Web | Create a project, import GitHub code, review plans, preview, and publish |
-| CLI | Work directly in a local checkout and review changes with your usual Git tools |
-| Specs API or MCP | Generate specifications for another development workflow |
+| [Web](/coding-agent/quickstart) | Start a project, import from GitHub, review plans, preview, and publish |
+| [CLI](/cli/overview) | Work in a local checkout with your own tools, or script the agent in CI |
+| [Agent API](/agent-api/overview) | Drive the same agent from your code |
 
-The web and CLI share project records, planning artifacts, and account settings where supported. A session can run on your laptop through the CLI or in the cloud; see [sessions](/coding-agent/building/sessions-and-parallel-agents#where-a-session-runs).
+All three work on the same projects. A session can run on your laptop or in the cloud and move between them.
 
 <CardGroup cols={2}>
   <Card title="Build your first project" icon="play" href="/coding-agent/quickstart">A short web workflow from prompt to review.</Card>
   <Card title="Use your terminal" icon="terminal" href="/cli/overview">Install the CLI and start in a local repository.</Card>
-  <Card title="How the agent works" icon="sliders" href="/coding-agent/building/build-modes">Decisions, sprints, and effort.</Card>
-  <Card title="Workspace guide" icon="table-columns" href="/coding-agent/workspace">Find code, plans, previews, and project setup.</Card>
+  <Card title="How the agent works" icon="sliders" href="/coding-agent/building/build-modes">Modes, sprints, models, and effort.</Card>
+  <Card title="Memory" icon="table-columns" href="/coding-agent/memory">What the agent remembers, and how it uses it.</Card>
 </CardGroup>

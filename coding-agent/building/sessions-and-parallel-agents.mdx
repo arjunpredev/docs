@@ -1,41 +1,49 @@
 ---
-title: "Sessions and parallel agents"
-description: "Separate workstreams, choose where each one runs, and merge when ready."
+title: "Sessions"
+description: "Run separate pieces of work side by side, move a session between your laptop and the cloud, and merge it when it is ready."
 ---
 
-A session groups a conversation and its branch of work. Use sessions for independent features, experiments, or collaborators working at the same time.
+A session is one conversation with its own copy of the code. A project starts with one session, **Main**. Open more for separate features, experiments, or teammates working at the same time.
 
-## Start separate work
+## Start a session
 
-Use `/sprint <feature>` for a dedicated sprint, `/fork <prompt>` in the CLI, or the session controls in the web workspace. Additional web sessions require a GitHub connection and available session capacity.
+| Where | How |
+| --- | --- |
+| Web | The session controls, or `/sprint <feature>` |
+| CLI | `/sprint <feature>`, `/fork <prompt>`, a message starting with `>>`, or Ctrl+T |
 
-Each session has its own chat context and branch. Hosted sessions can have their own running environment and preview. CLI sessions use separate Git worktrees. Select the session before inspecting its code, messages, or preview.
+Each new session works on its own Git branch, in its own worktree in the CLI and its own sandbox and preview on the web, so parallel work does not collide until you merge. On the web, extra sessions need the project [connected to GitHub](/coding-agent/projects/creating-a-project#github-accounts). In the CLI, a folder Git cannot manage has no worktrees: its sessions share the folder, and the CLI says so.
 
-## Where a session runs
+## Laptop or cloud
 
-A session runs either in the cloud, in the project's sandbox, or on your laptop through the [CLI](/cli/overview). Session tabs on the web show a laptop icon for a laptop session, green while the laptop is connected, and the header explains where the session runs.
+A session runs in one place at a time: the project's cloud sandbox, or your computer through the [CLI](/cli/overview). The web shows every session either way, with a laptop icon on the ones running on a computer, green while it is connected.
 
 | You want to | Do this |
 | --- | --- |
-| Run a web project on your machine | `predev open <project link>` in a folder, or the command the header offers |
+| Run a web project on your computer | `predev open <project link>` |
 | Hand a laptop session to the cloud | `/cloud` in the CLI, or **Continue in the cloud** on the web |
-| Bring a cloud session back to your laptop | `/local` in the CLI |
+| Bring it back to your laptop | `/local` in the CLI |
+| Keep working here and start a copy in the cloud | `/fork cloud <prompt>` |
 
-A message you type on the web for a laptop session runs on the laptop while it is connected. If the laptop is offline, the web asks whether to continue in the cloud or wait for it.
+`/cloud` syncs the folder up first, and `/local` pulls the latest files down and keeps what you changed locally since the last sync.
 
-## Work with collaborators
+A message typed on the web for a laptop session runs on the laptop while it is connected. If the laptop is offline, the web asks whether to continue in the cloud or wait. A teammate's message for a session your computer runs waits for you: `/requests` lists them, and nothing runs on your computer without your answer.
 
-Presence indicators show who is viewing a session. Give parallel tasks clear boundaries and review overlapping files before merging. Separate branches reduce interference during implementation; they can still conflict when integrated.
-
-## Merge, promote, or archive
+## Merge
 
 | Action | Effect |
 | --- | --- |
-| Merge into Main | Combine the session's changes with Main through a GitHub pull request; a clean one merges automatically |
-| Make this the Main | Use this session as Main and move the main preview address to it |
-| Archive session | Move the session to Archived while keeping its record |
-| Revive | Restore an archived session when its backing branch is still available |
+| **Merge into Main** | Opens a GitHub pull request from the session's branch and merges it when it is clean |
+| **Make this the Main** | This session becomes Main, and the main preview address moves to it. No code is merged |
+| **Archive session** | Hides the session and keeps its record. **Revive** brings it back while its branch still exists |
 
-Merge and Make this the Main ask you to click again to confirm. Making a session the Main and merging its code are different operations. If a merge has conflicts, the agent in Main can resolve them.
+Merge and Make this the Main ask you to click twice. If a merge has conflicts, ask the agent in Main to resolve them, or resolve them on GitHub. Branch protection on the repository still applies.
 
-A deleted GitHub branch can prevent revival. If needed, start a new session from the current Main. See [pull requests and merges](/coding-agent/building/pull-requests).
+To review before anything merges, say so in the request:
+
+```text
+Add CSV export on a branch and open a pull request against main.
+Leave it open for review.
+```
+
+In the CLI, closing a session tab with Ctrl+X offers to merge or discard its work, and `/merge` reviews a merge that a cloud copy brought back.

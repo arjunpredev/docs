@@ -1,33 +1,34 @@
 ---
-title: "Environment variables"
-description: "Fill missing configuration, import values, and update a project's runtime."
+title: "Keys and environment variables"
+description: "Store third-party keys once for your workspace and set each project's environment variables."
 ---
 
-Open `/integrations` in a project and choose **API Keys**. This tab of **Project setup** holds the project's environment variables: the values the code needs, detected from the code, plus any you add.
+Apps read third-party keys, such as email, storage, or database credentials, from environment variables. Keys are stored encrypted and shown masked.
 
-## Configure the project
+| Where | What it holds |
+| --- | --- |
+| [Integrations → API Keys](https://pre.dev/projects/integrations?tab=api-keys) | Keys your workspace reuses across projects |
+| **Project setup → API Keys** (`/integrations` in a project) | One project's environment variables: those pre.dev detected in the code, plus any you add |
 
-1. Review the variables detected from the code and the provider instructions shown for them. Required values are marked.
-2. Fill missing values, or add your own with **Add key**.
-3. Review imported or inherited values and remove entries the app no longer needs.
-4. Save and check the application's runtime status.
+Your pre.dev API key is not one of these. It is on **Integrations → Built-in**, and every app receives it automatically, with `PREDEV_API_URL` and `PREDEV_PROJECT_ID`. See [authentication](/api-reference/authentication) and [built into every app](/coding-agent/built-in).
 
-Sensitive values are masked with a reveal control. Saved values persist across detection scans.
+## Set a project's variables
 
-Saving applies the configuration to the running project where available. A service that reads variables only at startup may need a restart; check the running app rather than assuming a save alone verified the integration.
+1. Open `/integrations` in the project and choose **API Keys**.
+2. Fill the variables pre.dev detected in the code. Required ones are marked, with instructions for where to get each value.
+3. Add your own with **Add key**, and remove any the app no longer uses.
+4. Save.
 
-`PREDEV_API_KEY`, `PREDEV_API_URL`, and `PREDEV_PROJECT_ID` are set by pre.dev and cannot be edited here; see [built into every app](/coding-agent/built-in).
+Saving applies the values to the running project. A service that reads its variables only at startup needs a restart. When a build stops on a missing variable, pre.dev notifies you with a link back to this tab.
 
-## Bulk import
+## Import several at once
 
-Paste `.env` text or upload a `.env`, `.txt`, or `.json` file, or a screenshot. The importer matches values to detected variables and can add new entries. Review the result before saving, including environment-specific values and names that appear more than once.
+**Import** takes pasted `.env` text, a `.env`, `.txt`, or `.json` file, or a screenshot. Check the detected names and values before you save.
 
-## Shared values
+## Workspace keys
 
-[Workspace service keys](/coding-agent/integrations/api-keys) provide reusable credentials, and team workspaces can supply shared values. The project's API Keys tab is where you review its concrete configuration. A workspace key change does not prove that every running project has picked it up.
+A key saved in **Integrations → API Keys** supplies the same variable to your projects. When projects are missing a saved value, Integrations lists them so you can update one or all. An updated project shows **Saved · on next start**: a project running now keeps its current value until it next starts.
 
-## Missing configuration
+## In the CLI
 
-The build can report missing variables and send a notification linking back to Project setup. Supply the values, resume the relevant task if needed, and verify the feature that depends on them.
-
-Your pre.dev API key is not a project variable: it is on **Integrations → Built-in**, and apps receive it automatically. See [authentication](/api-reference/authentication).
+`/env` compares the project's keys with the folder's `.env`. `/env pull` writes the project's keys to `.env`, `/env push` sends the folder's to the project, and `/env show NAME` prints one value.
