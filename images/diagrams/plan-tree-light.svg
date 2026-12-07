@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="356" viewBox="0 0 540 356" role="img" aria-labelledby="title desc">
+<title id="title">A project plan with a status on every story</title>
+<desc id="desc">A plan tree: the goal (a team issue tracker), the architecture (web app, API, Postgres), one milestone (a working board), and five stories. Two stories work, proven by a check; one is built and not checked yet; one is in progress; one is planned. Progress reads 3 of 5 built, 2 proven working, 1 building now.</desc>
+<style>
+text{font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+.b{font-weight:600}
+.cap{letter-spacing:.07em}
+.bg{fill:#fafafa;stroke:#e5e5e5}
+.n{fill:#ffffff;stroke:#d4d4d4}
+.na{fill:#eaf0fc;stroke:#315cbc}
+.soft{fill:#f0f0f0}
+.fa{fill:#315cbc}
+.fsa{fill:#eaf0fc}
+.t1{fill:#161616}
+.t2{fill:#474747}
+.t3{fill:#666666}
+.ta{fill:#2b52a8}
+.ton{fill:#ffffff}
+.ln{fill:none;stroke:#8f8f8f}
+.lna{fill:none;stroke:#315cbc}
+.hd{fill:#8f8f8f}
+.hda{fill:#315cbc}
+.rule{fill:none;stroke:#e3e3e3}
+</style>
+<rect x="0.5" y="0.5" width="539" height="355" rx="12" class="bg"/>
+<text x="20" y="40" font-size="13" class="t3 b cap">GOAL</text>
+<text x="150" y="40" font-size="15" class="t1 b">Team issue tracker</text>
+<text x="20" y="70" font-size="13" class="t3 b cap">ARCHITECTURE</text>
+<text x="150" y="70" font-size="15" class="t1">web app, API, Postgres</text>
+<text x="20" y="100" font-size="13" class="t3 b cap">MILESTONE</text>
+<text x="150" y="100" font-size="15" class="t1">A working board</text>
+<path d="M158 110L158 284" class="rule" stroke-width="2"/>
+<path d="M158 128L172 128" class="rule" stroke-width="2"/>
+<text x="180" y="133" font-size="15" class="t1">Create and move issues</text>
+<rect x="465" y="116" width="55" height="24" rx="12" class="fa"/><text x="492.5" y="132.5" font-size="13" class="ton b" text-anchor="middle">works</text>
+<path d="M158 166L172 166" class="rule" stroke-width="2"/>
+<text x="180" y="171" font-size="15" class="t1">Assign people</text>
+<rect x="465" y="154" width="55" height="24" rx="12" class="fa"/><text x="492.5" y="170.5" font-size="13" class="ton b" text-anchor="middle">works</text>
+<path d="M158 204L172 204" class="rule" stroke-width="2"/>
+<text x="180" y="209" font-size="15" class="t1">Filter by status</text>
+<rect x="368.8" y="192" width="151.2" height="24" rx="12" class="na"/><text x="444.4" y="208.5" font-size="13" class="ta" text-anchor="middle">built, not checked</text>
+<path d="M158 242L172 242" class="rule" stroke-width="2"/>
+<text x="180" y="247" font-size="15" class="t1">Due dates</text>
+<rect x="420.6" y="230" width="99.4" height="24" rx="12" class="na"/><text x="470.3" y="246.5" font-size="13" class="ta" text-anchor="middle">in progress</text>
+<path d="M158 280L172 280" class="rule" stroke-width="2"/>
+<text x="180" y="285" font-size="15" class="t1">Email reminders</text>
+<rect x="450.2" y="268" width="69.8" height="24" rx="12" class="n"/><text x="485.1" y="284.5" font-size="13" class="t3" text-anchor="middle">planned</text>
+<rect x="20" y="310" width="500" height="10" rx="5" class="soft"/>
+<rect x="20" y="310" width="200" height="10" rx="5" class="fa"/>
+<rect x="222" y="310" width="98" height="10" rx="5" class="na"/>
+<text x="20" y="342" font-size="14" class="t2">3 of 5 built, 2 proven working, 1 building now</text>
+</svg>

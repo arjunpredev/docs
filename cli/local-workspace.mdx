@@ -1,19 +1,18 @@
 ---
 title: "The local workspace"
-description: "What runs on your computer, what goes to pre.dev, and how a folder stays in step with its project."
+description: "Your folder as the agent's workspace: what runs on your computer, what is synced, undo checkpoints, commits, and worktrees."
 ---
 
-In the CLI, your folder is the workspace. The agent's decisions are made on pre.dev's servers; everything it does happens on your computer.
+In the CLI, the agent works in a **local workspace**: the folder you started `predev` in. Every command, edit, and test runs on your computer, with your toolchain, your network, and your credentials.
 
-| Runs on your computer | Runs on pre.dev |
+| Happens on your computer | Kept with the project on pre.dev |
 | --- | --- |
-| Shell commands, file reads and edits | Choosing the next step (the model call) |
+| Shell commands, file reads and edits | The conversation and the plan |
 | Your dev server and local database | Memory and the [project graph](/coding-agent/memory#the-project-graph) |
-| Your browser, with `/chrome` | Planning, verification verdicts |
-| Local MCP servers, hooks, custom agents | Web search, image generation, publishing |
-| Scanning the repository for `/reverse` | Storing the conversation and the project |
+| Your browser, with `/chrome` | A synced copy of the code, so the web and a cloud sandbox see the same files |
+| Local MCP servers, hooks, custom agents | Verification results and checks |
 
-Each step is one round trip: pre.dev sends the next action, the CLI runs it here and sends the result back. That is why the agent can use your toolchain, your credentials, and your network, and why [permissions](/cli/permissions) are checked on your computer before anything runs.
+Because everything runs here, [permissions](/cli/permissions) are checked on your computer before anything runs.
 
 ## A folder is a project
 

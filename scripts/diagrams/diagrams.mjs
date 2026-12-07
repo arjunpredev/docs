@@ -500,8 +500,213 @@ function codebaseFlow() {
   };
 }
 
+// ---------------------------------------------------------------------------
+// How pre.dev works: shared helpers for the concept diagrams.
+function box(x, y, w, h, title, sub, o = {}) {
+  const out = [rect(x, y, w, h, o.accent ? 'na' : 'n', 8)];
+  if (o.eyebrow) out.push(text(x + 12, y + 20, o.eyebrow.toUpperCase(), { size: 13, bold: true, cap: true, cls: o.accent ? 'ta' : 't3' }));
+  const ty = o.eyebrow ? y + 42 : y + (sub ? 24 : h / 2 + 5);
+  out.push(text(x + 12, ty, title, { size: 15, bold: true, cls: 't1' }));
+  if (sub) out.push(text(x + 12, ty + 20, sub, { size: 13, cls: 't2' }));
+  return out.join('\n');
+}
+function pill(x, y, label, kind) {
+  const w = label.length * 7.4 + 18;
+  const cls = kind === 'on' ? 'fa' : kind === 'soft' ? 'na' : 'n';
+  const tcls = kind === 'on' ? 'ton' : kind === 'soft' ? 'ta' : 't3';
+  return { w, markup: rect(x, y, w, 24, cls, 12) + text(x + w / 2, y + 16.5, label, { size: 13, bold: kind === 'on', cls: tcls, anchor: 'middle' }) };
+}
+
+// The plan: goal, architecture, milestone, stories with a status each.
+function planTree() {
+  const b = [];
+  let y = PAD + 6;
+  const rows = [
+    ['Goal', 'Team issue tracker', 0],
+    ['Architecture', 'web app, API, Postgres', 0],
+    ['Milestone', 'A working board', 0],
+  ];
+  rows.forEach(([k, v]) => {
+    b.push(eyebrow(PAD, y + 14, k));
+    b.push(text(PAD + 130, y + 14, v, { size: 15, bold: k === 'Goal', cls: 't1' }));
+    y += 30;
+  });
+  const stories = [
+    ['Create and move issues', 'works', 'on'],
+    ['Assign people', 'works', 'on'],
+    ['Filter by status', 'built, not checked', 'soft'],
+    ['Due dates', 'in progress', 'soft'],
+    ['Email reminders', 'planned', 'off'],
+  ];
+  const railX = PAD + 138;
+  b.push(line(railX, y - 6, railX, y + stories.length * 38 - 22, 'rule', 2));
+  stories.forEach(([t, st, kind]) => {
+    b.push(line(railX, y + 12, railX + 14, y + 12, 'rule', 2));
+    b.push(text(railX + 22, y + 17, t, { size: 15, cls: 't1' }));
+    const p = pill(0, 0, st, kind);
+    b.push(pill(RIGHT - p.w, y, st, kind).markup);
+    y += 38;
+  });
+  y += 4;
+  const bw = RIGHT - PAD;
+  b.push(rect(PAD, y, bw, 10, 'soft', 5));
+  b.push(rect(PAD, y, bw * 0.4, 10, 'fa', 5));
+  b.push(rect(PAD + bw * 0.4 + 2, y, bw * 0.2 - 2, 10, 'na', 5));
+  b.push(text(PAD, y + 32, '3 of 5 built, 2 proven working, 1 building now', { size: 14, cls: 't2' }));
+  return {
+    h: y + 46,
+    title: 'A project plan with a status on every story',
+    desc: 'A plan tree: the goal (a team issue tracker), the architecture (web app, API, Postgres), one milestone (a working board), and five stories. Two stories work, proven by a check; one is built and not checked yet; one is in progress; one is planned. Progress reads 3 of 5 built, 2 proven working, 1 building now.',
+    body: b.join('\n'),
+  };
+}
+
+// Effort that fits: four requests, and the path each takes.
+function effortPaths() {
+  const b = [];
+  const phases = ['answer', 'edit', 'task list', 'research', 'code', 'acceptance'];
+  const asks = [
+    ['What does the retry helper do?', [0]],
+    ['Rename the Save button to Publish', [1]],
+    ['Add CSV export to the reports page', [2, 4]],
+    ['Add team billing with Stripe', [3, 4, 5]],
+  ];
+  let y = PAD;
+  asks.forEach(([q, on], i) => {
+    b.push(rect(PAD, y, RIGHT - PAD, 74, i === asks.length - 1 ? 'na' : 'n', 8));
+    b.push(text(PAD + 12, y + 24, q, { size: 15, bold: true, cls: 't1' }));
+    let x = PAD + 12;
+    phases.forEach((ph, n) => {
+      const p = pill(x, y + 38, ph, on.includes(n) ? 'on' : 'off');
+      b.push(p.markup);
+      x += p.w + 6;
+    });
+    y += 84;
+  });
+  b.push(text(PAD, y + 12, 'More at stake, more planning and checking. You can override it.', { size: 14, cls: 't3' }));
+  return {
+    h: y + 26,
+    title: 'How much planning four different requests get',
+    desc: 'Four requests and the path each takes. A question gets an answer only. Renaming a button is a direct edit. Adding CSV export gets a task list and then coding. Adding team billing with Stripe gets research, then coding, then an acceptance phase.',
+    body: b.join('\n'),
+  };
+}
+
+// Work as a graph: six steps in four waves.
+function taskGraph() {
+  const b = [];
+  const colW = 156, gap = 16;
+  const X = c => PAD + c * (colW + gap);
+  const top = PAD + 28;
+  ['Wave 1', 'Wave 2', 'Wave 3'].forEach((l, c) => b.push(eyebrow(X(c), PAD + 12, l)));
+  const n = {
+    a: [0, top, 'Read the auth code', 'research'],
+    b: [0, top + 96, 'Read the data model', 'research'],
+    c: [1, top, 'Export endpoint', 'coding'],
+    d: [1, top + 96, 'Export button', 'coding'],
+    e: [2, top + 48, 'Run the flow', 'verification'],
+  };
+  const edge = (f, t) => {
+    const [fc, fy] = n[f], [tc, ty] = n[t];
+    const x1 = X(fc) + colW, y1 = fy + 36, x2 = X(tc), y2 = ty + 36;
+    b.push(arrow([[x1, y1], [x1 + gap / 2, y1], [x1 + gap / 2, y2], [x2, y2]], { accent: true }));
+  };
+  [['a', 'c'], ['b', 'c'], ['b', 'd'], ['c', 'e'], ['d', 'e']].forEach(([f, t]) => edge(f, t));
+  for (const [c, y, t, role] of Object.values(n)) b.push(box(X(c), y, colW, 72, t, null, { eyebrow: role }));
+  const ry = top + 96 + 72 + 34;
+  b.push(arrow([[X(2) + colW / 2, n.e[1] + 72], [X(2) + colW / 2, ry]], { accent: true }));
+  b.push(box(X(2), ry, colW, 72, 'Read the diff', null, { eyebrow: 'review', accent: true }));
+  b.push(eyebrow(X(1), ry + 40, 'Wave 4', { anchor: 'start' }));
+  b.push(text(X(0), ry - 4, 'Steps in a wave run at the same time.', { size: 14, cls: 't2' }));
+  b.push(text(X(0), ry + 16, 'A step starts when its inputs are done.', { size: 14, cls: 't2' }));
+  return {
+    h: ry + 72 + 18,
+    title: 'A task graph running in four waves',
+    desc: 'A task graph of six steps. Wave 1: two research steps run at the same time, reading the auth code and reading the data model. Wave 2: two coding steps run at the same time, the export endpoint (which needs both research steps) and the export button (which needs the data model). Wave 3: a verification step runs the flow once both coding steps are done. Wave 4: a review step reads the diff. A step starts when its inputs are done.',
+    body: b.join('\n'),
+  };
+}
+
+// Memory as a graph: saved rules on top, the project graph below, one recall path lit.
+function memoryGraph() {
+  const b = [];
+  let y = PAD;
+  b.push(eyebrow(PAD, y + 12, 'Saved memory: rules you can read and edit'));
+  y += 24;
+  const third = (RIGHT - PAD - 16) / 3;
+  [['This project', 'everyone on it'], ['All my projects', 'only you'], ['Team', 'every member']].forEach(([t, sub], i) => {
+    b.push(box(PAD + i * (third + 8), y, third, 56, t, sub));
+  });
+  y += 56 + 30;
+  b.push(eyebrow(PAD, y, 'The project graph: built by the agent as it works'));
+  y += 18;
+  const N = {
+    story: [60, y + 34, 'story: sign-in', 1, 'above'],
+    comp: [270, y + 24, 'component: AuthService', 1, 'above'],
+    commit: [470, y + 84, 'commit a41f', 0, 'below'],
+    dead: [120, y + 116, 'dead end: cookie sessions', 1, 'below'],
+    dec: [330, y + 128, 'decision: JWT in header', 1, 'below'],
+    bill: [60, y + 204, 'component: Billing', 0, 'above'],
+    pat: [250, y + 214, 'pattern: money in cents', 0, 'below'],
+    inv: [450, y + 196, 'story: invoices', 0, 'above'],
+  };
+  const E = [['story', 'comp', 1], ['comp', 'dead', 1], ['comp', 'dec', 1], ['dead', 'dec', 1], ['comp', 'commit', 0], ['dec', 'commit', 0], ['bill', 'pat', 0], ['pat', 'inv', 0]];
+  E.forEach(([f, t, lit]) => b.push(line(N[f][0], N[f][1], N[t][0], N[t][1], lit ? 'lna' : 'ln', lit ? 2 : 1.5)));
+  for (const [x, ny, label, lit, pos] of Object.values(N)) {
+    b.push(circle(x, ny, 6, lit ? 'fa' : 'n'));
+    const end = x > 400;
+    b.push(text(end ? x + 8 : x - 6, pos === 'below' ? ny + 24 : ny - 13, label, { size: 13, bold: !!lit, cls: lit ? 't1' : 't3', anchor: end ? 'end' : 'start' }));
+  }
+  y += 256;
+  b.push(rect(PAD, y, RIGHT - PAD, 62, 'na', 8));
+  b.push(text(PAD + 12, y + 24, 'Asked: what did we try for sign-in?', { size: 14, bold: true, cls: 'ta' }));
+  b.push(text(PAD + 12, y + 46, 'Recalled: cookie sessions were dropped for a JWT in the header.', { size: 14, cls: 't2' }));
+  return {
+    h: y + 62 + 12,
+    title: 'Saved memory and the project graph',
+    desc: 'Two layers of memory. On top, saved memory in three kinds: this project (seen by everyone on it), all my projects (only you), and team (every member). Below, the project graph the agent builds as it works: a sign-in story linked to the AuthService component, which links to a dead end (cookie sessions), a decision (JWT in the header) and commit a41f; and a Billing component linked to a pattern (money in cents) and an invoices story. Asking what was tried for sign-in lights the path from the story through the component to the dead end and the decision.',
+    body: b.join('\n'),
+  };
+}
+
+// Runs anywhere: one session, two places, the same plan and memory.
+function sessionPlaces() {
+  const b = [];
+  const half = (RIGHT - PAD - 84) / 2;
+  const y = PAD;
+  const L = PAD, R = PAD + half + 84;
+  b.push(rect(L, y, half, 168, 'n', 8));
+  b.push(eyebrow(L + 12, y + 22, 'Local workspace'));
+  b.push(lines(L + 12, y + 48, ['your folder, through the CLI', 'your tools and credentials', 'asks before leaving it'], { size: 13, step: 19 }));
+  b.push(rect(R, y, half, 168, 'na', 8));
+  b.push(eyebrow(R + 12, y + 22, 'Cloud sandbox', { cls: 'ta' }));
+  b.push(lines(R + 12, y + 48, ['a clean machine per session', 'repo, dev server, database', 'sleeps when idle'], { size: 13, step: 19 }));
+  const sy = y + 122;
+  b.push(rect(R + 12, sy, half - 24, 30, 'fa', 15));
+  b.push(text(R + half / 2, sy + 20, 'session: wishlist', { size: 13, bold: true, cls: 'ton', anchor: 'middle' }));
+  b.push(rect(L + 12, sy, half - 24, 30, 'soft', 15));
+  b.push(arrow([[L + half + 8, sy + 9], [R - 8, sy + 9]], { accent: true }));
+  b.push(arrow([[R - 8, sy + 23], [L + half + 8, sy + 23]]));
+  b.push(text(PAD + half + 42, sy - 4, '/cloud', { size: 13, mono: true, cls: 'ta', anchor: 'middle' }));
+  b.push(text(PAD + half + 42, sy + 44, '/local', { size: 13, mono: true, cls: 't3', anchor: 'middle' }));
+  const by = y + 168 + 20;
+  b.push(rect(PAD, by, RIGHT - PAD, 50, 'n', 8));
+  b.push(text(PAD + 12, by + 21, 'The same plan, memory, and conversation in both places.', { size: 14, cls: 't1' }));
+  b.push(text(PAD + 12, by + 40, 'Follow it from the web, the terminal, or the API.', { size: 13, cls: 't2' }));
+  return {
+    h: by + 50 + 8,
+    title: 'One session moving between a local workspace and a cloud sandbox',
+    desc: 'A session runs in one of two places. A local workspace is your folder through the CLI, with your toolchain and credentials, and it asks before leaving the folder. A cloud sandbox is a clean machine per session with the repository, a dev server and a database, which sleeps when idle and wakes on use. /cloud moves the session to the sandbox and /local brings it back. The plan, memory, and conversation are the same in both places, and you can follow the session from the web, the terminal, or the API.',
+    body: b.join('\n'),
+  };
+}
+
 export default {
-  'life-of-a-change': lifeOfAChange,
+  'plan-tree': planTree,
+  'effort-paths': effortPaths,
+  'task-graph': taskGraph,
+  'memory-graph': memoryGraph,
+  'session-places': sessionPlaces,
   'async-jobs': asyncJobs,
   'browser-task-states': browserTaskStates,
   'gateway-routing': gatewayRouting,
