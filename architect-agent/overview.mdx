@@ -3,10 +3,13 @@ title: "Specs API"
 description: "Generate software specifications with Markdown, structured JSON, architecture graphs, and implementation estimates."
 ---
 
+import ApiKeyLocation from "/snippets/api-key-location.mdx";
+
+
 The Specs API turns a project description into an implementation plan. Choose **Fast Spec** for milestones and stories, or **Deep Spec** for a more detailed breakdown with subtasks. Both accept existing codebase context and reference documentation.
 
 <CardGroup cols={2}>
-  <Card title="Generate your first spec" icon="play" href="/architect-agent/quickstart">
+  <Card title="Generate your first spec" icon="play" href="#quickstart">
     Submit a request, poll its status, and read the completed artifacts.
   </Card>
   <Card title="Use it from an assistant" icon="plug" href="/architect-agent/mcp-setup">
@@ -30,6 +33,75 @@ The coding-agent variant focuses on requirements and implementation structure. T
 | Typical credits | About 5–10 | About 10–50 |
 
 Times and credit usage are estimates, not fixed limits or quotes. Use the returned `creditsUsed` for actual consumption. See [plans and credits](/coding-agent/plans-and-credits) for access, and [Fast vs Deep](/architect-agent/overview) for planning guidance.
+
+## Quickstart
+
+By the end of this guide, you will have a saved specification ID and a completed implementation plan in Markdown and JSON.
+
+### Before you start
+
+<ApiKeyLocation />
+
+Make it available as `PREDEV_API_KEY`. Specification generation needs a plan that includes the Specs API; see [API and MCP access](/coding-agent/plans-and-credits#api-and-mcp-access).
+
+### 1. Submit a specification
+
+Use async mode so generation can continue without keeping your HTTP connection open:
+
+```bash
+curl --fail-with-body https://api.pre.dev/fast-spec \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": "Build a team task manager with projects, assignees, due dates, and organization-scoped access.",
+    "async": true
+  }'
+```
+
+The API returns HTTP `200` with an ID:
+
+```json
+{
+  "specId": "507f1f77bcf86cd799439011",
+  "status": "pending"
+}
+```
+
+To request a deeper implementation breakdown, use `/deep-spec` with the same body. For feature work, include `currentContext` describing the existing stack and architecture. See [inputs and outputs](/architect-agent/inputs-and-outputs).
+
+### 2. Poll the saved ID
+
+Set `SPEC_ID` to the actual ID from your response:
+
+```bash
+curl --fail-with-body "https://api.pre.dev/spec-status/$SPEC_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Poll every few seconds with a deadline:
+
+| `status` | Meaning | Next step |
+| --- | --- | --- |
+| `pending` | The request is saved | Keep polling the same ID |
+| `processing` | Generation is running; `progress` and `progressMessage` describe the work | Keep polling; do not submit another spec to check progress |
+| `completed` | The artifacts are ready | Stop polling and read the result |
+| `failed` | Generation did not complete | Stop polling and read `errorMessage`; an HTTP `200` status response does not mean generation succeeded |
+
+### 3. Read the result
+
+When `status` is `completed`, use:
+
+| Field | Purpose |
+| --- | --- |
+| `codingAgentSpecMarkdown` / `codingAgentSpecJson` | Implementation context for agents |
+| `humanSpecMarkdown` / `humanSpecJson` | Human review, personas, roles, and estimates |
+| `userFlowGraph` / `architectureGraph` | Nodes and edges for visualization |
+| `predevUrl` | Open the project in the web workspace |
+| `creditsUsed` | Actual specification credit usage |
+
+If `status` is `failed`, read `errorMessage`. Do not treat an HTTP `200` status response as proof of successful generation.
+
+For a complete polling example, use the [SDK guide](/architect-agent/sdks/overview#specs).
 
 ## Read next
 

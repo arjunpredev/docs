@@ -3,9 +3,14 @@ title: "Memory"
 description: "What pre.dev remembers about you, each project, and your team, how the agent uses it on every message, and how to control it."
 ---
 
-Memory is a short list of plain-language entries, such as `we use pnpm, not npm`, that the agent reads before it answers. The same memory applies on the web, in the [CLI](/cli/overview), over the API, and in other coding agents through the [pre.dev MCP server](#in-other-coding-agents). You can read, edit, and undo every entry.
+pre.dev remembers two things:
 
-## Three kinds
+- **Saved memory**: short plain-language entries, such as `we use pnpm, not npm`, that you can read, edit, and undo. Three kinds, below.
+- **The project graph**: everything pre.dev knows about one project, kept as a searchable graph that the agent builds and updates as it works. See [the project graph](#the-project-graph).
+
+Both apply on the web, in the [CLI](/cli/overview), and over the API. Saved memory also reaches other coding agents through the [pre.dev MCP server](#in-other-coding-agents).
+
+## Saved memory: three kinds
 
 | Memory | Who sees it | Applies to |
 | --- | --- | --- |
@@ -20,15 +25,64 @@ The agent also reads the rule files already in your repository, such as `AGENTS.
 ## What the agent gets on each message
 
 1. **Your saved entries**, in a fixed order per kind: Required first, then pinned, then oldest first.
-2. **What it learned in this project** that is relevant to the task: notes from earlier work, the plan and architecture, recent commits, and to-dos.
+2. **What the [project graph](#the-project-graph) holds that is relevant to the task**: up to five items recalled from notes, architecture, the plan, commits, and to-dos, plus the notes it learned in earlier chats, ranked against the task.
 3. **What is going on in the project**: recent activity, and what the project's other recent chats asked and concluded.
 4. **Where a long run stands**: a running summary, so the agent keeps its place after the older conversation is [condensed](/coding-agent/building/build-modes#steer-a-long-session).
 
 Saved entries are not filtered by topic. Each kind has a size budget (see [Limits](#limits)); entries past it are listed by title only, and the agent looks one up when it needs it. **Pin** the entries that must always be read in full.
 
-The agent can also search during a run: this conversation or all of the project's conversations, the plan and code history, uploaded documents, and your memory in your other projects.
+That is the starting point. During a run the agent [searches the graph](#how-the-agent-searches-it) for more, and can search this conversation or all of the project's conversations, uploaded documents, and your memory in your other projects.
 
 A change to memory applies from your next message. **Remembered N things** under a reply shows what the agent had in mind for it.
+
+## The project graph
+
+Each project has one graph. It joins what would otherwise live in separate places, so the agent can go from a requirement to the code that implements it to what was tried before.
+
+| In the graph | Comes from |
+| --- | --- |
+| Architecture, at five levels: user flows, system, containers, components, and code | Planning, and `/reverse` on an existing codebase |
+| The plan: milestones, stories, and subtasks, with status | The [plan](/coding-agent/building/progress-tracking) |
+| Commits | The project's Git history |
+| To-dos and messages | The project's sessions |
+| Memory notes: insights, decisions, patterns, issues, rules, and dead ends | The agent, as it works |
+| Links between all of these | Created automatically |
+
+### What the agent writes on its own
+
+- **Notes while it works.** A decision it made, a pattern the codebase follows, an approach that failed and why. Secrets are scrubbed before a note is stored.
+- **Links.** A new note is linked to similar notes, to the files and components it names, and to the story it was written under. That is how "what did we decide about auth" finds the auth component and the story that changed it.
+- **Dead ends and patterns** at the end of each phase of a sprint, so the next sprint does not repeat a failed approach.
+- **Where the run stands.** A situation report (what works, the blocker, the gaps) and a digest of what was tried, refreshed during long runs and when a run ends. A new report replaces the old one.
+- **Topics.** Related messages, architecture, and plan items are grouped into topic nodes.
+
+The graph looks after itself: near-duplicate notes are merged, a candidate rule seen once and never again expires, and links the agent actually uses in its answers gain weight, so useful paths rank higher over time. Nothing is deleted; old notes are marked superseded.
+
+### How the agent searches it
+
+`search_project` is the agent's first stop before it reads files. You will see it in the chat's steps.
+
+| Mode | Finds |
+| --- | --- |
+| Semantic (default) | Anything related to a phrase, across architecture, plan, memory notes, and commits. Filters narrow it to one of those, such as only memory notes ("what have I tried before") |
+| Filter, fuzzy, regex | Rows of one collection: for example every story that is not started, or components by approximate name |
+| Traverse, neighborhood, path | What is connected: everything within a few links of a node, or the shortest path between two |
+| Diff | What changed in the graph between two checkpoints |
+| SQL | A read-only `SELECT` over the graph's tables: `nodes`, `edges`, `sow_items`, `messages`, `todos`, `commits` |
+
+Results carry node ids, so one search leads into the next: find a story, walk to the components it touches, then to the notes about them. Code itself is found with separate code tools (names and routes to file and line); `search_conversation_history` searches the conversations, and `search_documents` the files you uploaded.
+
+### How the agent edits it
+
+`manage_memory` reads and writes the graph: add, update, annotate, or delete a note or a link, and run SQL against it (schema changes are refused). The same tool carries the saved-memory actions, **remember** and **forget**, which it uses only when you ask; a note the agent adds for itself never appears in your Memory list.
+
+The graph is versioned. The agent checkpoints it at phase changes, and can diff two checkpoints or go back to one. [`/rewind`](/coding-agent/building/build-modes#steer-a-long-session) uses this: rewinding a conversation also hides the notes, summaries, and to-dos that came from the rewound turns.
+
+### What you can do with it
+
+- **Ask.** "What did you try for the upload bug?", "which stories touch billing?", or "show the path from the checkout flow to the payments table" are answered from the graph.
+- **Look.** **Plan → Architecture** and **App map** on the web, and `/arch` in the CLI, draw it. [`GET /get-plan`](/architect-agent/api/get-plan) returns the plan side over the API.
+- **Correct it.** Tell the agent a note is wrong and it updates or removes it. For something that must always hold, save it as memory instead: "remember ...".
 
 ## How entries get saved
 
@@ -65,7 +119,7 @@ What it will not save:
 | **Learn from sessions in this project** | Project setup, **Memory** tab | Nothing is learned in this project |
 | **Use memory in this chat**, **Learn from this chat** | The composer's **+** menu | The same, for one chat |
 
-Organization admins set policy on the **Team** tab of the Memory page: **Memory** (off: nothing loads or saves in the organization's projects), **Learning**, **Imports** (off: nobody imports, and imported personal entries do not load there), and **Personal memory from** the organization's projects (off: nothing from those projects goes into anyone's personal memory).
+Team admins set policy for every project in the team: see [team memory and policy](/teams/memory).
 
 ## Manage it
 

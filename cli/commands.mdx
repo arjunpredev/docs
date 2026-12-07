@@ -12,7 +12,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `predev ["<prompt>"]` | Opens the app in this folder, with an optional first message |
 | `predev open [<project link or id>]` | Runs a pre.dev project in this folder. With no argument, reopens the folder's project. `--here` uses this folder even if the project is open elsewhere; `--editor` then opens it in Cursor or VS Code |
 | `predev --new`, `-n` | A fresh project for this folder |
-| `predev run "<prompt>"` | One run without the app. See [Run it from a script](/cli/overview#run-it-from-a-script) for flags, output, and exit codes |
+| `predev run "<prompt>"` | One run without the app. See [Run it from a script](/cli/scripts) for flags, output, and exit codes |
 | `predev -p "<prompt>"` | The same run, printing only the answer |
 | `predev plan "<idea>"` | Plans the project, no code |
 | `predev build ["<task>"] [--all]` | Builds the next task, the task you name, or every remaining task |
@@ -38,7 +38,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/schedule add <when> <prompt>` | Runs a prompt in the cloud at set times |
 | `/review [base]`, `/security-review [base]` | Reviews your changes for bugs or security holes |
 
-[How the agent works](/coding-agent/building/build-modes) explains each of these.
+[Modes, sprints and effort](/coding-agent/building/build-modes) explains each of these.
 
 ## Session
 
@@ -72,7 +72,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/db` | Your app's database follows the session. `/db pull` brings the cloud's, `/db undo` puts back what was here |
 | `/env` | Compares the project's keys with this folder's `.env`. `/env pull`, `/env push`, `/env show NAME` |
 
-See [sessions](/coding-agent/building/sessions-and-parallel-agents#laptop-or-cloud).
+See [sessions](/cli/laptop-and-cloud).
 
 ## Project
 
@@ -83,7 +83,7 @@ See [sessions](/coding-agent/building/sessions-and-parallel-agents#laptop-or-clo
 | `/kanban`, `/roadmap`, `/arch` **web** | Opens the board, the roadmap, or the architecture graph. Esc returns to the chat |
 | `/publish [what changed]`, `/unpublish` | [Publishes](/coding-agent/building/publish) the app, or takes it down |
 | `/share` **web** | Opens sharing |
-| `/project` | In a [chat-only folder](/cli/chat-only-projects): says how to start a project in a folder of its own |
+| `/project` | In a [chat-only folder](/cli/local-workspace#a-folder-is-a-project): says how to start a project in a folder of its own |
 
 ## Memory
 
@@ -150,7 +150,7 @@ Your own slash commands and skills appear in the `/` menu with the built-in ones
 | Variable | Effect |
 | --- | --- |
 | `PREDEV_API_KEY` | Signs in with your API key when the computer has no saved login |
-| `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/overview#what-a-run-may-do-beyond-this-folder) |
+| `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/scripts#what-a-run-may-do-beyond-this-folder) |
 | `CI` | When set, a scripted run never pulls the session's files into the checkout |
 | `PREDEV_CLAUDE_MEMORY` | `1` uses Claude Code's memory in every folder without asking, `0` never |
 | `PREDEV_NO_AUTORUN` | `1` installs without starting the CLI |

@@ -39,11 +39,7 @@
     },
     {
       "source": "/how-it-works",
-      "destination": "/coding-agent/overview"
-    },
-    {
-      "source": "/coding-agent/how-it-works",
-      "destination": "/coding-agent/overview"
+      "destination": "/coding-agent/how-it-works"
     },
     {
       "source": "/labs",
@@ -107,7 +103,7 @@
     },
     {
       "source": "/guides/use-cases",
-      "destination": "/coding-agent/overview"
+      "destination": "/coding-agent/how-it-works"
     },
     {
       "source": "/guides/integration-patterns",
@@ -115,7 +111,7 @@
     },
     {
       "source": "/guides/best-practices",
-      "destination": "/coding-agent/overview"
+      "destination": "/coding-agent/how-it-works"
     },
     {
       "source": "/guides/documentation-scraping",
@@ -388,62 +384,56 @@
     {
       "source": "/coding-agent/integrations/api-keys",
       "destination": "/coding-agent/integrations/env-vars"
+    },
+    {
+      "source": "/cli/chat-only-projects",
+      "destination": "/cli/local-workspace"
+    },
+    {
+      "source": "/payments/webhooks",
+      "destination": "/payments/overview"
+    },
+    {
+      "source": "/payments/go-live",
+      "destination": "/payments/overview"
+    },
+    {
+      "source": "/architect-agent/quickstart",
+      "destination": "/architect-agent/overview"
+    },
+    {
+      "source": "/coding-agent/overview",
+      "destination": "/coding-agent/how-it-works"
     }
   ],
   "navigation": {
     "tabs": [
       {
-        "tab": "Get started",
+        "tab": "Cloud",
         "groups": [
           {
-            "group": "Start",
+            "group": "Get started",
             "pages": [
               "overview",
-              "coding-agent/plans-and-credits",
-              "changelog"
-            ]
-          },
-          {
-            "group": "For agents",
-            "pages": [
-              "agents"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Coding Agent",
-        "groups": [
-          {
-            "group": "Start",
-            "pages": [
-              "coding-agent/overview",
               "coding-agent/quickstart",
-              "cli/overview"
+              "coding-agent/projects/creating-a-project"
             ]
           },
           {
-            "group": "How it works",
+            "group": "Concepts",
             "pages": [
+              "coding-agent/how-it-works",
+              "coding-agent/building/sessions-and-parallel-agents",
               "coding-agent/building/build-modes",
               "coding-agent/memory",
-              "coding-agent/building/sessions-and-parallel-agents",
-              "coding-agent/building/acceptance-criteria"
+              "coding-agent/building/acceptance-criteria",
+              "coding-agent/building/progress-tracking"
             ]
           },
           {
-            "group": "Projects",
+            "group": "Work in the app",
             "pages": [
-              "coding-agent/projects/creating-a-project",
-              "cli/chat-only-projects",
               "coding-agent/workspace",
-              "coding-agent/building/progress-tracking",
-              "coding-agent/building/collaboration"
-            ]
-          },
-          {
-            "group": "Ship",
-            "pages": [
               "coding-agent/building/preview-and-hosting",
               "coding-agent/building/publish"
             ]
@@ -461,9 +451,46 @@
             "group": "In your app",
             "pages": [
               "coding-agent/built-in",
-              "payments/overview",
-              "payments/webhooks",
-              "payments/go-live"
+              "payments/overview"
+            ]
+          },
+          {
+            "group": "Billing",
+            "pages": [
+              "coding-agent/plans-and-credits"
+            ]
+          },
+          {
+            "group": "What's new",
+            "pages": [
+              "changelog"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "cli/overview",
+              "cli/quickstart"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "cli/local-workspace",
+              "cli/laptop-and-cloud",
+              "cli/permissions"
+            ]
+          },
+          {
+            "group": "Use",
+            "pages": [
+              "cli/scripts",
+              "cli/customize"
             ]
           },
           {
@@ -475,69 +502,23 @@
         ]
       },
       {
-        "tab": "Browser Agents",
+        "tab": "API",
         "groups": [
           {
-            "group": "Start",
-            "pages": [
-              "browser-agents/overview",
-              "browser-agents/quickstart"
-            ]
-          },
-          {
-            "group": "Guides",
-            "pages": [
-              "browser-agents/local",
-              "browser-agents/switch-from-claude-in-chrome",
-              "browser-agents/migrate-from-browser-use"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "AI Gateway",
-        "groups": [
-          {
-            "group": "Start",
-            "pages": [
-              "ai-gateway/overview",
-              "ai-gateway/quickstart"
-            ]
-          },
-          {
-            "group": "Guides",
-            "pages": [
-              "ai-gateway/models",
-              "ai-gateway/streaming",
-              "ai-gateway/tools-and-structured-output",
-              "ai-gateway/multimodal",
-              "ai-gateway/routing-and-fallbacks"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API reference",
-        "groups": [
-          {
-            "group": "Basics",
+            "group": "Get started",
             "pages": [
               "api-reference/overview",
               "api-reference/authentication",
-              "api-reference/errors",
-              "architect-agent/api/credits-balance"
-            ]
-          },
-          {
-            "group": "SDKs and MCP",
-            "pages": [
+              "api-reference/quickstart",
               "architect-agent/sdks/overview",
               "architect-agent/mcp-setup",
-              "mcp/tools"
+              "mcp/tools",
+              "api-reference/errors",
+              "agents"
             ]
           },
           {
-            "group": "Agent API",
+            "group": "Agent",
             "pages": [
               "agent-api/overview",
               "agent-api/create-project",
@@ -549,10 +530,9 @@
             ]
           },
           {
-            "group": "Specs API",
+            "group": "Specs",
             "pages": [
               "architect-agent/overview",
-              "architect-agent/quickstart",
               "architect-agent/inputs-and-outputs",
               "architect-agent/api/fast-spec",
               "architect-agent/api/deep-spec",
@@ -563,8 +543,13 @@
             ]
           },
           {
-            "group": "Browser Agents API",
+            "group": "Browser tasks",
             "pages": [
+              "browser-agents/overview",
+              "browser-agents/quickstart",
+              "browser-agents/local",
+              "browser-agents/switch-from-claude-in-chrome",
+              "browser-agents/migrate-from-browser-use",
               "browser-agents/api/run-task",
               "browser-agents/api/task-status",
               "browser-agents/api/stream-task",
@@ -575,8 +560,15 @@
             ]
           },
           {
-            "group": "AI Gateway API",
+            "group": "Models",
             "pages": [
+              "ai-gateway/overview",
+              "ai-gateway/quickstart",
+              "ai-gateway/models",
+              "ai-gateway/streaming",
+              "ai-gateway/tools-and-structured-output",
+              "ai-gateway/multimodal",
+              "ai-gateway/routing-and-fallbacks",
               {
                 "group": "Chat",
                 "pages": [
@@ -637,6 +629,38 @@
                   "ai-gateway/api/generation"
                 ]
               }
+            ]
+          },
+          {
+            "group": "Account",
+            "pages": [
+              "architect-agent/api/credits-balance"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Teams",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "teams/overview"
+            ]
+          },
+          {
+            "group": "Work together",
+            "pages": [
+              "coding-agent/building/collaboration",
+              "teams/working-together"
+            ]
+          },
+          {
+            "group": "Admin",
+            "pages": [
+              "teams/memory",
+              "teams/integrations",
+              "teams/billing"
             ]
           }
         ]

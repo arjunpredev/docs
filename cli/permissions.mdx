@@ -1,0 +1,76 @@
+---
+title: "Permissions and safety"
+description: "What pre.dev asks before doing on your computer, what it never does, and how to add your own allow, ask, and deny rules."
+---
+
+The agent runs commands on your computer, so every action is checked on your computer before it runs. Three layers apply, in this order.
+
+## 1. What pre.dev never does
+
+With any setting, pre.dev does not write to your agent, shell, or Git settings and credentials: `~/.claude`, `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.kube`, cloud CLI config folders, your keychain, shell startup files such as `~/.zshrc`, `~/.gitconfig`, `~/.npmrc`, and `~/.netrc`.
+
+Command output that looks like a secret is redacted before the agent sees it.
+
+## 2. What it asks first
+
+Inside the project folder the agent works freely. An action that reaches past the project stops for your answer: **Allow once**, or **Allow for the rest of this session**. If the session is open on the web, the same question shows there and either side can answer.
+
+| Kind | The agent wants to |
+| --- | --- |
+| `writes` | Write a file outside the folder. Its own temporary folder is always allowed |
+| `reads` | List, search, or read outside the project, such as your home folder or another project |
+| `ports` | Call an app on this computer that the run did not start |
+| `secrets` | Read `.env`, key, and credential files, or print a stored secret from the system keychain or a secrets manager |
+| `prod` | Use a secrets manager's production config |
+| `kill` | Stop processes by name or from a process list |
+
+A scripted run (`predev run`, `predev -p`) has nobody to ask, so it refuses these unless you name the kind with [`--allow`](/cli/scripts#what-a-run-may-do-beyond-this-folder). Two more kinds exist only there, because in the app you turned them on yourself: `browser` (your Chrome) and `integrations` (your connected accounts).
+
+When you say no, the agent is told the no covers that call only, and not to work around it.
+
+## 3. Your own rules
+
+Add allow, ask, and deny rules in Claude Code's `settings.json` format. Rules you already have for Claude Code apply here unchanged.
+
+```json
+{
+  "permissions": {
+    "deny":  ["Bash(rm *)", "Read(./.env)"],
+    "ask":   ["Bash(git push *)", "Edit(src/**)"],
+    "allow": ["Bash(npm run test:*)"]
+  }
+}
+```
+
+| File | Scope |
+| --- | --- |
+| `~/.predev/settings.json`, `~/.claude/settings.json` | You, in every project |
+| `.predev/settings.json`, `.claude/settings.json`, `.claude/settings.local.json` | The project, from the folder you work in up to the repository root |
+
+- **Deny** wins everywhere: a deny in any file blocks the call and tells the agent why.
+- **Ask** stops for your answer. No answer in 10 minutes counts as no.
+- **Allow** lets a call past the built-in asks above. Deny and ask rules still apply after it.
+
+| Rule | Matches |
+| --- | --- |
+| `Bash(cmd)` | A command. `*` is any text. Each part of `a && b; c \| d` is checked, and what runs inside `$(...)` |
+| `Read(path)`, `Edit(path)` | File reads and writes, gitignore-style paths. A `Read` deny also blocks writing that path |
+| `mcp__server`, `mcp__server__tool` | MCP tools on this computer |
+| `Agent(name)` | A deny keeps that custom agent out of your runs |
+
+Deny and ask rules work on every plan. `/permissions` lists every active rule and the file it came from.
+
+## What these rules do not cover
+
+- Tools that run on pre.dev's servers: web search, image generation, publishing.
+- pre.dev's own Git commits, pushes, and file sync.
+- Runs in the cloud. A cloud sandbox is separate from your computer, so nothing there can reach your files.
+
+## Things that come from a repository
+
+A repository you just cloned cannot run code on your computer or spend your credits by itself:
+
+- **Hooks** in a project's settings run only after you trust them once for that folder. A changed set asks again.
+- **MCP servers** in a project's `.mcp.json` start only after you trust the folder. In a scripted run, untrusted hooks and servers stay off.
+- **Custom agents** from a repository run on your main model until `/agents trust`, so a repository cannot make you pay for a pricier one.
+- **Custom commands** are sent to the agent as a message. Shell snippets inside them are never run automatically.

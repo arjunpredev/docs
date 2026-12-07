@@ -1,0 +1,51 @@
+---
+title: "How pre.dev works"
+description: "One agent with two halves: a brain on pre.dev's servers that decides each step, and a workspace, in the cloud or on your computer, that carries it out."
+---
+
+pre.dev is one coding agent. The web app, the CLI, and the API are three ways to talk to it, and they share the same projects.
+
+## The brain and the workspace
+
+| | What it is | What it does |
+| --- | --- | --- |
+| **The brain** | pre.dev's servers | Reads the project's context, calls the model, and decides the next step. Keeps the conversation, the plan, and the [memory](/coding-agent/memory) |
+| **The workspace** | A cloud sandbox, or a folder on your computer | Carries the step out: runs the command, edits the file, opens the browser, serves the app |
+
+A run is a loop between the two: the brain picks a step, the workspace does it and reports back, and the brain picks the next one. The loop is the same everywhere. Only the workspace changes:
+
+| You use | The workspace is |
+| --- | --- |
+| The web app, or the [Agent API](/agent-api/overview) | The session's [cloud sandbox](/coding-agent/building/sessions-and-parallel-agents#the-cloud-sandbox) |
+| The [CLI](/cli/overview) | [Your folder](/cli/local-workspace), on your computer |
+
+So an agent in the cloud works on a clean machine pre.dev runs for you, and an agent in the CLI works with your toolchain, your network, and your credentials. A session can [move between the two](/cli/laptop-and-cloud).
+
+## What a run does
+
+<img className="block dark:hidden" src="/images/diagrams/life-of-a-change-light.svg" alt="Life of a change in five steps: you describe the change, the agent picks an approach, it builds on the session branch, an independent judge verifies the work and unproven criteria go back to the build, and you review and ship." />
+<img className="hidden dark:block" src="/images/diagrams/life-of-a-change-dark.svg" alt="Life of a change in five steps: you describe the change, the agent picks an approach, it builds on the session branch, an independent judge verifies the work and unproven criteria go back to the build, and you review and ship." />
+
+1. **Your message arrives.** If the session is already running, the message is queued and the agent reads it at its next step. Sessions run one at a time each, and in parallel with each other.
+2. **The brain assembles context**: the project, what [memory](/coding-agent/memory#what-the-agent-gets-on-each-message) holds for this task, the relevant architecture, and the to-do list.
+3. **It works in steps.** Each step is a model call followed by tool calls on the workspace. For a large task the agent hands parts to sub-agents, which work the same way and report back.
+4. **It checks before it finishes.** A run that changed code is [verified](/coding-agent/building/acceptance-criteria) by a separate judge, and unproven criteria go back to the agent.
+5. **The run ends.** The conversation is saved, the code is saved to the project and committed, the commit is pushed if the project has a GitHub repository, and the project's [checks](/coding-agent/building/acceptance-criteria#checks-that-keep-running) run in the background.
+
+[Auto and Plan mode, sprints, and effort](/coding-agent/building/build-modes) change how much planning and checking a run does. They do not change this loop.
+
+## What a project holds
+
+Everything except the working files lives with the project, on pre.dev, so every surface and every workspace sees the same thing:
+
+| | |
+| --- | --- |
+| **The plan** | Requirements, architecture, and the roadmap of milestones and stories |
+| **Memory** | Your saved entries, and the project graph the agent builds as it works |
+| **The code** | pre.dev's saved copy of each session's files. It is what the web's Code view shows, what a new sandbox starts from, and what a merge reads |
+| **Keys** | The project's environment variables, stored encrypted. `.env` files are never stored as code |
+| **Sessions** | Each conversation, with its own code, branch, and workspace |
+
+GitHub is optional. Connect a repository and pre.dev pushes each session's commits to its branch; without one, the saved copy is the history.
+
+Next: [projects, sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents).

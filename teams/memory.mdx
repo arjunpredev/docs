@@ -1,0 +1,47 @@
+---
+title: "Team memory and policy"
+description: "Entries every project in the team follows, Required entries, suggestions from members, and the four policy switches."
+---
+
+Team memory is the third kind of [memory](/coding-agent/memory), beside project and personal memory. It holds what should be true in every project the team has, such as `all services log in JSON` or `never commit to main directly`.
+
+| | |
+| --- | --- |
+| Who reads it | Every member, and the agent in every team project |
+| Who edits it | Admins |
+| Where | **Memory** in the sidebar, **Team** tab |
+| Limits | 200 entries, 20 pinned. About 4,800 characters are read in full on each message; the rest is listed by title |
+
+## Required entries
+
+An admin can mark an entry **Required**. A Required entry:
+
+- always applies, and wins over project and personal memory when they disagree,
+- loads even in a project that has **Use team memory here** turned off.
+
+Use it for rules that are not optional. Everything else is ordinary team memory, which a project or a person's own memory can refine.
+
+## Suggestions
+
+Members do not edit team memory directly.
+
+1. A member chooses **Suggest to** the team on one of their entries, or asks the agent to "remember this for the team".
+2. The suggestion waits on the **Team** tab, visible to admins and to the person who made it.
+3. An admin approves it, approves it as Required, or dismisses it.
+
+Up to 200 suggestions can wait at once.
+
+## Policy
+
+Admins set four switches on the **Team** tab. They apply to every project in the team.
+
+| Switch | When it is off |
+| --- | --- |
+| **Memory** | No memory loads in the team's projects, and nothing new is saved |
+| **Learning** | pre.dev does not save what it learns in the team's projects |
+| **Imports** | Nobody can import memory from other agents into the team's projects, and imported personal entries do not load there |
+| **Personal memory from** the team's projects | Nothing said in the team's projects goes into anyone's personal memory |
+
+## When team memory is held back
+
+Team memory loads in a project only when its owner and every collaborator are members of the team. If someone outside the team is invited to the project, team memory does not load there.

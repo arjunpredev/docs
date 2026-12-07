@@ -1,0 +1,73 @@
+---
+title: "The local workspace"
+description: "What runs on your computer, what goes to pre.dev, and how a folder stays in step with its project."
+---
+
+In the CLI, your folder is the workspace. The agent's decisions are made on pre.dev's servers; everything it does happens on your computer.
+
+| Runs on your computer | Runs on pre.dev |
+| --- | --- |
+| Shell commands, file reads and edits | Choosing the next step (the model call) |
+| Your dev server and local database | Memory and the [project graph](/coding-agent/memory#the-project-graph) |
+| Your browser, with `/chrome` | Planning, verification verdicts |
+| Local MCP servers, hooks, custom agents | Web search, image generation, publishing |
+| Scanning the repository for `/reverse` | Storing the conversation and the project |
+
+Each step is one round trip: pre.dev sends the next action, the CLI runs it here and sends the result back. That is why the agent can use your toolchain, your credentials, and your network, and why [permissions](/cli/permissions) are checked on your computer before anything runs.
+
+## A folder is a project
+
+The first `predev` in a folder creates a project and ties the folder to it. Later launches resume it. `predev --new` starts a fresh one.
+
+`predev open <project>` works like `git clone`: it never mixes a project into a folder that holds something else.
+
+| The folder you are in | Where the project opens |
+| --- | --- |
+| Already this project's folder | Here |
+| The project is open in another folder on this computer | That folder. `--here` makes a second copy here |
+| Empty, or a checkout of the project's GitHub repository | Here |
+| Anything else | A new `./<project-name>/` folder |
+
+Your home folder, Desktop, Downloads, and Documents are never projects. They are **chat only**: you get the agent and its tools, and nothing is synced, watched, or checkpointed. Ask for an app there and the agent offers to make a folder for it and carries on in that folder.
+
+## What is sent to pre.dev
+
+- **Results of the agent's actions**: the output of commands it ran and the files it read. Output that looks like a secret is redacted first.
+- **The folder's files**, so the web shows the same code and a cloud run can start from it. `.git`, dependency folders, build output, and anything your `.gitignore` or a `.predevignore` file names are skipped. Secret files such as `.env` and keys are never shipped: a `.env`'s values move only through the project's encrypted keys. Deny rules in your [permissions](/cli/permissions) keep further files away from the agent entirely.
+
+The folder is the source of truth while the session runs here.
+
+## How the folder stays in step
+
+- **During a run**, the agent's edits are synced after each step.
+- **Between runs**, a watcher syncs your own edits, checkouts, and generated files about 1.5 seconds after the last change, with a full pass every 30 seconds and one on launch.
+- **Nothing prints.** The web's Code view just updates.
+
+If a file changed both here and in the cloud since the last sync, your version stays. The cloud's version is saved beside it, never dropped: in a Git folder as a branch named `pre.dev/cloud-<time>`, so `git diff pre.dev/cloud-... -- file` shows what the cloud had.
+
+## Undo without touching your Git
+
+Before each run, the CLI snapshots the folder into its own checkpoint store, outside your repository. It never touches your `.git`, branches, or index.
+
+- `/undo` puts every file back to before your last message or sprint, and removes files created since.
+- `/redo` brings the change back.
+- `/rewind` goes back to before any earlier message: the conversation, the files, or both.
+- `/diff` shows what each message's run changed.
+
+Up to 50 steps are kept per folder.
+
+## Commits
+
+In a folder pre.dev created with `predev open`, each run commits exactly the files it changed, so the history matches the cloud's. Files you had already edited are left out of the commit. Moving the session to the cloud pushes those commits, fast-forward only; pre.dev never force-pushes.
+
+In your own repository, pre.dev does not commit unless you ask the agent to, or turn it on with `git config predev.autocommit true`.
+
+## Sessions are worktrees
+
+`/sprint`, `/fork`, a message starting with `>>`, or Ctrl+T opens another [session](/coding-agent/building/sessions-and-parallel-agents). In a Git folder it gets its own worktree and branch, so two sessions never edit the same files. Closing the tab with Ctrl+X lists the files it changed and offers to merge or discard them.
+
+A folder Git cannot manage has no worktrees: its sessions share the folder, and the CLI says so.
+
+## Your app
+
+The agent starts your dev server here and stops it when you quit. While it is up, you see the app in the web's Preview, and `/preview share` lets the project's members see it too. `/app` restarts it and `/status` lists what is running. Project keys are written to the folder's `.env`; `/env` compares the two.

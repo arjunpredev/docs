@@ -1,7 +1,7 @@
 ---
-title: "pre.dev CLI"
-sidebarTitle: "CLI"
-description: "Install predev, run the agent in a folder on your computer, and script it in CI."
+title: "Install the CLI"
+sidebarTitle: "Install and first run"
+description: "Install predev and run the agent in a folder on your computer."
 ---
 
 `predev` runs the coding agent in the folder you start it in. It edits the files there, runs commands on your computer, and keeps the conversation, plan, and memory in the same pre.dev project you see on the web.
@@ -29,7 +29,7 @@ predev
 
 Sign in through the browser the first time. `/login` switches accounts and `/logout` signs this computer out.
 
-Every folder is a project: it has Plan, Code, and Preview, and it is in your Projects on pre.dev. Running `predev` there again resumes it. Your home folder, Desktop, Downloads, and Documents are the exception: they stay [chat only](/cli/chat-only-projects).
+Every folder is a project: it has Plan, Code, and Preview, and it is in your Projects on pre.dev. Running `predev` there again resumes it. Your home folder, Desktop, Downloads, and Documents are the exception: they stay [chat only](/cli/local-workspace#a-folder-is-a-project).
 
 | Command | Does |
 | --- | --- |
@@ -37,84 +37,13 @@ Every folder is a project: it has Plan, Code, and Preview, and it is in your Pro
 | `predev open <project link or id>` | Brings a project you started on the web into this folder and runs it here |
 | `predev --new` | Makes a fresh project for this folder |
 
-Then work as on the web: describe a change, `/plan` to plan first, `/sprint <feature>` for a feature in its own session. `/undo` puts the files back to before your last message. The [CLI reference](/cli/commands) lists every command and key, and [How the agent works](/coding-agent/building/build-modes) explains modes, sprints, and effort.
+Then work as on the web: describe a change, `/plan` to plan first, `/sprint <feature>` for a feature in its own session. `/undo` puts the files back to before your last message. The [CLI reference](/cli/commands) lists every command and key, and [Modes, sprints and effort](/coding-agent/building/build-modes) explains modes, sprints, and effort.
 
-A session you start here runs on your computer and shows on the web. `/cloud` hands it to the cloud and `/local` brings it back: see [sessions](/coding-agent/building/sessions-and-parallel-agents#laptop-or-cloud).
+## What to read next
 
-## Sign in with an API key
-
-On a computer with no saved login, such as CI or a fresh machine, the CLI signs in with `PREDEV_API_KEY`. Copy the key from **Integrations → Built-in** in the dashboard.
-
-```bash
-export PREDEV_API_KEY="pdk_..."
-predev run "fix the failing test"
-```
-
-- A saved browser login wins over the key. Run `predev logout` to use the key instead.
-- The key is read from your shell or CI environment only, never from a project's `.env`, and it is never written to disk.
-- A rejected key stops the CLI with exit code 2. It does not fall back to the browser.
-
-## Run it from a script
-
-These work on the folder's project, never open a browser, and never wait for input.
-
-| Command | Does |
+| To | Read |
 | --- | --- |
-| `predev run "<prompt>"` | One run, then exit. Prints a `[predev]` line per step, then the agent's final message |
-| `predev -p "<prompt>"` | The same run, printing only the answer |
-| `predev plan "<idea>"` | Plans the project. No code |
-| `predev build ["<task>"] [--all]` | Builds the next task in the plan, the task you name, or every remaining task |
-| `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
-| `predev credits [--json]` | Credits left, used this period, and your plan |
-
-```bash
-predev run "add a health check endpoint with a test"
-echo "fix the failing test in src/date.test.ts" | predev run
-predev build --max-credits 20
-```
-
-| Flag | Effect |
-| --- | --- |
-| `--output-format text\|json\|stream-json` | `json` prints one result object at the end, `stream-json` one event per line. Both report the run's credits |
-| `--max-credits N` | Stops the run once it has spent about N credits |
-| `--model <id>` | The model for this run |
-| `--resume <session>`, `--continue` | Continue an earlier session, by the `session_id` from its JSON output, or this folder's conversation |
-| `--new` | A fresh project for this folder. Use it for parallel jobs that share one checkout path |
-| `--project <id or link>` | With `run`: work on that project in this folder |
-| `--allow <keys>` | What the run may do [beyond this folder](#what-a-run-may-do-beyond-this-folder) |
-
-With no prompt argument, `run` reads the prompt from standard input. Errors go to standard error.
-
-| Exit code | Meaning |
-| --- | --- |
-| `0` | The run finished. If the agent asked a question, it is printed with how to answer it: run `predev run "<your answer>"` in the same folder |
-| `1` | The run failed, was stopped, or hit `--max-credits` |
-| `2` | Not signed in, or `PREDEV_API_KEY` was rejected |
-
-**Which files win.** The folder on disk is the source of truth. A run pulls the session's files from pre.dev only into a folder that synced this session before, and never when `CI` is set, so a CI checkout never picks up files from runs on other commits. Jenkins, Azure Pipelines, and AWS CodeBuild do not set `CI`: set `CI=true` there.
-
-**Who holds the session.** A run takes the folder's session, as opening `predev` would. If the cloud holds it, the run pulls the cloud's changes first and waits for a run in progress there to end. If another computer that is online holds it, the run exits with code 1 and changes nothing.
-
-### What a run may do beyond this folder
-
-Some actions reach past the project. In the app, pre.dev asks first: **Allow once**, or **Allow for the rest of this session**. A scripted run has nobody to ask, so it refuses them unless `--allow` names them:
-
-| `--allow` | Lets the run |
-| --- | --- |
-| `writes` | Write files outside the folder. Its own temporary folder, `$TMPDIR`, is always allowed |
-| `reads` | List, search, or read folders outside the project, such as your home folder or another project |
-| `ports` | Call an app on this computer that the run did not start |
-| `secrets` | Read `.env`, key, and credential files, or print stored secrets from the system keychain or a secrets manager |
-| `prod` | Use a secrets manager's production config |
-| `kill` | Stop processes by name or from a process list (`pkill`, `killall`, `kill $(pgrep ...)`) |
-| `browser` | Use your own Chrome through pre.dev's Chrome connection |
-| `integrations` | Use the accounts you connected to pre.dev, such as Gmail or Slack |
-
-```bash
-predev -p --allow writes,kill "clean up the build output and restart the dev server"
-```
-
-- `--allow all` allows every kind. `PREDEV_ALLOW=writes,kill` in the environment adds to the flag.
-- pre.dev never changes your agent, shell, or Git settings and credentials, such as `~/.claude`, `~/.ssh`, `~/.zshrc`, or `~/.gitconfig`, with or without `--allow`.
-- Command output that looks like a secret is redacted before the agent sees it.
-- `/permissions` in the app shows these rules and your own allow, ask, and deny rules.
+| Know what runs on your computer and what is sent to pre.dev | [The local workspace](/cli/local-workspace) |
+| Move a session to the cloud and back | [Laptop and cloud](/cli/laptop-and-cloud) |
+| Control what the agent may do | [Permissions and safety](/cli/permissions) |
+| Run it in CI | [Scripts and CI](/cli/scripts) |

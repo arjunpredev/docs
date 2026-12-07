@@ -1,0 +1,34 @@
+---
+title: "Working in one project"
+description: "Several people in one project: parallel sessions, presence, whose memory and credits apply, and sessions that run on a teammate's computer."
+---
+
+## Each person in their own session
+
+Give each piece of work its own [session](/coding-agent/building/sessions-and-parallel-agents). Every session has its own code, branch, sandbox, and preview, so two people never edit the same files until they merge. Presence indicators on the session tabs show who is looking at which one.
+
+Sessions run in parallel. Inside one session, runs happen one at a time: a message sent while it works is read at the agent's next step.
+
+## Whose things apply
+
+| | Applies |
+| --- | --- |
+| Credits | The workspace that owns the project pays, whoever sends the message |
+| Project and team memory | To everyone's messages |
+| Personal memory | Only to the messages of the person who typed them. Nobody else sees your memory list |
+| Skills and MCP servers | The project's, then the team's, then your personal ones |
+| Connections and keys | The team's only, in a team project |
+
+Team memory loads in a project only when everyone on it is a member of the team. Invite an outside collaborator and it is held back.
+
+## A session on a teammate's computer
+
+A session can run on someone's computer through the [CLI](/cli/laptop-and-cloud) instead of in the cloud. Nothing runs on a person's computer without their say:
+
+- Your message for that session becomes a **request**. They see it in their terminal and choose: run it there, run it in a cloud copy you can work in, or dismiss it. A request expires after 24 hours.
+- `/preview share` lets the project's members open the app running on that computer, for 60 minutes by default and up to 4 hours.
+- `/fork cloud <task>` starts a cloud copy of their session that anyone can work in, while their computer keeps going.
+
+## Merging
+
+The person who created a session, or the project's owner, merges it into Main. Only the owner can make a session the Main. A merge waits while Main has a run in progress.

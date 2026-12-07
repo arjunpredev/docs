@@ -208,7 +208,7 @@ app.post('/api/checkout', express.json(), async (req, res) => {
 app.listen(Number(process.env.PORT) || 3000);
 ```
 
-Payments run in Stripe test mode while you build; use card `4242 4242 4242 4242`. The preview shows the app in a frame, where Checkout will not render, so open `url` in a new tab when framed. Server routes like these run in the project's sandbox, including after you publish. See [payments](/payments/overview) and [webhooks](/payments/webhooks).
+Payments run in Stripe test mode while you build; use card `4242 4242 4242 4242`. The preview shows the app in a frame, where Checkout will not render, so open `url` in a new tab when framed. Server routes like these run in the project's sandbox, including after you publish. See [payments](/payments/overview) and [webhooks](/payments/overview#webhooks).
 
 ## Recipe 5: run the coding agent in a repository
 
@@ -279,4 +279,4 @@ The AI Gateway also refuses more than 30 failed key attempts a minute from one I
 
 ## What the API does not do
 
-The public REST API has no deployment, webhook-registration, or recurring-schedule endpoint, and no cancellation for specs or browser tasks. For coding tasks, use the [Agent API](/agent-api/overview), [`predev run`](/cli/overview#run-it-from-a-script) or the [Coding Agent](/coding-agent/overview), and schedule API calls in your own application when needed. Browser tasks do not expose a reusable login-session or cookie-profile API; for sites behind a login, [Browser Agents Local](/browser-agents/local) lets a local coding agent use the Chrome the user is already signed in to.
+The public REST API has no deployment, webhook-registration, or recurring-schedule endpoint, and no cancellation for specs or browser tasks. For coding tasks, use the [Agent API](/agent-api/overview), [`predev run`](/cli/scripts) or the [Coding Agent](/coding-agent/how-it-works), and schedule API calls in your own application when needed. Browser tasks do not expose a reusable login-session or cookie-profile API; for sites behind a login, [Browser Agents Local](/browser-agents/local) lets a local coding agent use the Chrome the user is already signed in to.

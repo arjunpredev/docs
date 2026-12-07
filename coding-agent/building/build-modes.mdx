@@ -1,11 +1,9 @@
 ---
-title: "How the agent works"
+title: "Modes, sprints and effort"
 description: "Auto and plan mode, sprints, models and effort, and the controls for long runs."
 ---
 
-pre.dev is one agent. The web workspace, the CLI, and the [Agent API](/agent-api/overview) run the same agent on the same project, so a session started in one continues in another.
-
-Each message starts a run. The agent reads the project, uses its tools (files, shell, browser, your [integrations](/coding-agent/integrations/overview)), and stops when the work is done and [checked](/coding-agent/building/acceptance-criteria), or when it needs an answer from you.
+These are the controls over how a [run](/coding-agent/how-it-works#what-a-run-does) works: whether it plans or builds, how much of the plan it takes on, and how deeply it works.
 
 ## Auto and plan
 

@@ -1,27 +1,25 @@
 ---
 title: "pre.dev docs"
 sidebarTitle: "Introduction"
-description: "One coding agent that plans, builds, verifies and ships. Use it from the web, your terminal, or your own code."
+description: "One coding agent that plans, builds, verifies, and ships. Use it on the web, in your terminal, from your code, or as a team."
 ---
 
-pre.dev is one long-horizon coding agent: the pre.dev harness. It plans a project, builds it in sprints, checks its own work and publishes it.
+pre.dev is one long-horizon coding agent. It plans a project, builds it in sprints, checks its own work, and publishes it. A brain on pre.dev's servers decides each step; a workspace, in the cloud or on your computer, carries it out. [How pre.dev works](/coding-agent/how-it-works) explains that in one page.
 
-You can drive it from several places, and they share the same projects and sessions. Start in the terminal, check on the web, continue from a script.
+| You want to | Start here |
+| --- | --- |
+| Build in the browser, in a cloud sandbox | [Quickstart: build an app](/coding-agent/quickstart) |
+| Work in a repository on your computer | [Install the CLI](/cli/overview): `curl -fsSL https://pre.dev/install \| bash` |
+| Drive the agent, browser tasks, or models from code | [API quickstart](/api-reference/quickstart) |
+| Share projects, credits, and memory with a team | [Team workspaces](/teams/overview) |
 
-| From | Use | Start |
-| --- | --- | --- |
-| The web | [pre.dev](https://pre.dev) | [Build your first project](/coding-agent/quickstart) |
-| Your terminal | `curl -fsSL https://pre.dev/install \| bash` | [Install the CLI](/cli/overview) |
-| Scripts and CI | `predev run "…" --output-format json` | [Run headless](/cli/overview) |
-| Your code | REST, TypeScript and Python SDKs | [API reference](/api-reference/overview) |
-| Another agent | The pre.dev MCP server | [Connect MCP](/architect-agent/mcp-setup) |
+All four work on the same projects. Start in the terminal, check on the web, continue from a script.
 
-The REST API and SDKs cover the coding agent ([Agent API](/agent-api/overview)), specs, browser agents and model calls. In a script or CI, `predev run` drives the coding agent in a local repository.
+## Concepts worth ten minutes
 
-## Also on pre.dev
+- [How pre.dev works](/coding-agent/how-it-works): the brain, the workspace, and what a run does.
+- [Projects, sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents): what runs where, and when a sandbox sleeps.
+- [Memory](/coding-agent/memory): what the agent remembers and the project graph it builds.
+- [Verification](/coding-agent/building/acceptance-criteria): how work is checked before a run finishes.
 
-- [Browser agents](/browser-agents/quickstart): run tasks on websites and get structured data back.
-- [AI Gateway](/ai-gateway/quickstart): one OpenAI-compatible API for hundreds of models, paid in pre.dev credits.
-- [pre.dev labs](/labs/overview): verified RL coding tasks for frontier labs.
-
-Pricing: [plans and credits](/coding-agent/plans-and-credits). Giving these docs to an agent: [guide for agents](/agents).
+Pricing: [plans and credits](/coding-agent/plans-and-credits). What changed: [changelog](/changelog). Giving these docs to an agent: [guide for agents](/agents). Training data for labs: [pre.dev labs](/labs/overview).

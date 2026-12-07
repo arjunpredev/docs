@@ -1,0 +1,37 @@
+---
+title: "Quickstart: an existing repository"
+sidebarTitle: "Quickstart"
+description: "Open pre.dev in a repository you already have, make a change, and review it with Git."
+---
+
+<Steps>
+  <Step title="Start in the checkout">
+    ```bash
+    cd my-existing-app
+    predev
+    ```
+
+    Sign in through the browser the first time. The folder becomes a pre.dev project; your files stay where they are.
+  </Step>
+  <Step title="Let pre.dev map the code">
+    Accept the codebase analysis when it is offered, or run `/reverse`. It builds the architecture the agent works from. `/arch` shows the result.
+  </Step>
+  <Step title="Ask for a change">
+    ```text
+    Fix invoice date formatting for non-US locales. Keep the
+    timezone handling and add a regression test.
+    ```
+
+    Type `/plan` first to settle the approach before any code. Use `/sprint <feature>` to build something larger in its own worktree.
+  </Step>
+  <Step title="Review it">
+    ```bash
+    git status
+    git diff
+    ```
+
+    The Verify line says which of your criteria were proven. `/undo` puts the files back to before your message. Commit and push with Git as usual.
+  </Step>
+</Steps>
+
+Next: [the local workspace](/cli/local-workspace) explains what ran on your computer and what was sent to pre.dev.
