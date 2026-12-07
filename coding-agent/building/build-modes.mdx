@@ -46,23 +46,23 @@ For a small change, skip the sprint and say what you want in the chat.
 | Chat | Conversation, direct changes, and `low` and `medium` sprints |
 | Research, Coding, Acceptance | The three phases of a `high` sprint |
 
-The models you can pick today, open-weight and closed, from eleven labs:
+The models you can pick, open-weight and closed, from eleven labs, as of December 7, 2026:
 
 | Lab | Models |
 | --- | --- |
 | DeepSeek | DeepSeek V4.1 Flash (the default) |
-| Z.ai | GLM 5.3 Flash |
-| Moonshot | Kimi K3 |
-| MiniMax | MiniMax M3 |
-| Xiaomi | MiMo V2.6 Pro |
-| Alibaba | Qwen3.8 Max |
+| Z.ai | GLM 5.4, GLM 5.3 Prime, GLM 5.3 Flash |
+| Moonshot | Kimi K3, Kimi K2.7 Code |
+| MiniMax | MiniMax M4, MiniMax M3.1 Flash |
+| Xiaomi | MiMo V2.6 Pro, MiMo V2.6 Pro UltraSpeed, MiMo V2.6 Flash |
+| Alibaba | Qwen4 Max, Qwen3.8 Max Prime, Qwen3.8 Flash, Qwen3.8 2.4T A95B |
 | Meta | Muse Spark 1.3 |
-| Google | Gemini 3.8 Flash |
-| Anthropic | Claude Haiku 5.5, Claude Sonnet 5.5, Claude Fable 5.1, Claude Opus 5.5 |
+| Google | Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.5 Flash Lite |
+| Anthropic | Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5, Claude Fable 5.1 |
 | xAI | Grok 4.7 |
-| OpenAI | GPT-6 Luna, GPT-6 Sol, GPT-6 Astra |
+| OpenAI | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
 
-`/model` shows the live list with each model's cost per turn. Muse Spark 1.3 is a contributor tier: prompts and outputs sent to it may be used by Meta, which the picker states before you choose it.
+The list keeps itself current: each day pre.dev checks newly released models against the harness (tool calls, streaming, reasoning levels) and adds the ones that pass, replacing the older version of the same model. `/model` always shows the live list, with each model's cost per turn. Muse Spark 1.3 is a contributor tier: prompts and outputs sent to it may be used by Meta, which the picker states before you choose it.
 
 On the web, `/model all <model>` sets every phase, `/model <phase> <model>` sets one, and `/model reset` returns to automatic. Choosing a model needs the Premium plan or higher; other plans use the automatic choice. The choice is saved with the project.
 
