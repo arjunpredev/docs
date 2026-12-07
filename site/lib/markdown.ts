@@ -200,8 +200,12 @@ export function orderedPages(): DocsPage[] {
 
 /** /llms-full.txt */
 export async function llmsFull(): Promise<string> {
-  // Path order, as Mintlify did: agents.mdx sorts first on purpose (see README).
-  const pages = [...orderedPages()].sort((a, b) => pageSlug(a).localeCompare(pageSlug(b)));
+  // Path order, as Mintlify did, with agents.mdx first on purpose (see README). It was first by sort alone
+  // until agent-api/ (12-05) sorted ahead of it, so it is pinned.
+  const first = (slug: string) => (slug === 'agents' ? 0 : 1);
+  const pages = [...orderedPages()].sort(
+    (a, b) => first(pageSlug(a)) - first(pageSlug(b)) || pageSlug(a).localeCompare(pageSlug(b)),
+  );
   const sections = await Promise.all(
     pages.map(async (page) => {
       const head = [`# ${page.data.title}`, `Source: ${siteUrl}/${pageSlug(page)}`].join('\n');
