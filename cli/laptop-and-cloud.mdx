@@ -13,17 +13,35 @@ Every session has its files and its dev server in exactly one place: your comput
 
 A session started in the CLI starts on your computer. One started on the web starts in the cloud.
 
+## Opening `predev`
+
+Running `predev` in a folder always starts on your computer right away:
+
+- **Idle session in the cloud** (from quitting, `/cloud` earlier, or starting on the web): `predev` brings the session to your computer in the background, pulling the latest synced files silently. Any message you type while it pulls joins the move and runs on your computer.
+- **Cloud run in flight**: `predev` leaves the run going and shows its progress in the terminal, then brings the session to your computer when the run ends. To take over sooner, type a message or press **Esc**: the cloud finishes its current step and stops at the step boundary (or stops after 60 seconds if the step is still running), syncs over, and continues here. Press **Esc** again before it stops to cancel and leave the run in the cloud.
+
 ## Move a session
 
 | Command | What happens |
 | --- | --- |
-| `/cloud` | Waits for the current step, syncs the folder up, stops your local dev server, and hands the session to its sandbox. The terminal keeps showing it |
-| `/local` | Pulls the session's latest files into the folder and runs it here again. Files you edited here since the last sync are kept |
-| `/fork cloud <prompt>` | Starts a copy of the session in the cloud from this folder's files. This computer keeps running the original |
+| `/cloud` | Waits for the current step, syncs the folder (or registered repos) up, stops your local dev server, and hands the session to its sandbox. The terminal keeps showing it |
+| `/local` | Pulls the session's latest synced files into the folder and runs it here again. Files you edited here since the last sync are kept |
+| `/fork cloud <prompt>` | Starts a copy of the session in the cloud from this folder's synced files. This computer keeps running the original |
 | `/push` | Sends files you edited here to a session that is in the cloud, while the cloud is idle |
 | `predev open <project>` | Brings a project that lives in the cloud to this computer |
 
-`/status` says where the session runs.
+`/status` says where the session runs and what `/cloud` will sync. Pressing **Esc** (or **Ctrl+C**) stops an in-flight `/local` or `/cloud` move and its app data transfer; steps that cannot stop midway (such as a claim, handover, or database restore) finish first, then the move stops.
+
+## Folders that do not sync everything
+
+Where a session runs and what files the cloud has are separate:
+
+| Folder | What syncs | `/cloud`, quitting, and the web |
+| --- | --- | --- |
+| Ordinary project folder | The whole folder | Quitting hands the session to the cloud; `/cloud` and `/fork cloud` move the whole folder |
+| Folder holding several Git repositories | Nothing by default | `predev` works across all of it on your computer. Quitting keeps the session here, `/local` claims it without pulling, `/cloud` and `/fork cloud` stay local, and the web never moves it to the cloud (messages sent while your computer is offline wait for your computer) |
+| Folder holding several Git repositories after `/reverse <repo>` | Only the registered repositories | `/cloud` and `/fork cloud` move the session with only the registered repositories; `/local` pulls only into them; quitting keeps the session local. On the web, it never moves automatically when offline; you can move it manually with **Move to the cloud with `<repos>`** |
+| Chat-only folders (`~`, Desktop, Downloads, Documents) | Nothing | Stays on your computer; the web holds messages while your computer is offline |
 
 ## What moves with it
 
@@ -39,9 +57,9 @@ The database a move replaces is kept for 7 days. `/db undo` puts it back here, a
 
 ## Quitting
 
-When you quit `predev`, its sessions are handed to the cloud, so the web and your teammates can keep going without your computer. Your edits are synced and committed first.
+When you quit `predev` in a folder whose whole contents sync, its sessions are handed to the cloud, so the web and your teammates can keep going without your computer. Your edits are synced and committed first. Folders that sync nothing or only some repositories stay on your computer when you quit.
 
-The next `predev` in the folder takes a session back, with the cloud's changes, if it left only because you quit or went offline. A session you moved with `/cloud` stays in the cloud until `/local`.
+The next `predev` in the folder always brings an idle cloud session back to your computer silently, pulling the cloud's changes first (even if you moved it with `/cloud` earlier). If a cloud run is in flight when you reopen, you see its progress and can let it finish or take over with a message or **Esc**.
 
 To keep sessions on your computer while it is off, turn off **Continue in the cloud if it goes offline** in the project.
 

@@ -7,6 +7,28 @@ User-facing changes to pre.dev: the agent, the CLI, the web app, the API and SDK
 the [GitHub releases page](https://github.com/predotdev/predev-api/releases)
 to get notified on every SDK bump.
 
+## 2026-12-09
+
+### Coding agent
+
+- **Background jobs.** The agent can run tool calls and sub-agents in the background (`run_in_background: true`, up to 5 per session with `bg_` job IDs), with detached sub-agents on local devices, completion notices when a job ends, and `list_tasks`, `get_task_output`, `message_task`, and `kill_task` to inspect, steer, or stop them. Sprints and sessions started by another session also report back to the starting session when they finish, fail, stop, or wait on a question. See [background jobs](/coding-agent/building/build-modes#background-jobs).
+- **Cloud sandbox tools wait for startup.** Every sandbox tool now shares one startup wait when a cloud sandbox is booting or waking (showing **Starting the cloud workspace…** once) instead of failing with a "not ready" error.
+
+### CLI
+
+- **Tool calls fold into one live row and open with `Ctrl+E`.** While a turn runs, tool calls and thoughts update in place on one live row and settle into a single dim summary row when done. On an empty prompt, `Ctrl+E` cycles through the newest work summary (its calls, then every full card with diffs and output, then closes); while typing, `Ctrl+E` keeps its normal end-of-line cursor behavior. See [watching the agent work](/cli/local-workspace#watching-the-agent-work).
+- **Always starts on your computer, with live cloud takeover.** Opening `predev` brings an idle cloud session to your computer silently in the background (even if it was moved with `/cloud` earlier). If a cloud run is in flight, the terminal shows its progress; type a message or press **Esc** to ask the cloud to stop at its next step boundary and continue here (press **Esc** again to cancel).
+- **Multi-repo folders stay local.** A folder holding several Git repositories works locally without syncing its top level, skips worktrees and checkpoints, and stays on your computer on quit. Run `/reverse <repo>` to register and sync one repository inside it, then `/cloud` moves the session with only the registered repositories. See [folders that do not sync everything](/cli/laptop-and-cloud#folders-that-do-not-sync-everything).
+- **Interrupt moves, `/publish`, and `/reverse`.** **Esc** and **Ctrl+C** now stop an in-flight `/local` or `/cloud` move and its app data transfer, a followed `/publish`, and a `/reverse` scan. `/reverse stop` (or **Esc** on its progress row) also stops the cloud phase of reverse engineering.
+- **Chat-sized forks and cleaner slash commands.** `/fork <prompt>`, `>>`, and `Ctrl+T` now send regular chat messages instead of starting a sprint (`/sprint <feature>` keeps the sprint path). `/effort <level>` sets sprint effort directly, built-in commands always answer in the tab where you typed them (and unknown arguments never go to the agent), `/clear` stays cleared in the active tab, `/rename` updates `main` in the tab bar and `/resume`, `/context` records every model call again, `/usage` shows plain labels and keeps session credits in sync with the project total, and `predev -p` prints the answer right as the run ends.
+
+### Web app
+
+- **Background jobs in the work fold.** Running background jobs stay visible with their job ID (`in the background (bg_1)`) and an `N in the background` marker on the work fold, updating when they finish, fail, or stop.
+- **Truthful verification outcomes.** Both the web Verify card and the CLI verify row now separate **Verified** (`✓` / `✅`, only when the independent judge ran and passed), **Not verified** (`○` / dashed circle, for skipped or unjudged checks), and **Not proven** (`✗` / `❌`, for rejected criteria or an exhausted verification budget). See [the Verify card](/coding-agent/building/acceptance-criteria#the-verify-card).
+- **Sessions without cloud files stay on your computer.** On the web, a local session whose folder syncs no files never moves to the cloud and holds offline messages for your computer; a multi-repo session with only some repositories registered never moves automatically when offline and offers **Move to the cloud with `<repos>`** when moved manually.
+- **Smoother live work row.** The live work line crossfades between steps without a sideways jump.
+
 ## 2026-12-07
 
 ### Agent API and SDK 1.2.0

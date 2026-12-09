@@ -33,7 +33,9 @@ A project can have 10 active sessions. Archive one to free a slot.
 | Web | The session controls, or `/sprint <feature>` |
 | CLI | `/sprint <feature>`, `/fork <prompt>`, a message starting with `>>`, or Ctrl+T |
 
-A new session starts from its parent's current files, Main unless you fork another session. GitHub is not required: without a repository, the session keeps its branch inside its sandbox and merges through the project's saved code.
+A new session starts from its parent's current files, Main unless you fork another session. In the CLI, `/fork <prompt>`, a message starting with `>>`, and `Ctrl+T` open a new session and send a regular chat message (sized to the ask); `/sprint <feature>` starts a sprint. When a sprint or a run in a session this session started ends (finished, failed, stopped, or waiting on a question), it reports back to the starting session with its status and a short summary.
+
+GitHub is not required: without a repository, the session keeps its branch inside its sandbox and merges through the project's saved code.
 
 ## The cloud sandbox
 
@@ -47,7 +49,7 @@ Each session that runs in the cloud has its own sandbox: an isolated Linux machi
 | **Wakes** | When you send a message, open the preview, or publish |
 | **If it is lost** | pre.dev rebuilds it from the project's saved code. A lost sandbox costs a restart, not your work |
 
-The preview address is served by the sandbox, so it sleeps with it. A [published](/coding-agent/building/publish) app is a separate built copy at a permanent address and does not depend on the sandbox.
+The preview address is served by the sandbox, so it sleeps with it. When a cloud sandbox is starting or waking, every sandbox tool waits automatically (showing **Starting the cloud workspace…** once) instead of failing while the environment comes up. A [published](/coding-agent/building/publish) app is a separate built copy at a permanent address and does not depend on the sandbox.
 
 ## Where a session runs
 
@@ -57,10 +59,12 @@ A session runs in exactly one place at a time: its cloud sandbox, or a computer 
 | --- | --- |
 | In the cloud | Runs in the sandbox |
 | On your computer, online | Runs on your computer |
-| On your computer, offline | The session moves to the cloud, from the last files your computer synced, and runs there. For a project created in the CLI, or when you turn this off for the project, the web asks first: continue in the cloud, or wait |
-| On a teammate's computer | Becomes a request. It runs when they say so, on their computer or in a cloud copy |
+| On your computer, offline (whole folder synced) | The session moves to the cloud, from the last files your computer synced, and runs there. For a project created in the CLI, or when you turn this off for the project, the web asks first: continue in the cloud, or wait |
+| On your computer, offline (only some repos synced) | Never moves automatically. Messages wait for your computer, or you can move the session manually with **Move to the cloud with `<repos>`** |
+| On your computer, offline (no synced files) | Waits for your computer. The session never moves to the cloud, and **Move to the cloud** and cloud copies are unavailable |
+| On a teammate's computer | Becomes a request. It runs when they say so, on their computer or in a cloud copy (when the cloud has the session's files) |
 
-Moving a session yourself, and what moves with it, is covered in [laptop and cloud](/cli/laptop-and-cloud).
+Moving a session yourself, multi-repo folders, and what moves with a session are covered in [laptop and cloud](/cli/laptop-and-cloud).
 
 ## Commits
 

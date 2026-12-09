@@ -32,18 +32,15 @@ An app that has not started yet is reported as "environment not ready", never as
 
 ## The Verify card
 
-The card in the chat reads **Verifying…** and then the verdict:
+The card in the chat reads **Verifying…** while the judge runs, then shows one of three distinct outcomes on both the web and the CLI:
 
-| Card | Meaning |
-| --- | --- |
-| **15/15 proven** | Every criterion has evidence |
-| **13/15 proven, 2 need proof** | The card lists each unproven criterion and why |
-| **No independent check needed** | A simple, contained change. The judge is skipped |
-| **No code changes to verify** | The run answered or planned and edited nothing |
-| **Verification budget used** | The resubmit limit was reached with criteria still unproven |
-| **Out of credits, not verified** | Add credits and ask the agent to verify |
+| Outcome | Web | CLI | Meaning |
+| --- | --- | --- | --- |
+| **Verified** | Pass mark, `Verified: 15/15 proven` | `✓` (`✅`) | The independent judge ran and proved every criterion. Only a judged pass gets the pass mark |
+| **Not verified** | Dashed circle, `Not verified: <reason>` | `○` | Nothing was judged: **No independent check needed**, **No code changes to verify**, **No acceptance criteria to check**, **Judge unavailable**, or **Out of credits, not verified**. Never shown with a pass mark |
+| **Not proven** | Failed mark (and red dot on the work fold), `Not proven: <detail>` | `✗` (`❌`) | Criteria remain unproven: either a rejection (`13/15 proven, 2 need proof`, listing each unproven criterion and why) or **Verification budget used** after the resubmit limit was reached |
 
-Each judge call uses credits like a turn and appears in the project's [credit breakdown](/coding-agent/plans-and-credits#check-usage-and-recover).
+The work fold's summary line adds `verified`, `not verified`, or `not proven`, and opening the step shows the Verify card. Each judge call uses credits like a turn and appears in the project's [credit breakdown](/coding-agent/plans-and-credits#check-usage-and-recover).
 
 ## Checks that keep running
 
