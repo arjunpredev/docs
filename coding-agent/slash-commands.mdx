@@ -3,7 +3,7 @@ title: "Slash commands"
 description: "Every slash command, and whether it works in the web composer, the CLI, or both."
 ---
 
-Type `/` in the web composer or the CLI to open the command menu. Your own commands and skills appear in it too.
+Type `/` in the web composer or the CLI to open the command menu. Your own skills appear in it too; custom repository commands from `.claude/commands` and `.predev/commands` appear in the CLI command menu only (not the web composer).
 
 ## Build
 
@@ -11,12 +11,12 @@ Type `/` in the web composer or the CLI to open the command menu. Your own comma
 | --- | --- | --- | --- |
 | `/plan` | Plan only: messages change the plan and no code runs | yes | yes |
 | `/auto` | Back to the default: the agent answers, builds, or plans first | yes | yes |
-| `/sprint <feature>` | Build a feature in a new session | yes | yes |
-| `/fork <prompt>` | Start a prompt in a new session. `/fork cloud` starts it in the cloud |  | yes |
+| `/sprint <feature>` | Start a sprint for a feature in a new session | yes | yes |
+| `/fork <prompt>` | Open a new session and send the prompt as a chat message. `/fork cloud <prompt>` starts it in the cloud |  | yes |
 | `/model` | Choose a model for everything or per phase | yes | yes |
-| `/effort` | Sprint effort: auto, low, medium, high | yes | yes |
+| `/effort [level]` | Sprint effort: `auto`, `low`, `medium`, or `high` (or open the picker) | yes | yes |
 | `/goal <condition>` | Keep working until the condition is met |  | yes |
-| `/loop [interval] <prompt>` | Run a prompt repeatedly while `predev` is open |  | yes |
+| `/loop [interval\|cron] <prompt>` | Run a prompt repeatedly while `predev` is open (interval, 5-field cron, or agent-chosen) |  | yes |
 | `/schedule add <when> <prompt>` | Run a prompt in the cloud at set times | yes | yes |
 | `/review [base]` | Review your changes for bugs | yes | yes |
 | `/security-review [base]` | Review your changes for security holes | yes | yes |
@@ -34,10 +34,10 @@ Type `/` in the web composer or the CLI to open the command menu. Your own comma
 | `/export [file]` | The conversation as plain text | yes | yes |
 | `/copy [N]` | Copy a reply to the clipboard | yes | yes |
 | `/resume [name]` | Switch to another session |  | yes |
-| `/rename <name>` | Rename the session |  | yes |
-| `/clear` | Clear the visible chat |  | yes |
+| `/rename <name>` | Rename the current session tab (including `main`) |  | yes |
+| `/clear` | Clear the visible chat in the current tab |  | yes |
 | `/monitor` | Processes the agent is watching |  | yes |
-| `/notify on\|off` | Desktop notifications |  | yes |
+| `/notify on\|off` | Desktop notifications (macOS and Linux; not yet supported on Windows) |  | yes |
 
 ## Local and cloud
 
@@ -62,7 +62,7 @@ Type `/` in the web composer or the CLI to open the command menu. Your own comma
 | `/share` | Open sharing | yes | yes |
 | `/integrations` | Accounts, skills, and MCP servers | yes | yes |
 | `/publish [note], /unpublish` | Publish the app, or take it down |  | yes |
-| `/reverse` | Map an existing codebase |  | yes |
+| `/reverse [repo \| stop]` | Map an existing codebase; `/reverse <repo>` syncs one repo in a multi-repo folder; `/reverse stop` stops a running scan |  | yes |
 | `/init` | Write or refresh `CLAUDE.md` |  | yes |
 | `/project` | In a chat-only folder: how to start a project |  | yes |
 

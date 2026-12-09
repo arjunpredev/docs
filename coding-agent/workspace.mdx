@@ -21,6 +21,8 @@ A Plan view appears once there is something behind it. A project built directly 
 
 The header holds [**Memory**](/coding-agent/memory), [**Share**](/coding-agent/building/collaboration), and [**Publish**](/coding-agent/building/publish).
 
+In the chat, each turn's steps crossfade cleanly on one live line while the agent works and fold into a single summary when it finishes. [Background jobs](/coding-agent/building/build-modes#background-jobs) stay visible with their job ID (`in the background (bg_1)`) and an `N in the background` marker on the fold until they end, and [verification](/coding-agent/building/acceptance-criteria#the-verify-card) steps show `verified`, `not verified`, or `not proven` directly on the fold.
+
 ## Code
 
 **Code** is a viewer: pick a file in the tree, or search names and contents. Changes show as diffs, unified or split.
@@ -41,7 +43,7 @@ Type `/` in the composer for the commands this project has. The ones you will us
 | --- | --- |
 | `/plan`, `/auto` | Turn [plan mode](/coding-agent/building/build-modes#auto-and-plan) on or off |
 | `/sprint <feature>` | Build a feature in a new session |
-| `/model`, `/effort` | Choose [models and effort](/coding-agent/building/build-modes#models-and-effort) |
+| `/model`, `/effort [level]` | Choose [models and effort](/coding-agent/building/build-modes#models-and-effort) |
 | `/compact`, `/context` | Condense the conversation, or see what fills the agent's context |
 | `/rewind` | Go back to before an earlier message |
 | `/btw <question>` | Ask a side question without adding to the session |

@@ -23,7 +23,7 @@ predev run "fix the failing test"
 | Command | Does |
 | --- | --- |
 | `predev run "<prompt>"` | One run, then exit. Prints a `[predev]` line per step, then the agent's final message |
-| `predev -p "<prompt>"` | The same run, printing only the answer |
+| `predev -p "<prompt>"` | The same run, printing only the answer as soon as the run ends (sync and commit still finish cleanly before exit) |
 | `predev plan "<idea>"` | Plans the project. No code |
 | `predev build ["<task>"] [--all]` | Builds the next task in the plan, the task you name, or every remaining task |
 | `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
@@ -40,12 +40,12 @@ predev build --max-credits 20
 | `--output-format text\|json\|stream-json` | `json` prints one result object at the end, `stream-json` one event per line. Both report the run's credits |
 | `--max-credits N` | Stops the run once it has spent about N credits |
 | `--model <id>` | The model for this run |
-| `--resume <session>`, `--continue` | Continue an earlier session, by the `session_id` from its JSON output, or this folder's conversation |
+| `--resume <session>`, `--continue` | Continue an earlier session, by the `session_id` from its JSON output, or this folder's conversation. `--resume <session>` currently targets `main` (not forked sessions) |
 | `--new` | A fresh project for this folder. Use it for parallel jobs that share one checkout path |
 | `--project <id or link>` | With `run`: work on that project in this folder |
 | `--allow <keys>` | What the run may do [beyond this folder](#what-a-run-may-do-beyond-this-folder) |
 
-With no prompt argument, `run` reads the prompt from standard input. Errors go to standard error.
+With no prompt argument, `run` reads the prompt from standard input. Errors go to standard error. `SessionStart` hooks and custom slash commands from `.claude/commands` or `.predev/commands` run in the interactive CLI app only, not in scripted runs.
 
 | Exit code | Meaning |
 | --- | --- |

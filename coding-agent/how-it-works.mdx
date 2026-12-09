@@ -12,6 +12,10 @@ One loop: the model reads, decides, acts, and checks, until the work is proven d
 <img className="block dark:hidden" src="/images/diagrams/harness-core-light.svg" alt="Any model drives one loop: read, decide, act, check. The loop draws on tools, memory, and execution." />
 <img className="hidden dark:block" src="/images/diagrams/harness-core-dark.svg" alt="Any model drives one loop: read, decide, act, check. The loop draws on tools, memory, and execution." />
 
+## Lean toolset
+
+The harness keeps only core tools in the prompt so context stays focused on your code instead of tool schemas. Specialized tools are loaded on demand through `tool_docs`, and multi-step read or inspection work can be batched in one turn with `execute_program` instead of extra round trips.
+
 ## Any model
 
 pre.dev is a harness, not a model. Pick any model, open or closed, for everything or per phase. See the [model list](/coding-agent/building/build-modes#models-and-effort).

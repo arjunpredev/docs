@@ -29,6 +29,8 @@ The first `predev` in a folder creates a project and ties the folder to it. Late
 
 Your home folder, Desktop, Downloads, and Documents are never projects. They are **chat only**: you get the agent and its tools, and nothing is synced, watched, or checkpointed. Ask for an app there and the agent offers to make a folder for it and carries on in that folder.
 
+A folder that holds several Git repositories stays local too: `predev` works across all of it on your computer without syncing the top-level folder, skips worktrees and undo checkpoints, and keeps the session on your computer when you quit. Run `/reverse <repo>` to register and sync a specific repository inside it; see [folders that do not sync everything](/cli/laptop-and-cloud#folders-that-do-not-sync-everything).
+
 ## What is sent to pre.dev
 
 - **Results of the agent's actions**: the output of commands it ran and the files it read. Output that looks like a secret is redacted first.
@@ -63,9 +65,16 @@ In your own repository, pre.dev does not commit unless you ask the agent to, or 
 
 ## Sessions are worktrees
 
-`/sprint`, `/fork`, a message starting with `>>`, or Ctrl+T opens another [session](/coding-agent/building/sessions-and-parallel-agents). In a Git folder it gets its own worktree and branch, so two sessions never edit the same files. Closing the tab with Ctrl+X lists the files it changed and offers to merge or discard them.
+`/fork <prompt>`, a message starting with `>>`, and `Ctrl+T` open another [session](/coding-agent/building/sessions-and-parallel-agents) and send a regular chat message; `/sprint <feature>` starts a sprint in a new session. In a Git folder each new session gets its own worktree and branch, so two sessions never edit the same files. Closing the tab with `Ctrl+X` lists the files it changed and offers to merge or discard them.
 
-A folder Git cannot manage has no worktrees: its sessions share the folder, and the CLI says so.
+Folders holding several Git repositories, chat-only folders, and folders Git cannot manage do not create worktrees: their sessions share the folder, and the CLI says so.
+
+## Watching the agent work
+
+- **One live row while working.** Each span of tool calls and thoughts updates in place on a single row (`⠋ Running … 3 steps · 1s`) instead of printing a card per call.
+- **One dim summary row when done.** When the group finishes, it settles into a single dim summary row showing what happened (with a `Ctrl+E` hint when it fits).
+- **Inspect with `Ctrl+E` or click.** When the input box is empty, press `Ctrl+E` (or click the row) to expand the newest work summary: first its tool calls, then every full card (diffs, command output, file reads), then close again. While you are typing, `Ctrl+E` keeps its normal readline behavior and moves the cursor to the end of the line.
+- **Background jobs.** Tool calls and sub-agents running in the background stay visible with their `bg_` job ID until they finish, fail, or stop. See [background jobs](/coding-agent/building/build-modes#background-jobs).
 
 ## Your app
 

@@ -3,7 +3,7 @@ title: "CLI reference"
 description: "Every predev command, slash command, key, and environment variable."
 ---
 
-Type `/` in the app for the command menu and `/help` for this list in the terminal. Commands marked **web** also work in the web composer; [slash commands](/coding-agent/slash-commands) lists all of them side by side.
+Type `/` in the app for the command menu and `/help` for this list in the terminal. Built-in slash commands always run in the tab where you typed them, and unrecognized text after a built-in command shows usage instead of being sent to the agent. Commands marked **web** also work in the web composer; [slash commands](/coding-agent/slash-commands) lists all of them side by side.
 
 ## Shell commands
 
@@ -13,7 +13,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `predev open [<project link or id>]` | Runs a pre.dev project in this folder. With no argument, reopens the folder's project. `--here` uses this folder even if the project is open elsewhere; `--editor` then opens it in Cursor or VS Code |
 | `predev --new`, `-n` | A fresh project for this folder |
 | `predev run "<prompt>"` | One run without the app. See [Run it from a script](/cli/scripts) for flags, output, and exit codes |
-| `predev -p "<prompt>"` | The same run, printing only the answer |
+| `predev -p "<prompt>"` | The same run, printing only the answer as soon as the run ends (sync and commit still finish cleanly before exit) |
 | `predev plan "<idea>"` | Plans the project, no code |
 | `predev build ["<task>"] [--all]` | Builds the next task, the task you name, or every remaining task |
 | `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
@@ -29,12 +29,12 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | --- | --- |
 | `/plan` **web** | Plan mode: messages change the plan and no code runs |
 | `/auto` **web** | Auto mode, the default: the agent answers, builds, or plans first |
-| `/sprint <feature>` **web** | Builds a feature in a new session |
-| `/fork <prompt>` | Starts a prompt in a new session. `/fork cloud <prompt>` starts it in the cloud while this computer keeps going. A message starting with `>>` forks too |
+| `/sprint <feature>` **web** | Starts a sprint for a feature in a new session |
+| `/fork <prompt>` | Opens a new session and sends the prompt as a regular chat message (not a sprint). `/fork cloud <prompt>` starts it in the cloud while this computer keeps going. A message starting with `>>` forks as a chat message too |
 | `/model` **web** | One model for every phase, one per phase, or automatic |
-| `/effort` **web** | Sprint effort: auto, low, medium, or high |
+| `/effort [auto\|low\|medium\|high]` **web** | Sets sprint effort directly, or opens the picker with no argument |
 | `/goal <condition>` | Keeps the agent working until the condition is met |
-| `/loop [interval] <prompt>` | Runs a prompt repeatedly while `predev` is open |
+| `/loop [interval\|cron] <prompt>` | Runs a prompt repeatedly while `predev` is open: an interval (such as `5m`), a 5-field cron expression (such as `*/15 * * * *`), or no schedule for the agent to pick each next run |
 | `/schedule add <when> <prompt>` **web** | Runs a prompt in the cloud at set times |
 | `/review [base]` **web**, `/security-review [base]` **web** | Reviews your changes for bugs or security holes |
 
@@ -45,8 +45,8 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | Command | Does |
 | --- | --- |
 | `/resume [name]` | Switches to another of the project's sessions |
-| `/rename <name>` | Renames the session tab |
-| `/clear` | Clears the visible chat. History is kept |
+| `/rename <name>` | Renames the current session tab (including `main`, updating the tab bar and `/resume`) |
+| `/clear` | Clears the visible chat in the current tab and keeps it cleared. History is kept |
 | `/undo`, `/redo` | Puts the files back to before your last message or sprint, and brings the change back |
 | `/rewind` **web** | Goes back to before an earlier message: the conversation, the files, or both |
 | `/diff` | Your uncommitted changes, or what each message's run changed |
@@ -55,7 +55,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/btw <question>` **web** | A side question that is not added to the session |
 | `/export [file]` **web**, `/copy [N]` **web** | The conversation as text, or one reply to the clipboard |
 | `/monitor` | Processes the agent is watching. `/monitor stop <id\|all>` |
-| `/notify on\|off` | Desktop notifications when a run finishes or the agent asks you something |
+| `/notify on\|off` | Desktop notifications (macOS and Linux; not yet supported on Windows) when a run, sprint, Autopilot run, `/reverse` scan, monitor, or background job completes, or when the agent asks you something |
 
 ## Laptop and cloud
 
@@ -78,7 +78,7 @@ See [sessions](/cli/laptop-and-cloud).
 
 | Command | Does |
 | --- | --- |
-| `/reverse` | Maps an existing codebase into the project's architecture |
+| `/reverse [repo \| stop]` | Maps an existing codebase into the project's architecture. In a multi-repo folder, `/reverse <repo>` registers and syncs that repository; `/reverse stop` stops an in-progress run (both the local scan and its cloud phase) |
 | `/init` | Writes or refreshes `CLAUDE.md` for the repository |
 | `/kanban`, `/roadmap`, `/arch` **web** | Opens the board, the roadmap, or the architecture graph. Esc returns to the chat |
 | `/publish [what changed]`, `/unpublish` | [Publishes](/coding-agent/building/publish) the app, or takes it down |
@@ -119,7 +119,7 @@ Your own slash commands and skills appear in the `/` menu with the built-in ones
 
 | Command | Does |
 | --- | --- |
-| `/balance` **web**, `/usage` **web** | Credits left, and what this project spent them on, turn by turn |
+| `/balance` **web**, `/usage` **web** | Credits left, and what this project spent them on, turn by turn, with plain labels (the session counter stays in sync with the project total) |
 | `/topup`, `/upgrade`, `/autopay` | Opens credits, plans, or auto-recharge in the browser |
 | `/login`, `/logout` | Signs in or switches accounts, or signs this computer out |
 | `/doctor` | Checks the install: version, sign-in, connection, Git, and editor |
@@ -137,13 +137,14 @@ Your own slash commands and skills appear in the `/` menu with the built-in ones
 | `!command` | Runs a shell command here. Its output goes with your next message |
 | `@path` | Attaches a file to your message |
 | Ctrl+R | Searches earlier prompts |
+| Ctrl+E | When the input is empty, opens the newest work summary (its tool calls, then every full card with diffs and output, then closes). While typing, moves the cursor to the end of the line |
 | Ctrl+G | Writes the message in your `$EDITOR` |
 | Ctrl+V | Pastes an image |
-| Esc | Stops the running agent, or cancels |
-| Ctrl+T, Ctrl+X | New session tab, close a session tab (merge or discard) |
+| Esc | Stops the running agent, an in-flight session move (`/local`, `/cloud`) and its app data transfer, a followed `/publish`, or a `/reverse` scan (or its cloud phase when its progress row is at the bottom of an empty prompt). When a cloud run is in flight at launch, requests a step-boundary takeover (press again to cancel) |
+| Ctrl+T, Ctrl+X | New empty session tab (next message runs as chat, not a sprint), close a session tab (merge or discard) |
 | Ctrl+N, Ctrl+P | Next or previous session tab |
 | Shift+Tab | Cycles views: chat, board, roadmap, architecture |
-| Ctrl+C | During a run, stops it; press again within 2 seconds to quit. Otherwise clears what you typed, or quits when nothing is typed |
+| Ctrl+C | During a run or session move, stops it; press again within 2 seconds to quit. Otherwise clears what you typed, or quits when nothing is typed |
 
 ## Environment variables
 
