@@ -19,6 +19,6 @@ curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/bu
 
 The call returns `202` once the build has started. Follow it on [the event stream](/agent-api/events). Check progress with [status](/agent-api/status).
 
-`maxCredits` stops the run once it has spent that many credits on the project. The server checks spending every 15 seconds, so a run can go slightly over the cap before it stops. Limits per account: 20 build-next and 10 build-all calls per minute.
+`maxCredits` is a best-effort cap per server pod that measures project-wide spend across all sessions on the project, not just one session. The server checks spending every 15 seconds, so a run can go slightly over the cap before it stops, and a pod restart resets the in-memory watcher. Limits per account: 20 build-next and 10 build-all calls per minute.
 
 TypeScript: `client.agent.buildNext(projectId)` / `buildAll(projectId)`. Python: `client.agent.build_next(project_id)` / `build_all(project_id)`.

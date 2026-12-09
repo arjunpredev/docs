@@ -34,7 +34,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/model` **web** | One model for every phase, one per phase, or automatic |
 | `/effort [auto\|low\|medium\|high]` **web** | Sets sprint effort directly, or opens the picker with no argument |
 | `/goal <condition>` | Keeps the agent working until the condition is met |
-| `/loop [interval] <prompt>` | Runs a prompt repeatedly while `predev` is open |
+| `/loop [interval\|cron] <prompt>` | Runs a prompt repeatedly while `predev` is open: an interval (such as `5m`), a 5-field cron expression (such as `*/15 * * * *`), or no schedule for the agent to pick each next run |
 | `/schedule add <when> <prompt>` **web** | Runs a prompt in the cloud at set times |
 | `/review [base]` **web**, `/security-review [base]` **web** | Reviews your changes for bugs or security holes |
 
@@ -55,7 +55,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/btw <question>` **web** | A side question that is not added to the session |
 | `/export [file]` **web**, `/copy [N]` **web** | The conversation as text, or one reply to the clipboard |
 | `/monitor` | Processes the agent is watching. `/monitor stop <id\|all>` |
-| `/notify on\|off` | Desktop notifications when a run finishes or the agent asks you something |
+| `/notify on\|off` | Desktop notifications (macOS and Linux; not yet supported on Windows) when a run, sprint, Autopilot run, `/reverse` scan, monitor, or background job completes, or when the agent asks you something |
 
 ## Laptop and cloud
 

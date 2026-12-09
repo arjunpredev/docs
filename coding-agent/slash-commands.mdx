@@ -3,7 +3,7 @@ title: "Slash commands"
 description: "Every slash command, and whether it works in the web composer, the CLI, or both."
 ---
 
-Type `/` in the web composer or the CLI to open the command menu. Your own commands and skills appear in it too.
+Type `/` in the web composer or the CLI to open the command menu. Your own skills appear in it too; custom repository commands from `.claude/commands` and `.predev/commands` appear in the CLI command menu only (not the web composer).
 
 ## Build
 
@@ -16,7 +16,7 @@ Type `/` in the web composer or the CLI to open the command menu. Your own comma
 | `/model` | Choose a model for everything or per phase | yes | yes |
 | `/effort [level]` | Sprint effort: `auto`, `low`, `medium`, or `high` (or open the picker) | yes | yes |
 | `/goal <condition>` | Keep working until the condition is met |  | yes |
-| `/loop [interval] <prompt>` | Run a prompt repeatedly while `predev` is open |  | yes |
+| `/loop [interval\|cron] <prompt>` | Run a prompt repeatedly while `predev` is open (interval, 5-field cron, or agent-chosen) |  | yes |
 | `/schedule add <when> <prompt>` | Run a prompt in the cloud at set times | yes | yes |
 | `/review [base]` | Review your changes for bugs | yes | yes |
 | `/security-review [base]` | Review your changes for security holes | yes | yes |
@@ -37,7 +37,7 @@ Type `/` in the web composer or the CLI to open the command menu. Your own comma
 | `/rename <name>` | Rename the current session tab (including `main`) |  | yes |
 | `/clear` | Clear the visible chat in the current tab |  | yes |
 | `/monitor` | Processes the agent is watching |  | yes |
-| `/notify on\|off` | Desktop notifications |  | yes |
+| `/notify on\|off` | Desktop notifications (macOS and Linux; not yet supported on Windows) |  | yes |
 
 ## Local and cloud
 

@@ -32,7 +32,7 @@ A hook is a shell command pre.dev runs at a point in a run.
 
 | Event | Fires | Exit code 2 |
 | --- | --- | --- |
-| `SessionStart` | When a session starts | |
+| `SessionStart` | When a session starts (interactive CLI only) | |
 | `UserPromptSubmit` | When you send a message | Drops the message |
 | `PreToolUse` | Before a tool runs | Blocks the call; the agent sees stderr |
 | `PostToolUse` | After a tool runs | Sends stderr to the agent with the result |
@@ -48,7 +48,7 @@ Each command gets Claude Code's JSON on standard input and `CLAUDE_PROJECT_DIR` 
 | `~/.predev/commands`, `~/.claude/commands`, and the project's `.predev/commands` and `.claude/commands` | `/name`. A file in a subfolder is namespaced: `commands/frontend/component.md` is `/frontend:component` |
 | `~/.claude/skills/<name>/SKILL.md`, and the project's `.predev/skills`, `.claude/skills`, `.agents/skills` | `/name` |
 
-Typing `/name args` sends the file's instructions as your message, with `$ARGUMENTS`, `$1`-style placeholders, and `${CLAUDE_PROJECT_DIR}` filled in. A built-in command of the same name wins; `/doctor` lists the ones it hides.
+Typing `/name args` sends the file's instructions as your message, with `$ARGUMENTS`, `$1`-style placeholders, and `${CLAUDE_PROJECT_DIR}` filled in. Custom slash commands run in the interactive CLI app (not the web composer or scripted runs). A built-in command of the same name wins; `/doctor` lists the ones it hides.
 
 ## Skills and MCP servers
 
@@ -68,4 +68,4 @@ See [Memory](/coding-agent/memory#import-and-export).
 
 ## Notifications
 
-`/notify on` sends a desktop notification when a run finishes, the agent asks you something, credits run out, a loop runs, a teammate sends a request, or a session moves.
+`/notify on` sends a desktop notification when a run, sprint, Autopilot run, `/reverse` scan, monitor, or background job finishes, or when the agent asks you something, credits run out, a loop runs, a teammate sends a request, or a session moves. Desktop notifications work on macOS and Linux; Windows desktop notifications are not supported yet.

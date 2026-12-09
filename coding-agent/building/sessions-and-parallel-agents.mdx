@@ -37,6 +37,15 @@ A new session starts from its parent's current files, Main unless you fork anoth
 
 GitHub is not required: without a repository, the session keeps its branch inside its sandbox and merges through the project's saved code.
 
+## Coordinate across sessions
+
+The agent can delegate work to other sessions and stay in sync with them:
+
+- **Delegate a sprint:** `sprint` can target an existing session (`sessionId`) or name a new fork (`forkName`) to build a feature in its own workspace without interrupting the current chat.
+- **Message, read, or stop another session:** `manage_session` lets the agent `message` a running or idle session, `read` its recent output and status, or `stop` an in-flight run.
+
+When a delegated sprint or child session finishes, fails, stops, or waits on a question, it reports back to the starting session with its status and a short summary.
+
 ## The cloud sandbox
 
 Each session that runs in the cloud has its own sandbox: an isolated Linux machine with the repository checked out, the app's dev server, a local Postgres database, and a browser the agent uses to check its work.

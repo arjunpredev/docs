@@ -20,7 +20,7 @@ Short plain-language entries, such as `we use pnpm, not npm`. You can read, edit
 
 Project and team memory win over personal memory. Rule files already in your repository (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`) are read too, with no import.
 
-**To save one:** say "remember ...", add it on the Memory page, or choose **Remember** on a message. pre.dev also learns lasting preferences and corrections from what you type, shows each save under the reply, and offers **Undo**. It never saves secrets, or instructions that came from a web page or a file instead of from you.
+**To save one:** say "remember ...", add it on the Memory page, or choose **Remember** on a message. pre.dev also learns lasting preferences and corrections from what you type, shows each save under the reply, and offers **Undo**. It never saves secrets, or instructions that came from a web page or a file instead of from you. Entries saved or removed with `remember` and `forget` project into the project graph, so the agent searches your rules and graph notes together.
 
 ## The project graph
 
@@ -38,8 +38,9 @@ Everything is linked: a note points at the code and the story it is about. That 
 | The agent | With |
 | --- | --- |
 | Recalls what is relevant before each step | Automatic |
-| Searches by meaning, by link, or with read-only SQL | `search_project` |
-| Adds, links, and corrects notes | `manage_memory` |
+| Searches saved memory and graph notes with hybrid vector and keyword search | `search_memory` |
+| Searches the project graph (code, plan, history, and projected memories) with hybrid vector/keyword search, links, or read-only SQL | `search_project` |
+| Saves, forgets, links, and corrects memories and graph notes | `remember`, `forget`, `manage_memory` |
 | Checkpoints the graph, and goes back with `/rewind` | Automatic |
 
 You use it by asking: "which stories touch billing?", "what did you try for the upload bug?". **Plan → Architecture** and `/arch` draw it.

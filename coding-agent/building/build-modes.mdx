@@ -26,7 +26,7 @@ A sprint builds one feature from start to finish.
 | **Next task** on the roadmap, or `predev build` | The next task in the [plan](/coding-agent/building/progress-tracking) |
 | **Autopilot**, or `predev build --all` | Every remaining task, one after another, until the plan is built, credits run out, or you stop it |
 
-For a small change, skip the sprint and say what you want in the chat.
+For a small change, skip the sprint and say what you want in the chat. The agent can also delegate a sprint to another session (`sessionId`) or a named fork (`forkName`) and coordinate across sessions with `manage_session`; see [coordinate across sessions](/coding-agent/building/sessions-and-parallel-agents#coordinate-across-sessions).
 
 ## Models and effort
 
@@ -83,17 +83,21 @@ Sub-agents started in the background on your computer run detached so your sessi
 - **Sprints and started sessions report back.** When a sprint or a run in a session this session started finishes, fails, stops, or waits on a question, it sends a notice back to the starting session with its status and a short summary, waking the starting session if it is idle.
 - **In the chat.** On the web and in the CLI, running background jobs stay visible with their job ID (`in the background (bg_1)`) and an `N in the background` marker on the work fold, then update with how they ended and how long they ran (`finished`, `failed`, or `stopped`).
 
-## Keep the agent working
+## Automation and scheduling
 
-These run without you typing each message. All three need a plan with auto-recharge on, and each has a credit budget.
+These keep the agent working without you typing each message. `/goal`, `/loop`, `/schedule`, and Monitor start runs on their own, so they need a plan with auto-recharge on.
 
-| Command | What it does | Defaults |
-| --- | --- | --- |
-| `/goal <condition>` | Keeps working until the condition is met. A judge checks after each step | 25 steps, 10 credits. `--max-credits N` changes the budget |
-| `/loop [interval] <prompt>` | Runs the prompt again and again while `predev` is open. Without an interval, the agent picks each next time | 10 credits per loop, 1 minute minimum, ends after 7 days |
-| `/schedule add <when> <prompt>` | Runs the prompt in the cloud at set times, also while `predev` is closed: `every 2h`, `daily 9am`, `weekdays 9am`, or a cron line | At least an hour apart. Each run is billed like a message |
+| Feature | Runs where | Trigger | Best for | Limits & defaults |
+| --- | --- | --- | --- | --- |
+| `/loop [interval\|cron] <prompt>` | CLI (while `predev` is open) | Interval (such as `5m`), 5-field cron (such as `*/15 * * * *`), or agent-chosen cadence | Polling PRs, builds, or local status while you work | 10 credits per loop, 1 minute minimum, ends after 7 days |
+| `/schedule add <when> <prompt>` | Cloud (also while `predev` is closed) | `every 2h`, `daily 9am`, `weekdays 9am`, or a 5-field cron line | Recurring checks, reports, or maintenance on a fixed schedule | At least 1 hour apart; each run billed like a message |
+| `/goal <condition>` | CLI | Runs until a judge confirms the condition is met | Grinding through a concrete target (such as "all tests pass") | 25 steps, 10 credits (`--max-credits N` changes the cap) |
+| **Monitor** (`/monitor`) | CLI or Cloud | Watches a long-running process and wakes the agent on matching events | Reacting to logs, deploys, builds, or webhooks | Started by the agent; list or stop with `/monitor` |
+| **Autopilot** (`predev build --all`) | Web or CLI | Works through every remaining roadmap task one after another | Building an entire planned roadmap end to end | Stops when the plan finishes, credits run out, or you stop it |
 
-`/goal`, `/loop`, and `/schedule` with no arguments list what is running. `/goal stop`, `/loop stop <id>`, and `/schedule rm <id>` end them.
+`/goal`, `/loop`, `/schedule`, and `/monitor` with no arguments list what is running. `/goal stop`, `/loop stop <id>`, `/schedule rm <id>`, and `/monitor stop <id|all>` stop them.
+
+- **Desktop notifications.** In the CLI, `/notify on` sends a desktop notification when a run, sprint, Autopilot run, `/reverse` scan, monitor, or background job completes, or when the agent asks a question, credits run out, a loop fires, a teammate sends a request, or a session moves. Supported on macOS and Linux (Windows desktop notifications are not supported yet).
 
 ## Steer a long session
 
@@ -105,7 +109,7 @@ These run without you typing each message. All three need a plan with auto-recha
 | `/compact [what to keep]` | Condenses the older conversation now. pre.dev also does this on its own when a session grows long |
 | `/rewind` | Goes back to before an earlier message: the conversation, the files, or both. On the web, the conversation |
 | `/undo`, `/redo` (CLI) | Puts the files back to before your last message or sprint, and brings the change back |
-| `/review`, `/security-review` (CLI) | Read-only review of your changes for bugs or security holes: a ranked list with file and line. Shows a cost estimate first |
+| `/review`, `/security-review` (CLI & Web) | Read-only review of your changes for bugs or security holes: a ranked list with file and line. Shows a cost estimate first |
 
 ## Make it yours
 

@@ -15,11 +15,13 @@ curl --fail-with-body -N "https://api.pre.dev/agent/projects/$PROJECT_ID/events"
 | --- | --- | --- |
 | `cursor` | `{ cursor }`, also sent as the SSE `id` | On connect, and after each finished message or run |
 | `status` | `{ state: "running" \| "idle", agentStatus, runTitle }` | On connect, and whenever the agent's status changes |
-| `message.delta` | `{ messageId, delta }` | The agent writes text |
-| `message` | `{ messageId, role, content, completed, replayed? }` | A message is finished, or replayed from a cursor |
+| `message.delta` | `{ messageId, delta, subAgentId? }` | The agent or a sub-agent writes text |
+| `message` | `{ messageId, role, content, completed, replayed?, subAgentId? }` | A message is finished, or replayed from a cursor |
 | `tool` | `{ messageId, tool, toolId, text, completed }` | The agent uses a tool |
 | `done` | `{ state: "idle" }` | A run that was running has ended |
 | `error` | `{ error, code }` | The stream cannot start or continue |
+
+Messages from sub-agents include `subAgentId` on `message` and `message.delta` events. Clarifying questions (`ask_question`), background-job updates, and sprint-phase transitions are not emitted as separate SSE event types yet — they surface through `message`, `tool`, and `status` events.
 
 Lines starting with `:` are heartbeats, sent every 15 seconds. They are not events. The stream stays open across runs, so close it when you are finished.
 
