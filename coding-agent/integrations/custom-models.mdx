@@ -1,0 +1,167 @@
+---
+title: "Custom models"
+description: "Bring your own OpenAI- or Anthropic-compatible model endpoints across the web app, CLI, AI Gateway, and Agent API with zero model credits billed."
+---
+
+Bring your own model (BYO) endpoints let you run the pre.dev Coding Agent, CLI, and AI Gateway against any OpenAI-compatible or Anthropic-compatible inference server — including self-hosted vLLM, Ollama, LM Studio, LiteLLM, corporate gateways, or third-party providers.
+
+## What is supported
+
+- **Protocols**: OpenAI-compatible (`/v1/chat/completions`) and Anthropic-compatible (`/v1/messages`).
+- **Zero pre.dev model credits**: turns, sprints, and AI Gateway requests routed to a custom endpoint charge `0` pre.dev model credits.
+- **No silent fallback**: if your endpoint is unreachable, times out, or rejects authentication, pre.dev surfaces the error directly and never silently falls back to a hosted model or bills credits.
+- **Encrypted secrets at rest**: API keys and custom headers are encrypted before storage and never returned in plaintext (only masked key hints and header names are displayed).
+- **SSRF-pinned HTTPS for cloud traffic**: cloud-routed endpoints require public `https://` URLs. Outbound requests pin DNS resolution to public IPs and block loopback, private/link-local ranges, cloud metadata hosts, and redirects.
+
+| Property | Details |
+| --- | --- |
+| Protocols | `openai` (`/v1/chat/completions`), `anthropic` (`/v1/messages`) |
+| Slug format | Lowercase letters, digits, hyphens, or underscores (`2–48` chars), e.g. `deepseek-v3` |
+| Limit | Up to 25 saved endpoints per workspace |
+| Billing | `0` pre.dev model credits |
+
+## Web setup
+
+1. **Workspace or organization scope**: open [Integrations → Models](https://pre.dev/projects/integrations?tab=models) to add endpoints available across your personal or team workspace.
+2. **Project overrides**: inside a project, open **Project setup** (`+` menu in the composer or `/integrations`) → **Models** to add a project-scoped endpoint. A project endpoint overrides a workspace endpoint with the same slug.
+3. Click **Add model** and enter:
+   - **Name** and **Slug** (used as `custom/<slug>` in AI Gateway and `custom::<slug>` in the Agent API)
+   - **Protocol** (`OpenAI` or `Anthropic`)
+   - **Base URL** (e.g. `https://api.together.xyz/v1` or `https://llm.corp.example`)
+   - **Model ID** sent to the upstream server (e.g. `deepseek-ai/DeepSeek-V3`)
+   - Optional **API Key** and **Custom headers** (encrypted at rest)
+4. Click **Test** on the saved card to verify reachability, latency, and model discovery.
+5. Open the model picker in chat and select your endpoint under **Custom Endpoints** (`BYO · 0 cr`).
+
+## CLI and local models
+
+Manage and select custom endpoints directly from the pre.dev CLI:
+
+| Command | Does |
+| --- | --- |
+| `/model` | Opens the interactive model picker (hosted models and custom endpoints) |
+| `/model add <slug> --url <base-url> --model <model-id> [flags]` | Adds an endpoint. Optional flags: `--protocol openai\|anthropic`, `--key-env <VAR>`, `--name "<Label>"`, `--local` |
+| `/model list` | Lists workspace endpoints and local device endpoints, marking the active model |
+| `/model test <slug>` | Probes connectivity and latency for a workspace or local endpoint |
+| `/model use <slug\|default>` | Switches the session to `custom::<slug>` (or `custom-local::<slug>`), or back to `default` |
+| `/model remove <slug>` | Removes a saved endpoint |
+
+Raw API keys are rejected on the command line (`--key` and `--api-key` are blocked). Export the key in your shell and pass `--key-env <VAR>`, or store it in [Integrations → Models](https://pre.dev/projects/integrations?tab=models).
+
+### Local models (Ollama, LM Studio, local vLLM)
+
+Loopback URLs (`http://localhost:...`, `http://127.0.0.1:...`, `http://[::1]:...`) or endpoints added with `--local` are stored locally in `~/.predev/models.json` with `0600` permissions. The CLI calls them directly from your machine without exposing localhost to the cloud:
+
+```text
+/model add local-qwen --url http://localhost:11434/v1 --model qwen3:32b
+/model test local-qwen
+/model use local-qwen
+```
+
+For a remote provider using an environment variable for the key:
+
+```text
+/model add corp-claude --url https://llm.corp.example --model claude-sonnet-4-5 --protocol anthropic --key-env CORP_LLM_KEY
+/model use corp-claude
+```
+
+## Agent setup
+
+You can ask the Coding Agent directly in chat or the CLI to list, add, test, pin, or delete custom endpoints:
+
+> *"Add my local Ollama endpoint at `http://localhost:11434/v1` with `qwen3:32b` and use it for coding."*
+
+For security, the agent never accepts raw API keys or secret headers in chat. Pass an environment variable name (`--key-env`) or add credentials in **Integrations → Models** on the web.
+
+## AI Gateway (`/v1`)
+
+Any enabled workspace endpoint can be called through the [AI Gateway](/ai-gateway/overview) using `model: "custom/<slug>"` on `/v1/chat/completions` (OpenAI-compatible) or `/v1/messages` (Anthropic-compatible). Requests incur `0` pre.dev credits and never fall back to hosted models.
+
+```bash
+curl --fail-with-body https://api.pre.dev/v1/chat/completions \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "custom/deepseek-v3",
+    "messages": [
+      { "role": "user", "content": "Write a haiku about local inference." }
+    ]
+  }'
+```
+
+Enabled custom endpoints are also merged automatically into [`GET /v1/models`](/ai-gateway/api/models) under their `custom/<slug>` id with `0` credit pricing.
+
+## Agent API and SDKs
+
+Manage workspace endpoints over REST or with the official TypeScript and Python SDKs (`predev-api` `v1.4.0+`):
+
+| Method & Path | Does |
+| --- | --- |
+| `GET /agent/models` | List endpoints (optional `?projectId=<id>` to include project overrides) |
+| `POST /agent/models` | Create an endpoint (`name`, `baseUrl`, `modelId`, optional `slug`, `protocol`, `apiKey`, `headers`, `projectId`) |
+| `PATCH /agent/models/:id` | Update fields, rotate/clear keys, or toggle `enabled` |
+| `DELETE /agent/models/:id` | Delete an endpoint |
+| `POST /agent/models/:id/test` | Probe connectivity, latency, and discovered models |
+
+To run a build with a custom endpoint, pass `model: "custom::<slug>"` to [`POST /agent/projects/:id/build`](/agent-api/build) (or [`POST /agent/projects/:id/messages`](/agent-api/send-message)):
+
+<CodeGroup>
+```typescript Node.js (v1.4.0+)
+import { PredevAPI } from 'predev-api';
+
+const client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });
+
+// Create and test a custom model endpoint
+const { model } = await client.agent.models.create({
+  name: 'DeepSeek V3 (Together)',
+  slug: 'deepseek-v3',
+  protocol: 'openai',
+  baseUrl: 'https://api.together.xyz/v1',
+  modelId: 'deepseek-ai/DeepSeek-V3',
+  apiKey: process.env.TOGETHER_API_KEY,
+});
+
+const probe = await client.agent.models.test(model.id);
+console.log(probe.ok, probe.latencyMs);
+
+// List, update, or delete
+const { models } = await client.agent.models.list();
+await client.agent.models.update(model.id, { enabled: true });
+
+// Run a build on the custom endpoint (0 model credits)
+await client.agent.buildNext(projectId, { model: `custom::${model.slug}` });
+
+// Remove when no longer needed
+await client.agent.models.delete(model.id);
+```
+```python Python (v1.4.0+)
+import os
+from predev_api import PredevAPI
+
+client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
+
+# Create and test a custom model endpoint
+created = client.agent.models.create(
+    "DeepSeek V3 (Together)",
+    "https://api.together.xyz/v1",
+    "deepseek-ai/DeepSeek-V3",
+    slug="deepseek-v3",
+    protocol="openai",
+    api_key=os.environ["TOGETHER_API_KEY"],
+)
+model = created["model"]
+
+probe = client.agent.models.test(model["id"])
+print(probe["ok"], probe["latencyMs"])
+
+# List, update, or delete
+endpoints = client.agent.models.list()["models"]
+client.agent.models.update(model["id"], enabled=True)
+
+# Run a build on the custom endpoint (0 model credits)
+client.agent.build_next(project_id, model=f"custom::{model['slug']}")
+
+# Remove when no longer needed
+client.agent.models.delete(model["id"])
+```
+</CodeGroup>

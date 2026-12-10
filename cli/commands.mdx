@@ -33,7 +33,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/auto` **web** | Auto mode, the default: the agent answers, builds, or plans first |
 | `/sprint <feature>` **web** | Starts a sprint for a feature in a new session |
 | `/fork <prompt>` | Opens a new session and sends the prompt as a regular chat message (not a sprint). `/fork cloud <prompt>` starts it in the cloud while this computer keeps going. A message starting with `>>` forks as a chat message too |
-| `/model` **web** | One model for every phase, one per phase, or automatic |
+| `/model` **web** | Opens the model picker (one model for every phase, one per phase, automatic, or custom endpoints). In the CLI, also accepts `list`, `add <slug> --url <url> --model <id>`, `test <slug>`, `use <slug\|default>`, and `remove <slug>` — see [Custom models](/coding-agent/integrations/custom-models) |
 | `/effort [auto\|low\|medium\|high]` **web** | Sets sprint effort directly, or opens the picker with no argument |
 | `/goal <condition>` | Keeps the agent working until the condition is met |
 | `/loop [interval\|cron] <prompt>` | Runs a prompt repeatedly while `predev` is open: an interval (such as `5m`), a 5-field cron expression (such as `*/15 * * * *`), or no schedule for the agent to pick each next run |
