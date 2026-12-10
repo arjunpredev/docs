@@ -9,6 +9,25 @@ to get notified on every SDK bump.
 
 ## 2026-12-10
 
+### Bring your own model endpoints
+
+- **Custom endpoints across Web, CLI, AI Gateway, and SDKs (`predev-api` 1.4.0).** Configure OpenAI-compatible (`/v1/chat/completions`) and Anthropic-compatible (`/v1/messages`) endpoints in the new **Models** tab (shared across Workspace Settings and the Project Config `+` menu) and pick them from the **Custom Endpoints** (`BYO · 0 cr`) group in the model picker — billed at 0 pre.dev model credits, with encrypted keys at rest, SSRF-pinned HTTPS, and no silent fallback to hosted models.
+- **CLI and local inference.** Manage custom endpoints with `/model add|list|use|test|remove` or `predev models …`. Local models (Ollama, LM Studio, or local vLLM on `localhost`) stay in `~/.predev/models.json` (`0600` permissions) and run directly from your computer without exposing localhost to the cloud.
+- **AI Gateway, in-chat setup, and API/SDK control.** Route `custom/<slug>` through the [AI Gateway](/ai-gateway/overview) `/v1` (`GET /v1/models` merges your enabled custom endpoints), ask the agent to set up endpoints directly in chat, or manage them programmatically via `/agent/models` and **`predev-api` 1.4.0** (`client.agent.models` plus the `model` option on build calls in Node and Python). See [custom models](/coding-agent/integrations/custom-models).
+
+### CLI parity, automation, and performance
+
+- **Full CLI ↔ API parity.** The standalone `predev` CLI now exposes every Agent API operation from the shell — all with `--json`, `--project`, and `--help`: `predev models`, `predev command` (`cmd`), `predev stop`, `predev sprints`, `predev todos`, `predev answer`, `predev webhooks`, `predev events`, `predev schedule`, `predev sessions`, and `predev plan --show`, plus `--effort`, `--model`, and `--session` on `predev build`. See [CLI commands](/cli/commands) and [scripts and CI](/cli/scripts).
+- **Agent-driven scheduling and automation.** Ask the agent in chat to create, list, pause, resume, or remove recurring cloud `/schedule` runs (Web and CLI) or start and stop local CLI `/loop` and `/goal` runs — gated by plan and auto-recharge checks and protected against recursive scheduling from unattended runs. See [automation and scheduling](/coding-agent/building/build-modes#automation-and-scheduling).
+- **Auto-backgrounding programmatic runs and pre-warmed execution.** `execute_program` automatically moves long-running scripts (>5 s) into the background (`bg_N`) with live intermediate `console.log` streaming via `get_task_output`, reactive wakeup on completion, and a pre-warmed isolated runtime for near-instant startup.
+- **Faster CLI startup, lower memory, and leaner streaming.** Trimmed the standalone CLI bundle by 68% (-11.3 MB compiled binary), doubled `--version`, `--help`, and subcommand launch speed (~87 ms), and mounted the interactive prompt optimistically on Frame 1 while hydrating in the background. Switched live streaming to delta-only frames, isolated live tail rendering on the web, lazy-loaded per-language syntax highlighting in the TUI, and bounded long-running server caches and async compression for steadier latency.
+
+### Cross-surface reliability, parallel sprints, and security
+
+- **Cross-surface handoff and `/cloud` without synced files.** Unfocused CLI tabs now pick up incoming web messages immediately, and web chats offer a one-click **Run in the cloud instead** recovery if your computer does not respond within 12 seconds. `/cloud` and `/fork cloud` now also work in folders with no synced files (cloud agent and cloud workspace, with zero accidental top-level upload). See [laptop and cloud](/cli/laptop-and-cloud).
+- **Parallel sprint isolation.** Hardened parallel sprints running across the CLI, Web, and Mac + Web at the same time: fixed worktree write guards, per-session abort, title, resume, and banner isolation, Stop task cleanup with no duplicate replies, `medium` effort turn-1 task checklists, roadmap `Verified` status and completion sync, and architecture diagram idle handoff.
+- **Security and reliability hardening.** Tightened tenant authorization across RPC, session, webhook, and MCP routes, added DNS-pinned outbound webhook and custom-model SSRF checks, enforced fail-closed secret decryption, and strengthened markdown sanitization and sandbox isolation.
+
 ### Agent API, Outbound Webhooks, MCP, and SDKs
 
 - **Expanded Agent REST API.** Added endpoints for [sessions](/agent-api/sessions) (`GET/POST .../sessions`, `merge`, `DELETE`), [sprints, todos, and answering questions](/agent-api/workflow), [schedules](/agent-api/schedules), and [safe slash commands](/agent-api/commands) (`compact`, `context`, `btw`, `review`, `security-review`). `POST /agent/projects/{id}/messages` now treats `mode` and `model` as per-request overrides without changing project defaults, and `POST /agent/projects/{id}/build` accepts `effort` (`auto`, `low`, `medium`, `high`) with durably persisted `maxCredits` caps that survive server restarts.
