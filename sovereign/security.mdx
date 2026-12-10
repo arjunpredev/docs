@@ -22,7 +22,7 @@ Every Sovereign deployment activates with a cryptographically signed **Ed25519 l
 - **Fail-closed verification**: if the license file is missing, tampered with, malformed, or past its expiration timestamp, the gateway refuses to start Sovereign endpoints rather than degrading silently.
 - **Zero phone-home**: license verification never issues a network request, allowing indefinite disconnected operation in air-gapped networks.
 - **Signed entitlements**: the payload encodes your organization identifier, deployment tier (`sovereign-vpc` or `sovereign-airgap`), seat allowance, and expiration timestamp.
-- **Predictable rotation**: Sovereign VPC uses 35-day rolling offline licenses refreshed from **Team Settings → Sovereign**, while Sovereign Air-Gap issues annual offline licenses. See [License renewal](/sovereign/troubleshooting#license-renewal-workflow).
+- **Predictable rotation**: Sovereign VPC uses 35-day rolling offline licenses refreshed from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1), while Sovereign Air-Gap issues annual offline licenses. See [License renewal](/sovereign/troubleshooting#license-renewal-workflow).
 
 ## Private-host allowlisting and SSRF protection
 
