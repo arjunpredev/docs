@@ -1,0 +1,321 @@
+---
+title: "Sovereign deployment"
+description: "Run the entire pre.dev stack — Web app, CLI, API, SDKs, agent runtime, storage, and models — inside your own VPC or air-gapped network with zero external egress."
+---
+
+**pre.dev Sovereign** deploys the complete pre.dev platform — web application, CLI, REST API, SDKs, coding agent runtime, databases, object storage, and model routing — inside your own private VPC, on-premises data center, or fully air-gapped network.
+
+No source code, prompts, project memory, artifacts, or telemetry ever leave your network boundary.
+
+| Capability | pre.dev Cloud | Cloud + [BYO Models](/coding-agent/integrations/custom-models) | Sovereign (VPC / On-Prem / Air-Gap) |
+| --- | --- | --- | --- |
+| Code & repositories | pre.dev Cloud sandboxes | pre.dev Cloud sandboxes | Your VPC or air-gapped network |
+| Prompts & sessions | pre.dev Cloud | pre.dev Cloud | Your VPC / MongoDB |
+| Workspace & project memory | pre.dev Cloud | pre.dev Cloud | Your VPC / MongoDB |
+| Object & artifact storage | pre.dev Cloud | pre.dev Cloud | Your S3, MinIO, or GCS bucket |
+| Model inference | pre.dev hosted models | Your model endpoints (`0` model credits) | Your internal model endpoints |
+| External egress & telemetry | Standard cloud | Cloud + outbound to your model URL | Zero external egress (`PREDEV_SOVEREIGN=1`) |
+| Licensing & billing | Usage credits | Platform plan + `0` model credits | Sovereign VPC ($999/mo self-serve) or Air-Gap Enterprise (custom annual) |
+
+<CallToAction
+  title="Deploy pre.dev in your VPC or air-gapped environment"
+  cta="Book a call"
+  href="https://calendly.com/pre_dev/book-a-consultation"
+>
+  Walk through reference architectures, security controls, and offline licensing with our engineering team.
+</CallToAction>
+
+## Pricing and licensing
+
+pre.dev Sovereign is available in two deployment tiers:
+
+| Tier | Pricing | Activation | Included |
+| --- | --- | --- | --- |
+| **Sovereign VPC** *(Self-Serve Add-On)* | **$999 / month** (includes up to 10 seats) + **$99 / additional seat / month** | Instant activation via Stripe from **Team Settings → Sovereign** | 35-day rolling Ed25519-signed offline license (`pdl_v1…`), private container registry access, and a 1-line install command |
+| **Sovereign Air-Gap & Confidential Enclave** *(Enterprise Contract)* | Custom annual contract (invoiced, admin-enabled) | Provisioned with our engineering team | Downloadable signed offline `.tar.gz` bundles, annual offline licenses, Confidential Compute enclave support, and dedicated SLA |
+
+## Architecture and data boundary
+
+A Sovereign deployment runs as a self-contained stack inside your network perimeter. Setting `PREDEV_SOVEREIGN=1` disables all outbound telemetry, hosted billing checks, external model catalog discovery, and public cloud callbacks across every service.
+
+| Component | Role in the stack | Data stored / processed |
+| --- | --- | --- |
+| **Web App & API Gateway** | Serves the web UI, REST API (`/agent/*`, `/v1/*`), SSE streams, authentication, and internal CLI installer | Stateless HTTP/SSE layer; routes requests to internal services |
+| **Agent Runtime** | Runs isolated coding sessions, repository operations, builds, and verification checks | Ephemeral workspace sandboxes inside your cluster |
+| **MongoDB** | Primary application datastore | Projects, sessions, workspace memory, RBAC, and encrypted endpoint keys |
+| **Redis** | Real-time pub/sub and coordination | Event streaming cursors, background job queues, and distributed locks |
+| **S3-compatible storage** | Durable object storage (AWS S3, MinIO, or GCS in S3 mode) | Build artifacts, screenshots, attachments, and exports |
+| **Customer model endpoints** | Inference backend (vLLM, Ollama, LM Studio, Bedrock, Vertex, or internal OpenAI/Anthropic proxies) | Prompts and completions stay strictly inside your VPC |
+
+Because every tier runs inside your infrastructure, your existing VPC routing, firewall rules, private DNS, and SIEM logging govern all traffic without granting inbound or outbound internet access.
+
+## Security, compliance, and offline licensing
+
+### Zero-egress offline licensing
+
+Sovereign deployments are activated with an **Ed25519-signed license file** (`pdl_v1...`) verified completely offline at startup against a bundled public key.
+
+- **No phone-home**: the runtime never contacts a remote license server, allowing indefinite operation in air-gapped environments.
+- **Deterministic entitlements**: the signed payload encodes your organization identifier, deployment tier, seat scope, and expiration timestamp.
+- **Flexible renewal cadence**: **Sovereign VPC** issues a 35-day rolling offline license refreshed from **Team Settings → Sovereign** (or automatically on renewal), while **Sovereign Air-Gap** issues annual offline licenses. Replace the license file on disk (or update the mounted secret) and reload the gateway container — no downtime migration required.
+
+### Network and SSRF controls
+
+By default, outbound HTTP requests from the platform enforce strict SSRF protections against private and link-local IP ranges. In Sovereign mode, you explicitly allowlist internal model servers and proxies using `PREDEV_SOVEREIGN_ALLOWED_HOSTS`:
+
+```bash
+PREDEV_SOVEREIGN_ALLOWED_HOSTS="vllm.internal.yourcompany.com,ollama:11434,10.24.0.0/16"
+```
+
+- **Cloud metadata endpoints stay blocked**: even when internal RFC 1918 ranges are allowlisted, cloud instance metadata addresses (`169.254.169.254`, `169.254.170.2`, `metadata.google.internal`) remain blocked by default.
+- **Private PKI / corporate CAs**: mount your internal root certificate bundle and set `NODE_EXTRA_CA_CERTS` so HTTPS calls to internal model gateways and identity providers verify cleanly.
+
+### Secrets, identity, and Confidential Compute
+
+- **Encryption at rest**: saved model endpoint API keys, custom request headers, and integration credentials are encrypted with **AES-256-GCM** using your cluster-managed `PREDEV_ENCRYPTION_KEY`. Plaintext secrets are never returned by the API or UI after creation.
+- **Enterprise identity**: connect your corporate identity provider via **SAML 2.0** or **OIDC**, or use built-in **local authentication** in fully disconnected environments without an external IdP.
+- **Confidential Compute (optional)**: Sovereign containers support hardware-attested Confidential Compute environments — including **AWS Nitro Enclaves**, **AMD SEV-SNP**, and **Intel TDX** — for memory encryption in use and cryptographic workload attestation.
+
+## Activation and setup
+
+### Prerequisites
+
+| Requirement | Specification |
+| --- | --- |
+| **Orchestration** | Docker Engine + Docker Compose v2, or Kubernetes with Helm (plus your existing reverse proxy or load balancer for TLS termination) |
+| **Datastores** | MongoDB 7+, Redis 7+, and S3-compatible object storage (AWS S3, MinIO, or GCS). Compose includes optional local containers for rapid evaluation |
+| **Model endpoint** | At least one OpenAI-compatible (`/v1/chat/completions`) or Anthropic-compatible (`/v1/messages`) inference endpoint reachable from the cluster |
+| **License file** | Signed Sovereign license file (`predev.lic`, `pdl_v1...`) issued by pre.dev |
+| **Compute** | Minimum 8 vCPU / 32 GB RAM for gateway + runtime (scale runtime nodes with concurrent agent sessions; GPU capacity depends on your model host) |
+
+### Install the stack
+
+Choose the installation path that matches your network policy:
+
+<Tabs>
+  <Tab title="Connected VPC install">
+    Use this path when your VPC can pull signed container images from the release registry during installation while maintaining zero runtime egress.
+
+    <Steps>
+      <Step title="Run the installer with your license file">
+        ```bash
+        chmod +x ./install.sh
+        ./install.sh --license ./predev.lic
+        ```
+
+        The installer verifies your Ed25519 license offline, generates an AES-256-GCM encryption key if none is set, writes `.env` and `docker-compose.yml`, and pulls the pinned container images.
+      </Step>
+      <Step title="Configure your environment variables">
+        Review the generated `.env` file and set `PREDEV_PUBLIC_URL`, your datastore URIs (or keep the bundled MongoDB, Redis, and MinIO services), `PREDEV_SOVEREIGN_ALLOWED_HOSTS`, and your internal model endpoint.
+      </Step>
+      <Step title="Start the stack">
+        ```bash
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="True Air-Gap install">
+    Use this path for completely disconnected networks with no internet or external registry access.
+
+    <Steps>
+      <Step title="Transfer and verify the signed offline bundle">
+        Move `predev-sovereign.tar.gz`, `predev-sovereign.tar.gz.sha256`, `install.sh`, and `predev.lic` into your air-gapped environment through your approved media transfer workflow, then verify the checksum:
+
+        ```bash
+        sha256sum -c predev-sovereign.tar.gz.sha256
+        ```
+      </Step>
+      <Step title="Load images and initialize configuration">
+        ```bash
+        chmod +x ./install.sh
+        ./install.sh --bundle ./predev-sovereign.tar.gz --license ./predev.lic
+        ```
+
+        The installer loads every container image directly from the local archive (or pushes them to your private internal registry with `--registry registry.internal.yourcompany.com`), verifies the offline license, and prepares `.env` and `docker-compose.yml`.
+      </Step>
+      <Step title="Start the stack">
+        ```bash
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+### Core environment configuration
+
+Below is a reference `.env` configuration for a Sovereign deployment:
+
+```bash
+# Enforce Sovereign zero-egress mode
+PREDEV_SOVEREIGN=1
+PREDEV_LICENSE_PATH=/etc/predev/predev.lic
+PREDEV_PUBLIC_URL=https://predev.internal.yourcompany.com
+
+# 64-character hex key for AES-256-GCM encryption at rest
+PREDEV_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+# Explicit allowlist for internal model servers (cloud metadata stays blocked)
+PREDEV_SOVEREIGN_ALLOWED_HOSTS=vllm.internal.yourcompany.com:8000,ollama:11434
+
+# Datastores and object storage
+MONGODB_URI=mongodb://mongodb:27017/predev
+REDIS_URL=redis://redis:6379
+S3_ENDPOINT=http://minio:9000
+S3_BUCKET=predev-artifacts
+S3_FORCE_PATH_STYLE=true
+
+# Optional: corporate root CA bundle for private TLS endpoints
+NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem
+```
+
+### Connecting your models
+
+Configure the default cluster model with environment variables, and optionally add additional team or project endpoints in the web UI.
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `PREDEV_SOVEREIGN_MODEL_URL` | Base URL of your internal inference server or gateway | `http://vllm.internal.yourcompany.com:8000/v1` |
+| `PREDEV_SOVEREIGN_MODEL_ID` | Upstream model identifier expected by the endpoint | `Qwen/Qwen3-Coder-480B-A35B-Instruct` |
+| `PREDEV_SOVEREIGN_MODEL_PROTOCOL` | Wire protocol: `openai` (`/v1/chat/completions`) or `anthropic` (`/v1/messages`) | `openai` |
+| `PREDEV_SOVEREIGN_MODEL_API_KEY` | Optional bearer token or API key for internal gateways | `sk-internal-...` |
+
+<CodeGroup>
+```bash vLLM
+PREDEV_SOVEREIGN_MODEL_URL=http://vllm.internal.yourcompany.com:8000/v1
+PREDEV_SOVEREIGN_MODEL_ID=Qwen/Qwen3-Coder-480B-A35B-Instruct
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=openai
+```
+```bash Ollama
+PREDEV_SOVEREIGN_MODEL_URL=http://ollama:11434/v1
+PREDEV_SOVEREIGN_MODEL_ID=qwen3:32b
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=openai
+```
+```bash Internal Anthropic proxy
+PREDEV_SOVEREIGN_MODEL_URL=https://llm-proxy.internal.yourcompany.com
+PREDEV_SOVEREIGN_MODEL_ID=claude-sonnet-4-5
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=anthropic
+```
+</CodeGroup>
+
+Admins and team members can also register additional internal endpoints (for example, separating fast planning models from heavy coding models) in **Integrations → Models** inside the web app. Saved credentials are encrypted with AES-256-GCM and tested directly against your allowlisted internal hosts. See [Custom models](/coding-agent/integrations/custom-models) for workspace and project-level overrides.
+
+### Onboarding developers (CLI and SDKs)
+
+Once your Sovereign deployment is running, developers connect with the same CLI, REST API, and official SDKs — pointed at your internal URL.
+
+#### CLI
+
+Your Sovereign instance serves a pre-configured CLI installer script that pins the CLI to your internal domain automatically:
+
+```bash
+curl -fsSL https://predev.internal.yourcompany.com/install-cli.sh | sh
+```
+
+For CI pipelines or developers who already have the CLI installed, override the target host with `PREDEV_API_URL`:
+
+```bash
+export PREDEV_API_URL="https://predev.internal.yourcompany.com"
+export PREDEV_API_KEY="pdk_your_internal_key"
+predev run "Add integration tests for the payments webhook handler"
+```
+
+#### Node.js and Python SDKs (`predev-api`)
+
+Pass your internal Sovereign URL via `baseUrl` (TypeScript) or `base_url` (Python) when initializing `PredevAPI`:
+
+<CodeGroup>
+```typescript TypeScript
+import { PredevAPI } from 'predev-api';
+
+const client = new PredevAPI({
+  apiKey: process.env.PREDEV_API_KEY!,
+  baseUrl: 'https://predev.internal.yourcompany.com',
+});
+
+const project = await client.agent.createProject({
+  prompt: 'Add audit logging to the billing service',
+  mode: 'plan',
+});
+console.log(project.projectId);
+```
+```python Python
+import os
+from predev_api import PredevAPI
+
+client = PredevAPI(
+    api_key=os.environ["PREDEV_API_KEY"],
+    base_url="https://predev.internal.yourcompany.com",
+)
+
+project = client.agent.create_project(
+    "Add audit logging to the billing service",
+    mode="plan",
+)
+print(project["projectId"])
+```
+</CodeGroup>
+
+See the [SDKs overview](/architect-agent/sdks/overview) for streaming, sessions, webhooks, and error handling.
+
+## Verification and troubleshooting
+
+### Verify health and offline license status
+
+After starting the stack, confirm service readiness and offline license verification:
+
+```bash
+# 1. Confirm gateway, MongoDB, Redis, and object storage health
+curl -fsS https://predev.internal.yourcompany.com/health
+
+# 2. Confirm Sovereign mode, offline license validity, and model endpoint status
+curl -fsS https://predev.internal.yourcompany.com/sovereign/status
+```
+
+A healthy `GET /sovereign/status` response confirms zero-egress mode is active and the Ed25519 license verified offline:
+
+```json
+{
+  "sovereign": true,
+  "telemetry": "disabled",
+  "license": {
+    "valid": true,
+    "format": "pdl_v1",
+    "organization": "acme-corp",
+    "tier": "enterprise-sovereign",
+    "expiresAt": "2027-06-30T00:00:00Z"
+  },
+  "model": {
+    "configured": true,
+    "protocol": "openai",
+    "reachable": true
+  }
+}
+```
+
+### Common issues
+
+| Symptom | Likely cause | Resolution |
+| --- | --- | --- |
+| Startup fails with invalid or expired license error | Missing license path, altered line endings on the `pdl_v1...` file, or license past `expiresAt` | Verify `PREDEV_LICENSE_PATH` is mounted readable inside the container, copy the raw license file without reformatting, and inspect `GET /sovereign/status`. Contact pre.dev for a renewed license file if expired. |
+| Model test returns `403` / host blocked by SSRF guard | Internal model hostname, port, or subnet is not listed in the host allowlist (or resolves to a blocked metadata IP) | Add the exact hostname, `host:port`, or internal CIDR to `PREDEV_SOVEREIGN_ALLOWED_HOSTS` and restart the gateway. Cloud metadata IPs (`169.254.169.254`) cannot be allowlisted. |
+| Artifact uploads fail with DNS errors like `predev-artifacts.minio` | S3 client is defaulting to virtual-hosted-style URLs against MinIO or an internal S3 gateway | Set `S3_FORCE_PATH_STYLE=true` and confirm `S3_ENDPOINT` includes the full scheme and port (for example, `http://minio:9000`). |
+| HTTPS requests to internal models or SSO fail with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | Corporate private CA is not trusted by the container runtime | Mount your organization's root/intermediate CA PEM bundle into the containers and set `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem`. |
+| Web UI loads, but agent runs hang or cannot connect to Redis/MongoDB | Container network isolation or cluster firewall policies are blocking east-west traffic between services | Verify the Web/API Gateway, Agent Runtime, MongoDB, Redis, and model services share the expected Docker network or Kubernetes network policy allows intra-namespace traffic. |
+| Developer CLI opens public `pre.dev` login or fails DNS lookup in air-gap | CLI was installed from public npm/web installer without your internal base URL | Reinstall from `https://predev.internal.yourcompany.com/install-cli.sh`, or export `PREDEV_API_URL=https://predev.internal.yourcompany.com` in the shell profile and CI runners. |
+
+## Frequently asked questions
+
+### What is the difference between Private VPC and True Air-Gap?
+
+- **Private VPC (Sovereign VPC — self-serve):** The entire pre.dev stack, code, prompts, memory, storage, and models run inside your private VPC with zero runtime telemetry or data egress. Controlled outbound access is permitted during setup and upgrades to pull pinned images from the private registry, integrate with cloud SSO providers, or fetch refreshed 35-day rolling license files. Activate instantly from **Team Settings → Sovereign** ($999/month for up to 10 seats, +$99/additional seat/month).
+- **True Air-Gap (Sovereign Air-Gap — enterprise contract):** Zero internet egress at install time and at runtime. You transfer signed offline `.tar.gz` image bundles and annual Ed25519 license files into your disconnected network, run with local authentication or an internal IdP, and optionally deploy inside Confidential Compute enclaves under a custom annual contract with dedicated SLA.
+
+<CallToAction
+  title="Ready to scope a Sovereign or air-gapped pilot?"
+  cta="Book a call"
+  href="https://calendly.com/pre_dev/book-a-consultation"
+>
+  Meet with our engineering team to review VPC deployment, offline bundles, Confidential Compute, and enterprise licensing.
+</CallToAction>

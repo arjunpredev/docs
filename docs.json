@@ -672,7 +672,8 @@
             "pages": [
               "teams/memory",
               "teams/integrations",
-              "teams/billing"
+              "teams/billing",
+              "teams/sovereign"
             ]
           }
         ]
