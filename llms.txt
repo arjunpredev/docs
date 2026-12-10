@@ -29,6 +29,7 @@
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
 - [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to a workspace, project, or team.
+- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): Bring your own OpenAI- or Anthropic-compatible endpoints (0 credits) across Web, CLI/local Ollama, AI Gateway, and Agent API/SDKs.
 - [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add Agent Skills as a SKILL.md or a .zip, per person, project, or organization.
 - [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Give the Coding Agent tools from other services with remote MCP servers.
 - [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Workspace keys, project variables, import, and /env.

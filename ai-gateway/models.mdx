@@ -9,6 +9,8 @@ Example ids: `anthropic/claude-sonnet-5`, `deepseek/deepseek-v4.1-flash-1017`, `
 
 Some models also have variant ids in the catalog, such as a `:free` or `:batch` suffix; use them exactly as listed. Append `:online` to a model id to add web search, the same as the `web` plugin. See [fallbacks and advanced options](/ai-gateway/routing-and-fallbacks).
 
+To call your own OpenAI- or Anthropic-compatible endpoint at `0` credits, pass `model: "custom/<slug>"`. Enabled custom endpoints are merged into `GET /v1/models` automatically — see [Custom models](/coding-agent/integrations/custom-models).
+
 ## List models with prices
 
 ```bash
