@@ -5,6 +5,7 @@ import { Card as FdCard, Cards } from 'fumadocs-ui/components/card';
 import { Step as FdStep, Steps as FdSteps } from 'fumadocs-ui/components/steps';
 import { Tab as FdTab, Tabs as FdTabs } from 'fumadocs-ui/components/tabs';
 import { CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger } from 'fumadocs-ui/components/codeblock';
+import { ArrowUpRight } from 'lucide-react';
 import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { NavIcon } from './icons';
 import { mintlifySlug } from '../lib/slug.mjs';
@@ -73,6 +74,42 @@ const gridCols: Record<number, string> = {
 
 export function CardGroup({ cols = 2, children }: { cols?: number; children: ReactNode }) {
   return <Cards className={gridCols[cols] ?? gridCols[2]}>{children}</Cards>;
+}
+
+/** Framed call-to-action banner with a high-contrast white primary button. */
+export function CallToAction({
+  title,
+  cta = 'Book a call',
+  href,
+  children,
+}: {
+  title: string;
+  cta?: string;
+  href: string;
+  children?: ReactNode;
+}) {
+  const external = /^https?:\/\//.test(href);
+  return (
+    <div className="not-prose my-6 flex flex-col gap-4 border border-fd-border bg-fd-muted p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="m-0 text-sm font-semibold text-fd-foreground">{title}</p>
+        {children ? (
+          <div className="mt-1 text-sm leading-relaxed text-fd-muted-foreground [&>p]:m-0">
+            {children}
+          </div>
+        ) : null}
+      </div>
+      <a
+        href={href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
+        className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start bg-white px-4 py-2.5 text-sm font-semibold text-black no-underline transition-colors hover:bg-[#e8e6e1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:self-center"
+      >
+        <span>{cta}</span>
+        {external ? <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /> : null}
+      </a>
+    </div>
+  );
 }
 
 export function Steps({ children }: { children: ReactNode }) {
