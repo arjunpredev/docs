@@ -6,10 +6,10 @@
 
 ## Agents start here
 
-- [Guide for agents](https://docs.pre.dev/agents.md): Interfaces, API key, plan access, recipes, polling, errors, limits.
-- [skill.md](https://docs.pre.dev/skill.md): Short capability summary (`npx skills add https://docs.pre.dev`).
-- [REST API OpenAPI](https://docs.pre.dev/api-reference/openapi.json): Agent API, specs, browser tasks, credits at `https://api.pre.dev`.
-- [AI Gateway OpenAPI](https://docs.pre.dev/api-reference/ai-gateway.openapi.json): Every `/v1` operation, with error examples.
+- [Guide for agents](https://docs.pre.dev/agents.md): Interfaces, API key, plans, recipes, polling, errors, limits.
+- [skill.md](https://docs.pre.dev/skill.md): Capability summary (`npx skills add https://docs.pre.dev`).
+- [REST API OpenAPI](https://docs.pre.dev/api-reference/openapi.json): Agent API, specs, browser tasks, credits (`https://api.pre.dev`).
+- [AI Gateway OpenAPI](https://docs.pre.dev/api-reference/ai-gateway.openapi.json): Every `/v1` operation and error examples.
 - Product MCP: `npx -y @predotdev/mcp setup` (local + Chrome; headless: `npx -y @predotdev/mcp` with `PREDEV_API_KEY`). Hosted: `https://api.pre.dev/mcp` (OAuth or Bearer). Inventory: https://api.pre.dev/mcp/info
 - CLI scripts/CI: `PREDEV_API_KEY=pdk_… predev run "<task>"` (`0` done, `1` failed, `2` auth). See https://docs.pre.dev/cli/scripts
 - Docs MCP: `https://docs.pre.dev/mcp` (no key). Full text: https://docs.pre.dev/llms-full.txt (add `.md` to any page URL).
@@ -29,13 +29,13 @@
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
 - [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to a workspace, project, or team.
-- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): Bring your own OpenAI- or Anthropic-compatible endpoints (0 credits) across Web, CLI/local Ollama, AI Gateway, and Agent API/SDKs.
+- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): BYO OpenAI- or Anthropic-compatible endpoints (0 credits) across Web, CLI/Ollama, AI Gateway, and SDKs.
 - [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add Agent Skills as a SKILL.md or a .zip, per person, project, or organization.
 - [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Give the Coding Agent tools from other services with remote MCP servers.
 - [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Workspace keys, project variables, import, and /env.
 - [Built into every app](https://docs.pre.dev/coding-agent/built-in.md): AI, Stripe payments, and sign-in wired into apps built on pre.dev.
 - [Payments](https://docs.pre.dev/payments/overview.md): Built-in Stripe payments, webhooks relayed to your app, and going live.
-- [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, what uses credits, AI Gateway pricing, limits, and which plans unlock each feature.
+- [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, credit usage, AI Gateway pricing, limits, and plan features.
 - [Slash commands](https://docs.pre.dev/coding-agent/slash-commands.md): Every slash command and whether it works on the web, in the CLI, or both.
 - [Changelog](https://docs.pre.dev/changelog.md): Releases, newest first.
 
@@ -56,8 +56,8 @@
 - [Authentication](https://docs.pre.dev/api-reference/authentication.md): Where the API key is, how to send it, and which accounts each interface accepts.
 - [API quickstart](https://docs.pre.dev/api-reference/quickstart.md): Create a project, stream events and build, in curl, TypeScript and Python.
 - [SDK overview](https://docs.pre.dev/architect-agent/sdks/overview.md): The TypeScript and Python SDKs.
-- [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): One command adds every pre.dev tool and your Chrome to every coding agent, or use the hosted server.
-- [MCP tool reference](https://docs.pre.dev/mcp/tools.md): The twenty primary tools (coding agent, specs, browser tasks, memory), inputs, results, aliases.
+- [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): Add pre.dev tools and Chrome to local coding agents, or use the hosted server.
+- [MCP tool reference](https://docs.pre.dev/mcp/tools.md): Twenty primary tools (coding agent, specs, browser tasks, memory), inputs, results, aliases.
 - [Errors and retries](https://docs.pre.dev/api-reference/errors.md): HTTP failures, browser outcomes, AI Gateway errors, stream errors, safe retries.
 - [Agent API](https://docs.pre.dev/agent-api/overview.md): Drive the coding agent over REST.
 - [Create a project via API](https://docs.pre.dev/agent-api/create-project.md): POST /agent/projects.
@@ -81,7 +81,7 @@
 - [Search specifications](https://docs.pre.dev/architect-agent/api/find-specs.md): Search specification inputs.
 - [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Browser workflows and structured extraction via REST, SDKs, or MCP.
 - [Browser Agents quickstart](https://docs.pre.dev/browser-agents/quickstart.md): Extract a page heading and inspect the result.
-- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Let any local coding agent use your open Chrome, with your logins, via `npx -y @predotdev/mcp setup`.
+- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Use your open Chrome and logins from local coding agents via `npx -y @predotdev/mcp setup`.
 - [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Move to Browser Agents Local in two steps, with a tool map.
 - [Migrate a browser workflow](https://docs.pre.dev/browser-agents/migrate-from-browser-use.md): Move a local browser workflow to pre.dev.
 - [Run browser tasks](https://docs.pre.dev/browser-agents/api/run-task.md): POST /browser-agent: JSON, an async run ID, or a live SSE stream.
@@ -127,12 +127,13 @@
 
 ## Teams
 
-- [Team workspaces](https://docs.pre.dev/teams/overview.md): Personal and team workspaces, members and admins, unlimited seats, team and member API keys.
-- [Sharing and roles](https://docs.pre.dev/coding-agent/building/collaboration.md): Owner, Can edit, Can view, app links, the read-only overview.
-- [Working in one project](https://docs.pre.dev/teams/working-together.md): Parallel sessions, whose memory and credits apply, requests to a teammate's computer.
-- [Team memory and policy](https://docs.pre.dev/teams/memory.md): Required entries, suggestions, and the four policy switches.
-- [Team integrations and keys](https://docs.pre.dev/teams/integrations.md): What a team project uses and who can change it.
-- [Team billing](https://docs.pre.dev/teams/billing.md): Pooled credits, auto-recharge, and what happens at zero.
+- [Team workspaces](https://docs.pre.dev/teams/overview.md): Personal and team workspaces, members, admins, unlimited seats, API keys.
+- [Sharing and roles](https://docs.pre.dev/coding-agent/building/collaboration.md): Owner, Can edit, Can view, app links, read-only overview.
+- [Working in one project](https://docs.pre.dev/teams/working-together.md): Parallel sessions, memory, credits, and teammate machine requests.
+- [Team memory and policy](https://docs.pre.dev/teams/memory.md): Required entries, suggestions, and policy switches.
+- [Team integrations and keys](https://docs.pre.dev/teams/integrations.md): Team project connections, keys, skills, and permissions.
+- [Team billing](https://docs.pre.dev/teams/billing.md): Pooled credits, auto-recharge, and zero-balance behavior.
+- [Sovereign deployment](https://docs.pre.dev/teams/sovereign.md): Self-hosted VPC and air-gapped stack: offline licensing, zero egress, private models.
 
 ## Labs
 
