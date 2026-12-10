@@ -14,8 +14,10 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `predev --new`, `-n` | A fresh project for this folder |
 | `predev run "<prompt>"` | One run without the app. See [Run it from a script](/cli/scripts) for flags, output, and exit codes |
 | `predev -p "<prompt>"` | The same run, printing only the answer as soon as the run ends (sync and commit still finish cleanly before exit) |
-| `predev plan "<idea>"` | Plans the project, no code |
-| `predev build ["<task>"] [--all]` | Builds the next task, the task you name, or every remaining task |
+| `predev plan "<idea>"` | Plans the project, no code (`predev plan --show [--json]` prints the current plan outline without starting a turn) |
+| `predev build [--effort auto\|low\|medium\|high] ["<task>"] [--all]` | Builds the next task, the task you name, or every remaining task |
+| `predev schedule [list\|add\|pause\|resume\|rm] [--json]` | Lists, adds, pauses, resumes, or removes scheduled cloud runs (`--project <id>` optional) |
+| `predev sessions [list\|fork\|merge] [--cloud] [--task "<prompt>"] [--json]` | Lists sessions, forks a local or cloud session, or merges a session (`--project <id>` optional) |
 | `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
 | `predev credits [--json]` | Credits left, used this period, and your plan |
 | `predev memory import [--dry-run]` | Imports what your other coding agents remember. See [Memory](/coding-agent/memory#import-and-export) |

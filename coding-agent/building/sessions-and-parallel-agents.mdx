@@ -33,7 +33,7 @@ A project can have 10 active sessions. Archive one to free a slot.
 | Web | The session controls, or `/sprint <feature>` |
 | CLI | `/sprint <feature>`, `/fork <prompt>`, a message starting with `>>`, or Ctrl+T |
 
-A new session starts from its parent's current files, Main unless you fork another session. In the CLI, `/fork <prompt>`, a message starting with `>>`, and `Ctrl+T` open a new session and send a regular chat message (sized to the ask); `/sprint <feature>` starts a sprint. When a sprint or a run in a session this session started ends (finished, failed, stopped, or waiting on a question), it reports back to the starting session with its status and a short summary.
+A new session starts from its parent's current files, Main unless you fork another session. On the web, clicking **`+ session`** creates and opens the new tab immediately while the branch and cloud sandbox provision in the background — showing a compact **`Sandbox is spinning up…`** indicator inline (and if you send a message right away, the turn automatically waits for the sandbox to finish booting). In the CLI, `/fork <prompt>`, a message starting with `>>`, and `Ctrl+T` open a new session and send a regular chat message (sized to the ask); `/sprint <feature>` starts a sprint. When a sprint or a run in a session this session started ends (finished, failed, stopped, or waiting on a question), it reports back to the starting session with its status and a short summary.
 
 GitHub is not required: without a repository, the session keeps its branch inside its sandbox and merges through the project's saved code.
 
@@ -52,7 +52,7 @@ Each session that runs in the cloud has its own sandbox: an isolated Linux machi
 
 | | |
 | --- | --- |
-| **Created** | With the session, from its parent's snapshot when there is one, so dependencies are already installed |
+| **Created** | Provisioned in the background when you start the session (showing **Sandbox is spinning up…** until ready), from its parent's snapshot when there is one so dependencies are already installed |
 | **Sleeps** | After 15 minutes with no activity, or 30 minutes while a run is in progress. Activity is agent work, the project open in a browser tab, or traffic to the preview |
 | **While asleep** | Files, installed dependencies, database rows, and running processes are frozen as they were |
 | **Wakes** | When you send a message, open the preview, or publish |

@@ -32,7 +32,7 @@ A hook is a shell command pre.dev runs at a point in a run.
 
 | Event | Fires | Exit code 2 |
 | --- | --- | --- |
-| `SessionStart` | When a session starts (interactive CLI only) | |
+| `SessionStart` | When a session starts (interactive and headless CLI runs) | |
 | `UserPromptSubmit` | When you send a message | Drops the message |
 | `PreToolUse` | Before a tool runs | Blocks the call; the agent sees stderr |
 | `PostToolUse` | After a tool runs | Sends stderr to the agent with the result |
@@ -48,7 +48,7 @@ Each command gets Claude Code's JSON on standard input and `CLAUDE_PROJECT_DIR` 
 | `~/.predev/commands`, `~/.claude/commands`, and the project's `.predev/commands` and `.claude/commands` | `/name`. A file in a subfolder is namespaced: `commands/frontend/component.md` is `/frontend:component` |
 | `~/.claude/skills/<name>/SKILL.md`, and the project's `.predev/skills`, `.claude/skills`, `.agents/skills` | `/name` |
 
-Typing `/name args` sends the file's instructions as your message, with `$ARGUMENTS`, `$1`-style placeholders, and `${CLAUDE_PROJECT_DIR}` filled in. Custom slash commands run in the interactive CLI app (not the web composer or scripted runs). A built-in command of the same name wins; `/doctor` lists the ones it hides.
+Typing `/name args` sends the file's instructions as your message, with `$ARGUMENTS`, `$1`-style placeholders, and `${CLAUDE_PROJECT_DIR}` filled in. Custom slash commands work in both the interactive CLI app and headless runs (`predev run "/name args"`), not the web composer. A built-in command of the same name wins; `/doctor` lists the ones it hides.
 
 ## Skills and MCP servers
 

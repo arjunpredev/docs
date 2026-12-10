@@ -18,10 +18,13 @@ curl --fail-with-body -N "https://api.pre.dev/agent/projects/$PROJECT_ID/events"
 | `message.delta` | `{ messageId, delta, subAgentId? }` | The agent or a sub-agent writes text |
 | `message` | `{ messageId, role, content, completed, replayed?, subAgentId? }` | A message is finished, or replayed from a cursor |
 | `tool` | `{ messageId, tool, toolId, text, completed }` | The agent uses a tool |
-| `done` | `{ state: "idle" }` | A run that was running has ended |
-| `error` | `{ error, code }` | The stream cannot start or continue |
+| `ask_question` | `{ messageId, questionId, toolId, status, questions, content, completed }` | The agent asks a clarifying question; reply via [`POST .../questions/{qid}/answer`](/agent-api/workflow#answer-a-question) |
+| `sprint.phase` | `{ phase, messageId?, sprintId?, title?, content?, state?, runTitle? }` | A sprint enters a new phase (for example research, coding, or acceptance) |
+| `background_job` | `{ messageId, jobId, state, tool, toolId, text, completed }` | A background job (`bg_N`) starts, updates, finishes, fails, or stops |
+| `done` | `{ state: "idle" }` | A running turn or build has been idle for 2.5 seconds |
+| `error` | `{ error, code, messageId?, subAgentId? }` | An agent error occurred, or the stream cannot start or continue |
 
-Messages from sub-agents include `subAgentId` on `message` and `message.delta` events. Clarifying questions (`ask_question`), background-job updates, and sprint-phase transitions are not emitted as separate SSE event types yet — they surface through `message`, `tool`, and `status` events.
+Messages and errors from sub-agents include `subAgentId`. The `done` event is debounced by **2.5 seconds** after the session goes idle so multi-phase sprints and `all: true` builds do not prematurely close SSE clients between phases.
 
 Lines starting with `:` are heartbeats, sent every 15 seconds. They are not events. The stream stays open across runs, so close it when you are finished.
 

@@ -1,0 +1,64 @@
+---
+title: "Schedules"
+description: "List, create, pause, resume, and delete recurring cloud runs for a project over REST."
+---
+
+Scheduled runs send a prompt to the coding agent in the cloud on a fixed cadence, even when no browser or CLI is open. Creating a schedule requires a plan with auto-recharge enabled.
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| GET | `/agent/projects/{id}/schedules` | Viewer | 120 |
+| POST | `/agent/projects/{id}/schedules` | Editor | 30 |
+| PATCH | `/agent/projects/{id}/schedules/{scheduleId}` | Editor | 30 |
+| DELETE | `/agent/projects/{id}/schedules/{scheduleId}` | Editor | 30 |
+
+## List schedules
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/schedules" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Returns `{ projectId, schedules }`.
+
+## Create a schedule
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/schedules" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"when": "weekdays 9am", "prompt": "Check open PRs and summarize failures", "timezone": "America/New_York"}'
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `when` + `prompt` | Either this or `text` | Schedule expression (`every 2h`, `daily 9am`, `weekdays 9am`, or 5-field cron, at least 1 hour apart) and the prompt to run. |
+| `text` | Either this or `when` + `prompt` | Combined schedule and prompt string (same format as `/schedule add`). |
+| `timezone` | No | IANA timezone name (for example `America/New_York`). |
+| `sessionId` | No | Target session ID. Omit to run in the Main session. |
+
+Returns `201` with `{ schedule }`.
+
+## Pause or resume a schedule
+
+```bash
+curl --fail-with-body -X PATCH "https://api.pre.dev/agent/projects/$PROJECT_ID/schedules/$SCHEDULE_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"paused": true}'
+```
+
+Send `{ "paused": true | false }` or `{ "action": "pause" | "resume" }`. Returns `{ schedule }`.
+
+## Delete a schedule
+
+```bash
+curl --fail-with-body -X DELETE "https://api.pre.dev/agent/projects/$PROJECT_ID/schedules/$SCHEDULE_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Returns `{ removed, scheduleId }`.
+
+TypeScript: `client.agent.listSchedules`, `createSchedule`, `updateSchedule`, `deleteSchedule`. Python: `client.agent.list_schedules`, `create_schedule`, `update_schedule`, `delete_schedule`.

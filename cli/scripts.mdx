@@ -25,7 +25,10 @@ predev run "fix the failing test"
 | `predev run "<prompt>"` | One run, then exit. Prints a `[predev]` line per step, then the agent's final message |
 | `predev -p "<prompt>"` | The same run, printing only the answer as soon as the run ends (sync and commit still finish cleanly before exit) |
 | `predev plan "<idea>"` | Plans the project. No code |
-| `predev build ["<task>"] [--all]` | Builds the next task in the plan, the task you name, or every remaining task |
+| `predev plan --show [--json]` | Prints the current project's plan outline (or structured JSON) without starting a turn |
+| `predev build [--effort auto\|low\|medium\|high] ["<task>"] [--all]` | Builds the next task in the plan, the task you name, or every remaining task, with an optional sprint effort level |
+| `predev schedule [list\|add\|pause\|resume\|rm] [--json]` | Lists, adds, pauses, resumes, or removes scheduled cloud runs for this project |
+| `predev sessions [list\|fork\|merge] [--cloud] [--task "<prompt>"] [--json]` | Lists sessions, forks a local or cloud session (with an optional first task), or merges a session |
 | `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
 | `predev credits [--json]` | Credits left, used this period, and your plan |
 
@@ -40,12 +43,13 @@ predev build --max-credits 20
 | `--output-format text\|json\|stream-json` | `json` prints one result object at the end, `stream-json` one event per line. Both report the run's credits |
 | `--max-credits N` | Stops the run once it has spent about N credits |
 | `--model <id>` | The model for this run |
-| `--resume <session>`, `--continue` | Continue an earlier session, by the `session_id` from its JSON output, or this folder's conversation. `--resume <session>` currently targets `main` (not forked sessions) |
+| `--resume <session>`, `--continue` | Continue an earlier session (including forked sessions, by `session_id`, `main`, name, or unambiguous prefix — routing to its local worktree or cloud session), or this folder's conversation |
+| `--effort <auto\|low\|medium\|high>` | With `build`: sets the sprint effort level for this run |
 | `--new` | A fresh project for this folder. Use it for parallel jobs that share one checkout path |
 | `--project <id or link>` | With `run`: work on that project in this folder |
 | `--allow <keys>` | What the run may do [beyond this folder](#what-a-run-may-do-beyond-this-folder) |
 
-With no prompt argument, `run` reads the prompt from standard input. Errors go to standard error. `SessionStart` hooks and custom slash commands from `.claude/commands` or `.predev/commands` run in the interactive CLI app only, not in scripted runs.
+With no prompt argument, `run` reads the prompt from standard input. Errors go to standard error. Custom slash commands from `.claude/commands` or `.predev/commands` expand in headless runs (for example `predev run "/review"`), and `SessionStart` and `Notification` hooks run alongside tool hooks when trusted for the folder. `predev schedule`, `predev sessions`, and `predev plan --show` also accept `--project <id>` and `--json`.
 
 | Exit code | Meaning |
 | --- | --- |

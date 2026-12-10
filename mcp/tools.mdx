@@ -1,13 +1,13 @@
 ---
 title: "MCP tool reference"
-description: "The twelve primary pre.dev tools, including memory, exact input names, result formats, and deprecated aliases."
+description: "The twenty primary pre.dev MCP tools — coding agent, specifications, browser tasks, and memory — with exact input names, result formats, and deprecated aliases."
 ---
 
 import McpUrl from "/snippets/mcp-url.mdx";
 
 <McpUrl />
 
-Connect once to use specification generation, project plans, browser automation and [memory](/coding-agent/memory): run `npx -y @predotdev/mcp setup` to add the local server to every coding agent on your Mac, or connect the hosted server. [Setup instructions](/architect-agent/mcp-setup) cover both, with authentication and client configuration.
+Connect once to drive the coding agent, generate specifications, inspect project plans, run browser automation, and use [memory](/coding-agent/memory): run `npx -y @predotdev/mcp setup` to add the local server to every coding agent on your Mac, or connect the hosted server. [Setup instructions](/architect-agent/mcp-setup) cover both, with authentication and client configuration.
 
 Call **`tools/list`** after initialization for the live input schemas. `GET /mcp/info` is a human-readable service inventory; it is not the protocol's tool-discovery method.
 
@@ -15,6 +15,14 @@ Call **`tools/list`** after initialization for the live input schemas. `GET /mcp
 
 | Tool | Purpose | Result |
 | --- | --- | --- |
+| `agent_list_projects` | List coding-agent projects your account can access | Text summary and `structuredContent` |
+| `agent_create_project` | Create a project from a prompt and start the agent | Project and Main session IDs |
+| `agent_send_message` | Send a message to a project session (`mode`, `model` optional) | Accepted turn (`sessionId`, `messageId`) |
+| `agent_get_status` | Project run state, plan progress, features, and credits | Status summary and `structuredContent` |
+| `agent_build` | Build the next task, a custom task, or all remaining tasks | Accepted build (`kind`, `effort`, `sessionId`) |
+| `agent_stop` | Stop the running agent in one session or the whole project | Stop confirmation |
+| `agent_sessions` | List, create/fork, merge, or archive project sessions | Session list or mutation result |
+| `agent_schedules` | List, create, pause, resume, or delete scheduled cloud runs | Schedule list or mutation result |
 | `fast_spec` | Generate a concise specification | Text with artifact links or a `get_spec` handoff |
 | `deep_spec` | Generate a detailed specification | Text with artifact links or a `get_spec` handoff |
 | `get_spec` | Retrieve a specification and its status | Text and, on success, `structuredContent` |
@@ -28,11 +36,95 @@ Call **`tools/list`** after initialization for the live input schemas. `GET /mcp
 | `memory_remember` | Save one lasting preference | Text with the saved entry's `[id]` |
 | `memory_forget` | Remove one entry by id | Text confirmation |
 
-Generation and browser execution consume credits. Retrieval and listing do not launch new work. The memory tools use no credits and work on every plan, Free included. The server marks browser execution as potentially destructive because a task can click, submit forms, or change data on external sites.
+Coding-agent runs, specification generation, and browser execution consume credits. Retrieval and listing do not launch new work. The memory tools use no credits and work on every plan, Free included. The server marks browser execution and mutating agent actions as potentially destructive.
 
 <Note>
 The local pre.dev MCP server (`npx -y @predotdev/mcp setup`) lists these tools, passed through on your key, alongside 17 `chrome_*` tools that drive the Chrome on your own computer, with your profiles and logins; see [Browser Agents Local](/browser-agents/local#tools). The `browser_agent` tools always run tasks on pre.dev's cloud browsers.
 </Note>
+
+## Coding agent tools
+
+These eight hosted tools wrap the [Agent API](/agent-api/overview) with the same project permissions, rate limits, and credit billing:
+
+### agent_list_projects
+
+Lists coding-agent projects accessible to the authenticated account or team (optional `limit`, `skip`, or search query).
+
+### agent_create_project
+
+```json
+{
+  "prompt": "A habit tracker with daily streaks and email reminders",
+  "mode": "plan"
+}
+```
+
+Takes `prompt` (required), optional `mode` (`build` or `plan`), optional `model`, and optional `idempotencyKey`. Returns `projectId` and the Main `sessionId`.
+
+### agent_send_message
+
+```json
+{
+  "projectId": "507f1f77bcf86cd799439011",
+  "message": "Add CSV export to the reports table",
+  "mode": "auto"
+}
+```
+
+Takes `projectId` and `message` (required), plus optional `sessionId`, per-request `mode` (`auto` or `plan`), and per-request `model`.
+
+### agent_get_status
+
+```json
+{ "projectId": "507f1f77bcf86cd799439011" }
+```
+
+Returns run `state` (`running` or `idle`), `agentStatus`, `runTitle`, plan `progress`, `features`, and `creditsUsed`. Pass optional `sessionId` for a non-Main session.
+
+### agent_build
+
+```json
+{
+  "projectId": "507f1f77bcf86cd799439011",
+  "effort": "high",
+  "maxCredits": 50
+}
+```
+
+Starts building the next planned task, a custom `task`, or every remaining task (`all: true`). Supports optional `sessionId`, `effort` (`auto`, `low`, `medium`, `high`), and durably persisted `maxCredits`.
+
+### agent_stop
+
+```json
+{ "projectId": "507f1f77bcf86cd799439011" }
+```
+
+Stops the running turn or build in `sessionId`, or every active run on the project if `sessionId` is omitted.
+
+### agent_sessions
+
+```json
+{
+  "projectId": "507f1f77bcf86cd799439011",
+  "action": "create",
+  "name": "csv-export"
+}
+```
+
+Manages project sessions via `action`: `list` (optional `includeArchived`), `create` (`name`, optional `forkFromSessionId`), `merge` (`sessionId`, optional `targetSessionId`, `title`, `body`, `autoMerge`), or `archive` (`sessionId`, optional `deleteBranch`).
+
+### agent_schedules
+
+```json
+{
+  "projectId": "507f1f77bcf86cd799439011",
+  "action": "create",
+  "when": "weekdays 9am",
+  "prompt": "Check CI status and summarize failures"
+}
+```
+
+Manages scheduled cloud runs via `action`: `list`, `create` (`text` or `when` + `prompt`, optional `timezone`, `sessionId`), `pause` / `resume` (`scheduleId`), or `delete` (`scheduleId`). Requires a plan with auto-recharge enabled.
 
 ## fast_spec and deep_spec
 

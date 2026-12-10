@@ -14,11 +14,13 @@ curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/bu
 | Body | Run |
 | --- | --- |
 | `{}` | Build the next task in the plan |
-| `{ "task": "Add CSV export" }` | Build a custom task instead |
+| `{ "task": "Add CSV export" }` | Build a custom task instead (`all: false` only) |
 | `{ "all": true }` | Build every remaining task |
+| `{ "effort": "high" }` | Set sprint effort (`auto`, `low`, `medium`, or `high`) for this run |
+| `{ "maxCredits": 50 }` | Cap project-wide spend for this run |
 
-The call returns `202` once the build has started. Follow it on [the event stream](/agent-api/events). Check progress with [status](/agent-api/status).
+The call returns `202` with `{ sessionId, kind, effort?, message? }` once the build has started. Follow it on [the event stream](/agent-api/events). Check progress with [status](/agent-api/status).
 
-`maxCredits` is a best-effort cap per server pod that measures project-wide spend across all sessions on the project, not just one session. The server checks spending every 15 seconds, so a run can go slightly over the cap before it stops, and a pod restart resets the in-memory watcher. Limits per account: 20 build-next and 10 build-all calls per minute.
+`maxCredits` is durably persisted on the session (for a single-task build) or on the project (for `all: true`), so active caps survive server restarts. A server-side sweeper checks project-wide spend every 15 seconds, stops the run when the cap is reached, and clears the record once the run finishes or is stopped. Because spend is checked every 15 seconds, a run can go slightly over the cap before stopping. Limits per account: 20 build-next and 10 build-all calls per minute.
 
-TypeScript: `client.agent.buildNext(projectId)` / `buildAll(projectId)`. Python: `client.agent.build_next(project_id)` / `build_all(project_id)`.
+TypeScript: `client.agent.buildNext(projectId, { effort?, maxCredits? })` / `buildAll(projectId, { effort?, maxCredits? })`. Python: `client.agent.build_next(project_id, effort=, max_credits=)` / `build_all(project_id, effort=, max_credits=)`.

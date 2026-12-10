@@ -28,6 +28,7 @@ Run `npx -y @predotdev/mcp setup` with a 10 minute timeout and tell me what to c
 
 | Tools | What they do |
 | --- | --- |
+| [`agent_list_projects`, `agent_create_project`, `agent_send_message`, `agent_get_status`, `agent_build`, `agent_stop`, `agent_sessions`, `agent_schedules`](/mcp/tools#coding-agent-tools) | Coding Agent: create projects, send messages, build, check status, stop, and manage sessions and schedules |
 | [`fast_spec`, `deep_spec`, `get_spec`, `list_specs`, `get_plan`](/mcp/tools) | Specifications and project plans |
 | [`browser_agent`, `browser_agent_get`, `browser_agent_list`](/mcp/tools#browser_agent) | Cloud Browser Agents: tasks on pre.dev's browsers with structured results |
 | [`memory_list`, `memory_search`, `memory_remember`, `memory_forget`](/mcp/tools#memory_list) | [Memory](/coding-agent/memory): what you told pre.dev to remember, in every agent |
@@ -39,7 +40,7 @@ The specification, plan, and cloud browser tools are the hosted server's tools, 
 
 <McpUrl />
 
-One connection exposes [twelve primary tools](/mcp/tools) for specifications, project plans, cloud browser automation and memory, without the Chrome tools. It accepts the same accounts as the local server.
+One connection exposes [twenty primary tools](/mcp/tools) for the coding agent, specifications, project plans, cloud browser automation, and memory, without the Chrome tools. It accepts the same accounts as the local server.
 
 <Tabs>
   <Tab title="Claude Code">

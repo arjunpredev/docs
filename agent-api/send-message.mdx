@@ -17,8 +17,8 @@ The call returns `202` once the agent has accepted the turn. If a turn is alread
 | --- | --- |
 | `message` | What to say to the agent. |
 | `sessionId` | A chat session in the project. Omit it to use the Main session. |
-| `mode` | `auto` lets the agent act. `plan` limits it to planning. The setting stays for the project until you change it. |
-| `model` | Switches the project to this model key before the turn. |
+| `mode` | Per-request override: `auto` lets the agent act; `plan` limits this turn to planning. Does not overwrite the project's saved mode. |
+| `model` | Per-request model override (`"default"` or a `provider::model` key). Does not overwrite the project's saved model. |
 
 Runs are billed to the project's owner (or team). If that account has no credits, the call returns `402 INSUFFICIENT_CREDITS`. Limit: 30 messages per minute per account.
 

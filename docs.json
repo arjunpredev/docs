@@ -532,7 +532,12 @@
               "agent-api/events",
               "agent-api/build",
               "agent-api/status",
-              "agent-api/stop"
+              "agent-api/stop",
+              "agent-api/sessions",
+              "agent-api/workflow",
+              "agent-api/schedules",
+              "agent-api/commands",
+              "agent-api/webhooks"
             ]
           },
           {

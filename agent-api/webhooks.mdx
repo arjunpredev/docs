@@ -1,0 +1,75 @@
+---
+title: "Outbound webhooks"
+description: "Register project webhooks for run, sprint, question, schedule, and pause events, with HMAC verification and automatic retries."
+---
+
+Outbound webhooks notify your server whenever key agent lifecycle events occur on a project, so you do not have to hold an open SSE stream.
+
+## Endpoints
+
+| Method | Path | Role | Purpose |
+| --- | --- | --- | --- |
+| GET | `/agent/projects/{id}/webhooks` | Viewer | List webhooks on the project |
+| POST | `/agent/projects/{id}/webhooks` | Editor | Register a webhook URL and subscribed events |
+| PATCH | `/agent/projects/{id}/webhooks/{webhookId}` | Editor | Update URL, events, or enabled state |
+| DELETE | `/agent/projects/{id}/webhooks/{webhookId}` | Editor | Remove a webhook |
+| POST | `/agent/projects/{id}/webhooks/{webhookId}/test` | Editor | Send a signed test delivery |
+
+## Register a webhook
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/webhooks" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/webhooks/predev",
+    "events": ["run.completed", "sprint.completed", "question.asked"]
+  }'
+```
+
+The `201` response returns the webhook record and its signing `secret`. Store `secret` right away — subsequent `GET` calls mask it.
+
+## Events
+
+| Event | Fires when |
+| --- | --- |
+| `run.completed` | An agent turn finishes in the project |
+| `sprint.completed` | A sprint finishes (completed, failed, or stopped) |
+| `question.asked` | The agent asks a clarifying question that needs an answer |
+| `schedule.fired` | A scheduled cloud run triggers |
+| `build.paused` | A build run pauses (for example, after hitting a `maxCredits` cap or waiting on input) |
+
+## Delivery and retries
+
+Each delivery sends a `POST` request with a JSON payload (`event`, `projectId`, `sessionId`, `timestamp`, `data`) and signs the raw request body with your webhook secret in the **`X-Predev-Signature`** header (`sha256=<hex>`).
+
+- Return any `2xx` status to acknowledge receipt.
+- Non-`2xx` responses and timeouts are retried up to **3 times** with backoff.
+- Use `POST /agent/projects/{id}/webhooks/{webhookId}/test` to verify your endpoint and signature check end to end.
+
+## Verify `X-Predev-Signature`
+
+Always compute the HMAC-SHA256 digest over the **raw request bytes** (before JSON parsing) and compare with a constant-time check. Both SDKs export a helper (`verifyWebhookSignature` in TypeScript, `verify_webhook_signature` in Python):
+
+<CodeGroup>
+```ts TypeScript
+import crypto from 'node:crypto';
+
+export function verifySignature(rawBody: Buffer | string, header: string, secret: string): boolean {
+  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(header, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+```
+```py Python
+import hashlib
+import hmac
+
+def verify_signature(raw_body: bytes, header: str, secret: str) -> bool:
+    expected = "sha256=" + hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, header)
+```
+</CodeGroup>
+
+TypeScript: `client.agent.listWebhooks`, `createWebhook`, `updateWebhook`, `deleteWebhook`, `testWebhook`, and `verifyWebhookSignature`. Python: `client.agent.list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook`, and `verify_webhook_signature`.
