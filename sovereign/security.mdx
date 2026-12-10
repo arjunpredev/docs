@@ -8,7 +8,7 @@ description: "Zero-egress air-gap enforcement, offline Ed25519 licensing, SSRF h
 
 ## Zero-egress air-gap behavior
 
-Setting `PREDEV_SOVEREIGN=1` enforces hard zero-egress behavior across every service in the stack:
+Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by default across every service in the stack:
 
 - **Zero telemetry and no phone-home**: product analytics, error reporting, update checks, and hosted billing callbacks are disabled at startup.
 - **No cloud model routers**: external hosted model catalogs and third-party routing proxies are disabled; inference traffic goes exclusively to endpoints you explicitly configure and allowlist.

@@ -27,14 +27,14 @@ Choose the boundary that matches your security, compliance, and network policy:
 | **Prompts, sessions & memory** | pre.dev Cloud | Your VPC (MongoDB & Redis) | Your air-gapped datastores (MongoDB & Redis) |
 | **Object & artifact storage** | pre.dev Cloud | Your S3, MinIO, or GCS bucket | Your internal S3-compatible / MinIO storage |
 | **Model inference** | Hosted or [BYO models](/coding-agent/integrations/custom-models) | Internal or VPC-peered endpoints | Strictly local / air-gapped inference servers |
-| **Runtime external egress** | Standard cloud | **Zero runtime egress** (`PREDEV_SOVEREIGN=1`) | **Zero install-time & runtime egress** |
+| **Runtime external egress** | Standard cloud | **Zero runtime egress** (enabled by default) | **Zero install-time & runtime egress** |
 | **Identity & SSO** | Cloud SSO / OAuth | Corporate SAML 2.0 / OIDC or local auth | Local auth or internal air-gapped IdP |
 | **Delivery & licensing** | Managed SaaS | Private registry + 35-day rolling offline license | Signed offline `.tar.gz` bundle + annual offline license |
 | **Confidential Compute** | — | Optional | **AWS Nitro / AMD SEV-SNP / Intel TDX** |
 
 ## Architecture inside your boundary
 
-Every service runs inside your infrastructure under your existing VPC routing, firewalls, private DNS, and SIEM pipelines. Enabling `PREDEV_SOVEREIGN=1` enforces strict zero-egress mode across the entire stack.
+Every service runs inside your infrastructure under your existing VPC routing, firewalls, private DNS, and SIEM pipelines. Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by default across the entire stack.
 
 | Component | Role in the stack | Data stored / processed |
 | --- | --- | --- |
