@@ -1,0 +1,193 @@
+---
+title: "Installation and setup"
+sidebarTitle: "Setup"
+description: "Deploy pre.dev Sovereign in a connected private VPC or fully air-gapped network, connect your internal models, and onboard developers with the CLI and SDKs."
+---
+
+This guide walks through installing the Sovereign stack, configuring core environment variables, connecting internal model servers, and onboarding developers using your private domain.
+
+## Prerequisites
+
+| Requirement | Specification |
+| --- | --- |
+| **Orchestration** | Docker Engine + Docker Compose v2, or Kubernetes with Helm (paired with your existing reverse proxy or load balancer for TLS termination) |
+| **Datastores** | MongoDB 7+, Redis 7+, and S3-compatible object storage (AWS S3, MinIO, or GCS in S3 mode). The Compose bundle includes optional local containers for rapid evaluation |
+| **Model endpoint** | At least one OpenAI-compatible (`/v1/chat/completions`) or Anthropic-compatible (`/v1/messages`) endpoint reachable from the cluster |
+| **License file** | Signed Sovereign license file (`predev.lic`, `pdl_v1…`) downloaded from **Team Settings → Sovereign** or issued under your Enterprise contract |
+| **Compute** | Minimum 8 vCPU / 32 GB RAM for gateway + runtime; scale runtime nodes with concurrent sessions (GPU capacity depends on your model host) |
+
+## Install the stack
+
+Choose the path that matches your network policy:
+
+<Tabs>
+  <Tab title="Connected VPC install">
+    Use this path for **Sovereign VPC** environments that can pull signed container images during installation while maintaining zero external egress at runtime.
+
+    <Steps>
+      <Step title="Run the 1-line installer with your license file">
+        ```bash
+        curl -fsSL https://get.pre.dev/sovereign | sh -s -- --license ./predev.lic
+        ```
+
+        The installer verifies your Ed25519 license offline, generates an AES-256-GCM encryption key if none is present, writes `.env` and `docker-compose.yml`, and pulls the pinned container images using your registry entitlement.
+      </Step>
+      <Step title="Review your environment configuration">
+        Open `.env` and set `PREDEV_PUBLIC_URL`, your datastore URIs (or keep the bundled MongoDB, Redis, and MinIO services), `PREDEV_SOVEREIGN_ALLOWED_HOSTS`, and your internal model endpoint.
+      </Step>
+      <Step title="Start the stack">
+        ```bash
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="True Air-Gap install">
+    Use this path for completely disconnected networks with zero internet or external registry access at both install time and runtime.
+
+    <Steps>
+      <Step title="Transfer and verify the signed offline bundle">
+        Move `predev-sovereign-v1.0.0.tar.gz`, `predev-sovereign-v1.0.0.tar.gz.sha256`, `install.sh`, and `predev.lic` into your air-gapped environment through your approved transfer workflow, then verify integrity:
+
+        ```bash
+        sha256sum -c predev-sovereign-v1.0.0.tar.gz.sha256
+        ```
+      </Step>
+      <Step title="Load images and initialize configuration">
+        ```bash
+        chmod +x ./install.sh
+        ./install.sh --bundle ./predev-sovereign-v1.0.0.tar.gz --license ./predev.lic
+        ```
+
+        The installer loads every container image directly from the local archive (or mirrors them to your internal registry with `--registry registry.internal.yourcompany.com`), verifies the offline license, and generates `.env` and `docker-compose.yml`.
+      </Step>
+      <Step title="Start the stack">
+        ```bash
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+### Core environment configuration
+
+Reference `.env` configuration for a Sovereign deployment:
+
+```bash
+# Enforce Sovereign zero-egress mode
+PREDEV_SOVEREIGN=1
+PREDEV_LICENSE_PATH=/etc/predev/predev.lic
+PREDEV_PUBLIC_URL=https://predev.internal.yourcompany.com
+
+# 64-character hex key for AES-256-GCM encryption at rest
+PREDEV_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+# Explicit allowlist for internal model servers (cloud metadata stays blocked)
+PREDEV_SOVEREIGN_ALLOWED_HOSTS=vllm.internal.yourcompany.com:8000,ollama:11434
+
+# Datastores and object storage
+MONGODB_URI=mongodb://mongodb:27017/predev
+REDIS_URL=redis://redis:6379
+S3_ENDPOINT=http://minio:9000
+S3_BUCKET=predev-artifacts
+S3_FORCE_PATH_STYLE=true
+
+# Optional: corporate root CA bundle for private TLS endpoints
+NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem
+```
+
+## Connecting models
+
+Configure your cluster default model via environment variables, and optionally register additional team or project endpoints in the workspace **Models** tab.
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `PREDEV_SOVEREIGN_MODEL_URL` | Base URL of your internal inference server or gateway | `http://vllm.internal.yourcompany.com:8000/v1` |
+| `PREDEV_SOVEREIGN_MODEL_ID` | Upstream model identifier expected by the endpoint | `Qwen/Qwen3-Coder-480B-A35B-Instruct` |
+| `PREDEV_SOVEREIGN_MODEL_PROTOCOL` | Wire protocol: `openai` (`/v1/chat/completions`) or `anthropic` (`/v1/messages`) | `openai` |
+| `PREDEV_SOVEREIGN_MODEL_API_KEY` | Optional bearer token or API key for internal gateways | `sk-internal-...` |
+
+<CodeGroup>
+```bash vLLM
+PREDEV_SOVEREIGN_MODEL_URL=http://vllm.internal.yourcompany.com:8000/v1
+PREDEV_SOVEREIGN_MODEL_ID=Qwen/Qwen3-Coder-480B-A35B-Instruct
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=openai
+```
+```bash Ollama
+PREDEV_SOVEREIGN_MODEL_URL=http://ollama:11434/v1
+PREDEV_SOVEREIGN_MODEL_ID=qwen3:32b
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=openai
+```
+```bash LM Studio
+PREDEV_SOVEREIGN_MODEL_URL=http://lmstudio.internal.yourcompany.com:1234/v1
+PREDEV_SOVEREIGN_MODEL_ID=qwen3-coder-30b-a3b-instruct
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=openai
+```
+```bash Bedrock / Vertex / internal proxy
+PREDEV_SOVEREIGN_MODEL_URL=https://llm-proxy.internal.yourcompany.com
+PREDEV_SOVEREIGN_MODEL_ID=claude-sonnet-4-5
+PREDEV_SOVEREIGN_MODEL_PROTOCOL=anthropic
+PREDEV_SOVEREIGN_MODEL_API_KEY=sk-internal-gateway-token
+```
+</CodeGroup>
+
+Admins and team members can add extra endpoints (for example, pairing a fast model for planning with a larger model for coding) in **Integrations → Models** inside the web app. Credentials are encrypted at rest with AES-256-GCM and tested directly against your allowlisted internal hosts. See [Custom models](/coding-agent/integrations/custom-models) for workspace and project-level overrides.
+
+## Developer onboarding (CLI and SDKs)
+
+Once the stack passes [health and license verification](/sovereign/troubleshooting#health-and-license-checks), developers connect using the same CLI, REST API, and official SDKs — pointed at your internal domain.
+
+### CLI
+
+Your Sovereign gateway serves a pre-configured CLI installer that automatically pins the CLI to your internal URL:
+
+```bash
+curl -fsSL https://predev.internal.yourcompany.com/install-cli.sh | sh
+```
+
+For CI runners or developers who already have the CLI installed, override the target host with `PREDEV_API_URL`:
+
+```bash
+export PREDEV_API_URL="https://predev.internal.yourcompany.com"
+export PREDEV_API_KEY="pdk_your_internal_key"
+predev run "Add integration tests for the payments webhook handler"
+```
+
+### Node.js and Python SDKs (`predev-api`)
+
+Pass your internal Sovereign URL via `baseUrl` (TypeScript) or `base_url` (Python) when initializing `PredevAPI`:
+
+<CodeGroup>
+```typescript TypeScript
+import { PredevAPI } from 'predev-api';
+
+const client = new PredevAPI({
+  apiKey: process.env.PREDEV_API_KEY!,
+  baseUrl: 'https://predev.internal.yourcompany.com',
+});
+
+const project = await client.agent.createProject({
+  prompt: 'Add audit logging to the billing service',
+  mode: 'plan',
+});
+console.log(project.projectId);
+```
+```python Python
+import os
+from predev_api import PredevAPI
+
+client = PredevAPI(
+    api_key=os.environ["PREDEV_API_KEY"],
+    base_url="https://predev.internal.yourcompany.com",
+)
+
+project = client.agent.create_project(
+    "Add audit logging to the billing service",
+    mode="plan",
+)
+print(project["projectId"])
+```
+</CodeGroup>
+
+See the [SDK overview](/architect-agent/sdks/overview) for streaming, sessions, webhooks, and retry handling.

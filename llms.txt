@@ -20,18 +20,18 @@
 - [Coding Agent quickstart](https://docs.pre.dev/coding-agent/quickstart.md): Create a project, make a change, and review the result.
 - [Start a project](https://docs.pre.dev/coding-agent/projects/creating-a-project.md): From a prompt, a GitHub repository, or a local folder; GitHub accounts.
 - [How pre.dev works](https://docs.pre.dev/coding-agent/how-it-works.md): Plan, effort, task graph, graph memory, proof before done, local or cloud.
-- [Projects, sessions and sandboxes](https://docs.pre.dev/coding-agent/building/sessions-and-parallel-agents.md): What a session owns, background sandbox spin-up, sleep/wake, merge, promote, archive.
-- [Modes, sprints and effort](https://docs.pre.dev/coding-agent/building/build-modes.md): Auto/plan mode, sprints, effort, 30 frontier models, background jobs, /goal, /loop, /schedule.
-- [Memory](https://docs.pre.dev/coding-agent/memory.md): Saved memory and project graph: recall, auto-learning, search_project, manage_memory, import, limits.
-- [Verification](https://docs.pre.dev/coding-agent/building/acceptance-criteria.md): The judge, QA, resubmit limits, the Verify card, and checks that keep running.
-- [Plan and roadmap](https://docs.pre.dev/coding-agent/building/progress-tracking.md): Plan tabs, feature statuses from checks, Build next, Autopilot, board, timeline, Linear and Jira sync.
+- [Projects, sessions and sandboxes](https://docs.pre.dev/coding-agent/building/sessions-and-parallel-agents.md): Sessions, sandbox lifecycle, merge, promote, archive.
+- [Modes, sprints and effort](https://docs.pre.dev/coding-agent/building/build-modes.md): Auto/plan mode, sprints, effort, models, /goal, /loop, /schedule.
+- [Memory](https://docs.pre.dev/coding-agent/memory.md): Saved memory and project graph: recall, auto-learning, tools, import.
+- [Verification](https://docs.pre.dev/coding-agent/building/acceptance-criteria.md): Judge, QA, Verify card, and continuous checks.
+- [Plan and roadmap](https://docs.pre.dev/coding-agent/building/progress-tracking.md): Plan tabs, feature statuses, Build next, Autopilot, Linear/Jira sync.
 - [The workspace](https://docs.pre.dev/coding-agent/workspace.md): Agent chat, plans, code, preview, and project settings.
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
 - [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to a workspace, project, or team.
-- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): BYO OpenAI- or Anthropic-compatible endpoints (0 credits) across Web, CLI/Ollama, AI Gateway, and SDKs.
-- [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add Agent Skills as a SKILL.md or a .zip, per person, project, or organization.
-- [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Give the Coding Agent tools from other services with remote MCP servers.
+- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): BYO OpenAI/Anthropic endpoints (0 credits) across Web, CLI, Gateway, SDKs.
+- [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add SKILL.md or .zip skills per person, project, or org.
+- [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Connect remote MCP servers to the Coding Agent.
 - [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Workspace keys, project variables, import, and /env.
 - [Built into every app](https://docs.pre.dev/coding-agent/built-in.md): AI, Stripe payments, and sign-in wired into apps built on pre.dev.
 - [Payments](https://docs.pre.dev/payments/overview.md): Built-in Stripe payments, webhooks relayed to your app, and going live.
@@ -41,14 +41,14 @@
 
 ## CLI
 
-- [Install the CLI](https://docs.pre.dev/cli/overview.md): Install on macOS, Linux and Windows, first run, and where to go next.
-- [CLI quickstart](https://docs.pre.dev/cli/quickstart.md): Open an existing repository, map it, make a change, review with Git.
-- [The local workspace](https://docs.pre.dev/cli/local-workspace.md): Local vs cloud, sync, undo checkpoints, commits, worktrees, live WorkFold, chat-only folders.
-- [Laptop and cloud](https://docs.pre.dev/cli/laptop-and-cloud.md): /cloud, /local, /fork cloud, what moves, quitting, teammates' requests.
-- [Permissions and safety](https://docs.pre.dev/cli/permissions.md): Guardrails, asks, --allow kinds, allow/ask/deny rules, repo trust.
-- [Scripts and CI](https://docs.pre.dev/cli/scripts.md): `PREDEV_API_KEY`, `predev run`, `-p`, `plan --show`, `build --effort`, `schedule`, `sessions`, hooks, `--resume`, `--allow`.
-- [Customize the CLI](https://docs.pre.dev/cli/customize.md): Custom agents, hooks, your own slash commands, /chrome, Claude Code setup.
-- [CLI reference](https://docs.pre.dev/cli/commands.md): Every shell command, slash command, key, and environment variable.
+- [Install the CLI](https://docs.pre.dev/cli/overview.md): Install on macOS, Linux, Windows and first run.
+- [CLI quickstart](https://docs.pre.dev/cli/quickstart.md): Open a repo, map it, make a change, review with Git.
+- [The local workspace](https://docs.pre.dev/cli/local-workspace.md): Local vs cloud, sync, checkpoints, worktrees, chat-only folders.
+- [Laptop and cloud](https://docs.pre.dev/cli/laptop-and-cloud.md): /cloud, /local, /fork cloud, quitting, teammate requests.
+- [Permissions and safety](https://docs.pre.dev/cli/permissions.md): Guardrails, --allow kinds, allow/ask/deny rules, repo trust.
+- [Scripts and CI](https://docs.pre.dev/cli/scripts.md): `PREDEV_API_KEY`, `predev run`, `-p`, `plan`, `build`, `schedule`, hooks.
+- [Customize the CLI](https://docs.pre.dev/cli/customize.md): Custom agents, hooks, slash commands, /chrome, Claude Code.
+- [CLI reference](https://docs.pre.dev/cli/commands.md): Shell commands, slash commands, keys, and env vars.
 
 ## API
 
@@ -81,8 +81,8 @@
 - [Search specifications](https://docs.pre.dev/architect-agent/api/find-specs.md): Search specification inputs.
 - [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Browser workflows and structured extraction via REST, SDKs, or MCP.
 - [Browser Agents quickstart](https://docs.pre.dev/browser-agents/quickstart.md): Extract a page heading and inspect the result.
-- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Use your open Chrome and logins from local coding agents via `npx -y @predotdev/mcp setup`.
-- [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Move to Browser Agents Local in two steps, with a tool map.
+- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Use your open Chrome and logins via `npx -y @predotdev/mcp setup`.
+- [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Move to Browser Agents Local with tool map.
 - [Migrate a browser workflow](https://docs.pre.dev/browser-agents/migrate-from-browser-use.md): Move a local browser workflow to pre.dev.
 - [Run browser tasks](https://docs.pre.dev/browser-agents/api/run-task.md): POST /browser-agent: JSON, an async run ID, or a live SSE stream.
 - [Get run status and results](https://docs.pre.dev/browser-agents/api/task-status.md): A run's task outcomes, retries, and optional timeline.
@@ -127,13 +127,19 @@
 
 ## Teams
 
-- [Team workspaces](https://docs.pre.dev/teams/overview.md): Personal and team workspaces, members, admins, unlimited seats, API keys.
-- [Sharing and roles](https://docs.pre.dev/coding-agent/building/collaboration.md): Owner, Can edit, Can view, app links, read-only overview.
-- [Working in one project](https://docs.pre.dev/teams/working-together.md): Parallel sessions, memory, credits, and teammate machine requests.
+- [Team workspaces](https://docs.pre.dev/teams/overview.md): Personal/team workspaces, members, admins, seats, API keys.
+- [Sharing and roles](https://docs.pre.dev/coding-agent/building/collaboration.md): Owner, Can edit, Can view, app links, read-only view.
+- [Working in one project](https://docs.pre.dev/teams/working-together.md): Parallel sessions, memory, credits, teammate machine requests.
 - [Team memory and policy](https://docs.pre.dev/teams/memory.md): Required entries, suggestions, and policy switches.
-- [Team integrations and keys](https://docs.pre.dev/teams/integrations.md): Team project connections, keys, skills, and permissions.
+- [Team integrations and keys](https://docs.pre.dev/teams/integrations.md): Team connections, keys, skills, and permissions.
 - [Team billing](https://docs.pre.dev/teams/billing.md): Pooled credits, auto-recharge, and zero-balance behavior.
-- [Sovereign deployment](https://docs.pre.dev/teams/sovereign.md): Self-hosted VPC and air-gapped stack: offline licensing, zero egress, private models.
+
+## Sovereign
+
+- [Sovereign deployment](https://docs.pre.dev/sovereign/overview.md): Full VPC/air-gap sovereignty, tiers, pricing ($5k/mo VPC, custom air-gap).
+- [Sovereign setup](https://docs.pre.dev/sovereign/setup.md): VPC/air-gap install, models, CLI and SDK onboarding.
+- [Sovereign security](https://docs.pre.dev/sovereign/security.md): Zero-egress, offline Ed25519 license, SSRF, AES-256-GCM, enclaves.
+- [Sovereign troubleshooting](https://docs.pre.dev/sovereign/troubleshooting.md): Health/license checks, renewal, and 7-issue playbook.
 
 ## Labs
 

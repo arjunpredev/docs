@@ -404,6 +404,10 @@
     {
       "source": "/coding-agent/overview",
       "destination": "/coding-agent/how-it-works"
+    },
+    {
+      "source": "/teams/sovereign",
+      "destination": "/sovereign/overview"
     }
   ],
   "navigation": {
@@ -672,8 +676,21 @@
             "pages": [
               "teams/memory",
               "teams/integrations",
-              "teams/billing",
-              "teams/sovereign"
+              "teams/billing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Sovereign",
+        "groups": [
+          {
+            "group": "Sovereign deployment",
+            "pages": [
+              "sovereign/overview",
+              "sovereign/setup",
+              "sovereign/security",
+              "sovereign/troubleshooting"
             ]
           }
         ]

@@ -1,0 +1,81 @@
+---
+title: "Sovereign deployment"
+sidebarTitle: "Overview"
+description: "Full control plane and data plane sovereignty: run the entire pre.dev stack — brain, web app, CLI, API, SDKs, memory, storage, and models — inside your own VPC or air-gapped network with zero external egress."
+---
+
+**pre.dev Sovereign** gives your organization **full control plane and data plane sovereignty**. Unlike cloud-tethered VPC agents whose orchestration brain, prompt routing, and session state remain in the vendor's cloud, **pre.dev Sovereign** runs the entire platform — orchestration brain, web application, CLI, REST API, SDKs, project memory, databases, object storage, and model routing — inside your own VPC, on-premises data center, or fully air-gapped network.
+
+No source code, prompts, session transcripts, workspace memory, build artifacts, or telemetry ever leave your network boundary.
+
+<CallToAction
+  title="Deploy pre.dev in your VPC or air-gapped environment"
+  cta="Book a call"
+  href="https://calendly.com/pre_dev/book-a-consultation"
+>
+  Walk through reference architectures, zero-egress security controls, and Confidential Compute enclaves with our engineering team.
+</CallToAction>
+
+## Deployment models
+
+Choose the boundary that matches your security, compliance, and network policy:
+
+| Capability | Enterprise Cloud | Sovereign VPC | Sovereign Air-Gap & Enclave |
+| --- | --- | --- | --- |
+| **Control plane & agent brain** | pre.dev Cloud | Your private VPC | Your air-gapped network or Confidential Enclave |
+| **Code & execution sandboxes** | pre.dev Cloud (isolated) | Your VPC / cluster | Your disconnected cluster / enclave |
+| **Prompts, sessions & memory** | pre.dev Cloud | Your VPC (MongoDB & Redis) | Your air-gapped datastores (MongoDB & Redis) |
+| **Object & artifact storage** | pre.dev Cloud | Your S3, MinIO, or GCS bucket | Your internal S3-compatible / MinIO storage |
+| **Model inference** | Hosted or [BYO models](/coding-agent/integrations/custom-models) | Internal or VPC-peered endpoints | Strictly local / air-gapped inference servers |
+| **Runtime external egress** | Standard cloud | **Zero runtime egress** (`PREDEV_SOVEREIGN=1`) | **Zero install-time & runtime egress** |
+| **Identity & SSO** | Cloud SSO / OAuth | Corporate SAML 2.0 / OIDC or local auth | Local auth or internal air-gapped IdP |
+| **Delivery & licensing** | Managed SaaS | Private registry + 35-day rolling offline license | Signed offline `.tar.gz` bundle + annual offline license |
+| **Confidential Compute** | — | Optional | **AWS Nitro / AMD SEV-SNP / Intel TDX** |
+
+## Architecture inside your boundary
+
+Every service runs inside your infrastructure under your existing VPC routing, firewalls, private DNS, and SIEM pipelines. Enabling `PREDEV_SOVEREIGN=1` enforces strict zero-egress mode across the entire stack.
+
+| Component | Role in the stack | Data stored / processed |
+| --- | --- | --- |
+| **Web App & API Gateway** | Serves the web UI, REST API (`/agent/*`, `/v1/*`), SSE streams, SSO/local auth, and internal CLI installer | Stateless HTTP/SSE edge; never phones home |
+| **Agent Runtime** | Executes long-horizon planning, repository operations, isolated builds, and verification checks | Ephemeral workspace sandboxes inside your cluster |
+| **MongoDB** | Primary application datastore | Projects, sessions, workspace memory, RBAC, and AES-256-GCM encrypted endpoint keys |
+| **Redis** | Real-time pub/sub and coordination | Stream cursors, background job queues, and distributed locks |
+| **S3-compatible storage** | Durable object storage (AWS S3, MinIO, or GCS in S3 mode) | Build artifacts, screenshots, attachments, and exports |
+| **Your model endpoints** | Inference backend (vLLM, Ollama, LM Studio, Bedrock, Vertex, or internal proxies) | Prompts and completions never leave your perimeter |
+
+## Pricing and activation
+
+pre.dev Sovereign is available in two enterprise tiers:
+
+| Tier | Pricing | Activation | Included |
+| --- | --- | --- | --- |
+| **Sovereign VPC** *(Self-Serve Enterprise Add-On)* | **$5,000 / month** (includes up to **20 seats**) + **$199 / additional seat / month** | Instant Stripe activation from **Team Settings → Sovereign** | 35-day rolling Ed25519-signed offline license (`pdl_v1…`), private container registry pull access, and a 1-line `install.sh` |
+| **Sovereign Air-Gap & Confidential Enclaves** *(Enterprise Contact Us)* | Custom annual contract (manual invoice) | [Book a call](https://calendly.com/pre_dev/book-a-consultation) / contact us | Signed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX** Confidential Compute enclaves, and dedicated SLA |
+
+<Note>
+  Model inference runs directly against your own endpoints (vLLM, Ollama, Bedrock, Vertex, or internal gateways), so **Sovereign deployments consume zero pre.dev model credits**.
+</Note>
+
+## Explore Sovereign docs
+
+<CardGroup cols={3}>
+  <Card title="Installation and setup" icon="terminal" href="/sovereign/setup">
+    Prerequisites, 1-line VPC install, air-gapped offline bundles, model routing, and CLI/SDK onboarding.
+  </Card>
+  <Card title="Security and compliance" icon="key" href="/sovereign/security">
+    Zero-egress enforcement, offline Ed25519 licensing, SSRF allowlists, encryption, SIEM logs, and Confidential Compute.
+  </Card>
+  <Card title="Verification and troubleshooting" icon="sliders" href="/sovereign/troubleshooting">
+    Health checks, offline license renewal workflows, and a 7-point operational playbook.
+  </Card>
+</CardGroup>
+
+<CallToAction
+  title="Ready to scope a Sovereign VPC or air-gapped deployment?"
+  cta="Book a call"
+  href="https://calendly.com/pre_dev/book-a-consultation"
+>
+  Meet with our engineering team to review VPC topology, offline `.tar.gz` bundles, Confidential Compute enclaves, and enterprise terms.
+</CallToAction>
