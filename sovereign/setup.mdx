@@ -13,7 +13,7 @@ This guide walks through installing the Sovereign stack, configuring core enviro
 | **Orchestration** | Docker Engine + Docker Compose v2, or Kubernetes with Helm (paired with your existing reverse proxy or load balancer for TLS termination) |
 | **Datastores** | MongoDB 7+, Redis 7+, and S3-compatible object storage (AWS S3, MinIO, or GCS in S3 mode). The Compose bundle includes optional local containers for rapid evaluation |
 | **Model endpoint** | At least one OpenAI-compatible (`/v1/chat/completions`) or Anthropic-compatible (`/v1/messages`) endpoint reachable from the cluster |
-| **License file** | Signed Sovereign license file (`predev.lic`, `pdl_v1…`) downloaded from **Team Settings → Sovereign** or issued under your Enterprise contract |
+| **License file** | Signed Sovereign license file (`predev.lic`, `pdl_v1…`) downloaded from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) or issued under your Enterprise contract |
 | **Compute** | Minimum 8 vCPU / 32 GB RAM for gateway + runtime; scale runtime nodes with concurrent sessions (GPU capacity depends on your model host) |
 
 ## Install the stack
@@ -75,7 +75,7 @@ Choose the path that matches your network policy:
 Reference `.env` configuration for a Sovereign deployment:
 
 ```bash
-# Enforce Sovereign zero-egress mode
+# Enabled by default in Sovereign images
 PREDEV_SOVEREIGN=1
 PREDEV_LICENSE_PATH=/etc/predev/predev.lic
 PREDEV_PUBLIC_URL=https://predev.internal.yourcompany.com

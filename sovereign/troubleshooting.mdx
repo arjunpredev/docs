@@ -45,7 +45,7 @@ Offline licenses are verified strictly at startup and on reload — no external 
 
 | Tier | Cadence | How to renew |
 | --- | --- | --- |
-| **Sovereign VPC** | 35-day rolling offline license | Download the refreshed `predev.lic` (`pdl_v1…`) from **Team Settings → Sovereign** (or pull via your automated renewal job), replace the mounted file on disk or Kubernetes Secret, and restart the gateway container. |
+| **Sovereign VPC** | 35-day rolling offline license | Download the refreshed `predev.lic` (`pdl_v1…`) from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (or pull via your automated renewal job), replace the mounted file on disk or Kubernetes Secret, and restart the gateway container. |
 | **Sovereign Air-Gap & Enclave** | Annual offline license | Transfer the renewed `predev.lic` through your approved offline media workflow, replace the file at `PREDEV_LICENSE_PATH`, and reload the gateway container. |
 
 <Tip>
@@ -56,7 +56,7 @@ Offline licenses are verified strictly at startup and on reload — no external 
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
-| **Startup fails with invalid or expired license error** | Missing `PREDEV_LICENSE_PATH`, whitespace or CRLF line-ending corruption on the `pdl_v1…` file, or license past `expiresAt` | Verify the license file is mounted readable inside the container, copy the raw file without reformatting, and check `GET /sovereign/status`. Download a refreshed license from **Team Settings → Sovereign** (VPC) or contact pre.dev (Air-Gap). |
+| **Startup fails with invalid or expired license error** | Missing `PREDEV_LICENSE_PATH`, whitespace or CRLF line-ending corruption on the `pdl_v1…` file, or license past `expiresAt` | Verify the license file is mounted readable inside the container, copy the raw file without reformatting, and check `GET /sovereign/status`. Download a refreshed license from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (VPC) or contact pre.dev (Air-Gap). |
 | **Model test returns `403` / host blocked by SSRF guard** | Internal model hostname, port, or subnet is missing from the allowlist, or resolves to a blocked cloud metadata IP | Add the exact hostname, `host:port`, or internal CIDR to `PREDEV_SOVEREIGN_ALLOWED_HOSTS` and restart the gateway. Cloud metadata IPs (`169.254.169.254`) are unconditionally blocked and cannot be allowlisted. |
 | **Artifact uploads fail with DNS errors like `predev-artifacts.minio`** | S3 client is defaulting to virtual-hosted-style bucket URLs against MinIO or an internal S3 gateway | Set `S3_FORCE_PATH_STYLE=true` in `.env` and confirm `S3_ENDPOINT` includes the full scheme and port (for example, `http://minio:9000`). |
 | **HTTPS calls to internal models or SSO fail with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`** | Corporate private root or intermediate CA is not trusted by the container runtime | Mount your organization's root/intermediate CA PEM bundle into the containers and set `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem`, then restart the stack. |
