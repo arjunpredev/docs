@@ -2618,7 +2618,7 @@
           "Agent"
         ],
         "summary": "Stream agent events (SSE)",
-        "description": "Server-Sent Events: message.delta, message, tool, status, done, cursor, error. A comment line (\": ping\") every 15 seconds keeps the connection open. Pass the last cursor (query or Last-Event-ID) to get every message that changed since, then live events.",
+        "description": "Server-Sent Events: message.delta, message, tool, ask_question, sprint.phase, background_job, status, done (2.5s debounced), cursor, error. Sub-agent messages and errors include subAgentId. A comment line (\": ping\") every 15 seconds keeps the connection open. Pass the last cursor (query or Last-Event-ID) to get every message that changed since, then live events.",
         "parameters": [
           {
             "name": "id",
@@ -5941,12 +5941,12 @@
               "auto",
               "plan"
             ],
-            "description": "auto lets the agent act; plan restricts it to planning. Sticks for the project until changed."
+            "description": "Per-request override: auto lets the agent act; plan restricts this turn to planning without changing project defaults."
           },
           "model": {
             "type": "string",
             "maxLength": 200,
-            "description": "Switch the project to this model key first."
+            "description": "Per-request model override (\"default\" or a provider::model key) without changing project defaults."
           }
         }
       },
@@ -5987,10 +5987,20 @@
             "pattern": "^[a-fA-F0-9]{24}$",
             "description": "Build next only. Default: the Main session."
           },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "Sprint effort level for this build run."
+          },
           "maxCredits": {
             "type": "number",
             "exclusiveMinimum": 0,
-            "description": "Stop the run once it has spent this many credits on the project."
+            "description": "Durably persisted credit cap across server restarts; stops the run once project spend increases by this amount."
           }
         }
       },
@@ -6012,6 +6022,15 @@
             "enum": [
               "next",
               "all"
+            ]
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "low",
+              "medium",
+              "high"
             ]
           },
           "message": {

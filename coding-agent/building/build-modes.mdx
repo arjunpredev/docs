@@ -46,42 +46,43 @@ For a small change, skip the sprint and say what you want in the chat. The agent
 | Chat | Conversation, direct changes, and `low` and `medium` sprints |
 | Research, Coding, Acceptance | The three phases of a `high` sprint |
 
-The models you can pick, open-weight and closed, from eleven labs, as of December 7, 2026:
+The picker serves a live catalog of **30 frontier models** from eleven labs (open-weight and closed), discovered across **OpenRouter** and **Concentrate** and ranked daily by the **Artificial Analysis AI Index**:
 
-| Lab | Models |
+| Lab | Representative models |
 | --- | --- |
 | DeepSeek | DeepSeek V4.1 Flash (the default) |
 | Z.ai | GLM 5.4, GLM 5.3 Prime, GLM 5.3 Flash |
 | Moonshot | Kimi K3, Kimi K2.7 Code |
 | MiniMax | MiniMax M4, MiniMax M3.1 Flash |
-| Xiaomi | MiMo V2.6 Pro, MiMo V2.6 Pro UltraSpeed, MiMo V2.6 Flash |
+| Xiaomi | MiMo V2.6 Pro, MiMo V2.6 Flash |
 | Alibaba | Qwen4 Max, Qwen3.8 Max Prime, Qwen3.8 Flash, Qwen3.8 2.4T A95B |
 | Meta | Muse Spark 1.3 |
-| Google | Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, Gemini 4 Argon, Gemini 3.8 Flash, Gemini 3.5 Flash Lite |
+| Google | Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, Gemini 4 Argon, Gemini 3.8 Flash |
 | Anthropic | Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5, Claude Fable 5.1 |
 | xAI | Grok 4.7 |
 | OpenAI | GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
 
-The list keeps itself current: each day pre.dev checks newly released models against the harness (tool calls, streaming, reasoning levels) and adds the ones that pass, replacing the older version of the same model. `/model` always shows the live list, with each model's cost per turn. Muse Spark 1.3 is a contributor tier: prompts and outputs sent to it may be used by Meta, which the picker states before you choose it.
+Each day pre.dev shortlists top frontier models by the Artificial Analysis AI Index across OpenRouter and Concentrate, probes them against the harness (tool calls, streaming, reasoning levels), validates each discovered model's supported reasoning levels against the live catalog, and replaces older versions of the same line automatically. `/model` always shows the live list with each model's cost per turn. Muse Spark 1.3 is a contributor tier: prompts and outputs sent to it may be used by Meta, which the picker states before you choose it.
 
 On the web, `/model all <model>` sets every phase, `/model <phase> <model>` sets one, and `/model reset` returns to automatic. Choosing a model needs the Premium plan or higher; other plans use the automatic choice. The choice is saved with the project.
 
 ## Background jobs
 
-The agent can run long-running commands, tool calls, and sub-agents in the background (`run_in_background: true`) while it keeps working on other steps. Each background job gets a `bg_` job ID, and a session can run up to 5 background jobs at a time.
+The agent can run long-running commands, tool calls, and sub-agents in the background (`run_in_background: true`) while it keeps working on other steps. Dispatched `TodoWrite` task graphs with ready `parallel: true` todos run in the background by default — returning a `bg_N` job ID immediately so the main agent stays responsive (pass `run_in_background: false` to wait inline). Each background job gets a `bg_` job ID, and a session can run up to 5 background jobs at a time.
 
 Sub-agents started in the background on your computer run detached so your session does not block waiting on them.
 
 | Tool | What the agent uses it for |
 | --- | --- |
-| `list_tasks` | Lists running shell tasks, `bg_` background jobs, and sprints or sessions this session started that are still running |
+| `list_tasks` | Lists running shell tasks, active and persisted `bg_` background jobs, and sprints or sessions this session started |
 | `get_task_output` | Reads a background task or job's output, or waits for it to finish (`block: true`) |
-| `message_task` | Sends a message to a running background sub-agent job (`bg_` ID), which it reads at its next step |
-| `kill_task` | Stops a running background task or job |
+| `message_task` | Steers a running background sub-agent (`bg_` ID) at its next step, or reawakens a `completed`, `stopped`, or `paused` sub-agent across turns from its persisted session |
+| `kill_task` | Hard-stops a running background task or job, or pauses a sub-agent cleanly at its next turn boundary (`action: "pause"`) |
 
-- **Completion notices.** When a background job finishes, fails, or stops, the agent is notified automatically at its next step. If the agent finishes replying while a job is still running, the run holds until the job ends — or wakes immediately if you send a message.
+- **Turn-boundary pause and cross-turn reawaken.** Passing `action: "pause"` to `kill_task` asks a running sub-agent or dispatched workflow to stop cleanly at its next step boundary and save state (`paused`). Calling `message_task` on any `completed`, `stopped`, or `paused` sub-agent job reawakens it from persisted session state with your follow-up instructions, even in a later turn.
+- **Completion notices.** When a background job finishes, pauses, fails, or stops, the agent is notified automatically at its next step. If the agent finishes replying while a job is still running, the run holds until the job ends — or wakes immediately if you send a message.
 - **Sprints and started sessions report back.** When a sprint or a run in a session this session started finishes, fails, stops, or waits on a question, it sends a notice back to the starting session with its status and a short summary, waking the starting session if it is idle.
-- **In the chat.** On the web and in the CLI, running background jobs stay visible with their job ID (`in the background (bg_1)`) and an `N in the background` marker on the work fold, then update with how they ended and how long they ran (`finished`, `failed`, or `stopped`).
+- **In the chat.** On the web and in the CLI, running background jobs stay visible with their job ID (`in the background (bg_1)`) and an `N in the background` marker on the work fold, then update with how they ended and how long they ran (`finished`, `paused`, `failed`, or `stopped`).
 
 ## Automation and scheduling
 

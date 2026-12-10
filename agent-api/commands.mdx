@@ -1,0 +1,34 @@
+---
+title: "Slash commands"
+description: "Run safe server-side slash commands (compact, context, btw, review, security-review) over REST."
+---
+
+Run read-only or context-management slash commands against a project session without sending a full chat turn.
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/commands/btw" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Which database migration added the webhooks table?"}'
+```
+
+## Supported commands
+
+`POST /agent/projects/{id}/commands/{name}` accepts five safe commands (Editor access, limit: 30 requests per minute per account):
+
+| Command (`{name}`) | Body fields | What it does |
+| --- | --- | --- |
+| `compact` | `sessionId?`, `focus?` (up to 500 chars) | Condenses older conversation history, optionally preserving what `focus` names. |
+| `context` | `sessionId?` | Reports what is filling the session's context window. |
+| `btw` | `question` (required, up to 4,000 chars), `thread?`, `sessionId?` | Answers a side question about the session without adding it to chat history or running tools. |
+| `review` | `sessionId?` | Read-only code review of recent changes for bugs. |
+| `security-review` | `sessionId?` | Read-only security review of recent changes. |
+
+## Response and polling
+
+- **`200 OK`:** `{ ok: true, command, sessionId, result }` when the command completes within the request.
+- **`202 Accepted`:** `{ ok: false, command, pending: true, token }` when the command is still running. Poll the same endpoint with `{ "token": "<token>" }` (and `sessionId` if set) until it returns `200`.
+- **`503 COMMAND_UNAVAILABLE`:** The command cannot run right now (for example, the session's runtime is unavailable).
+- **`400 COMMAND_FAILED`:** The command returned an error or `{name}` is unsupported.
+
+TypeScript: `client.agent.runCommand(projectId, name, options)`. Python: `client.agent.run_command(project_id, name, ...)`.

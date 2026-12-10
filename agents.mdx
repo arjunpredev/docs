@@ -43,6 +43,9 @@ Browser tasks and AI Gateway calls work before you subscribe, up to a small allo
 
 | Task | REST | MCP |
 | --- | --- | --- |
+| Drive the coding agent (projects, messages, builds, status, stop) | `/agent/projects/...` | `agent_list_projects`, `agent_create_project`, `agent_send_message`, `agent_get_status`, `agent_build`, `agent_stop` |
+| Manage agent sessions and cloud schedules | `/agent/projects/{id}/sessions`, `/schedules` | `agent_sessions`, `agent_schedules` |
+| Register outbound agent webhooks or run safe slash commands | `/agent/projects/{id}/webhooks`, `/commands/{name}` | Use REST |
 | Run browser tasks | `POST /browser-agent` | `browser_agent` |
 | Retrieve a browser run | `GET /browser-agent/{id}` | `browser_agent_get` |
 | Browse browser history | `GET /list-browser-agents` | `browser_agent_list` |
@@ -58,7 +61,7 @@ Browser tasks and AI Gateway calls work before you subscribe, up to a small allo
 | Call a model | `https://api.pre.dev/v1` with an OpenAI or Anthropic SDK | Use REST |
 | Change code in a local repository | No endpoint; run the CLI: [`predev run`](#recipe-5-run-the-coding-agent-in-a-repository) | Use the CLI |
 
-Both official SDKs are named **`predev-api`**: `from predev_api import PredevAPI` in Python and `import { PredevAPI } from 'predev-api'` in Node. They cover specifications and browser tasks.
+Both official SDKs are named **`predev-api`**: `from predev_api import PredevAPI` in Python and `import { PredevAPI } from 'predev-api'` in Node. They wrap the Agent API (including sessions, schedules, commands, and webhooks), specifications, plans, and browser tasks.
 
 ## Recipe 1: run a browser task over REST
 
@@ -279,4 +282,4 @@ The AI Gateway also refuses more than 30 failed key attempts a minute from one I
 
 ## What the API does not do
 
-The public REST API has no deployment, webhook-registration, or recurring-schedule endpoint, and no cancellation for specs or browser tasks. For coding tasks, use the [Agent API](/agent-api/overview), [`predev run`](/cli/scripts) or the [Coding Agent](/coding-agent/how-it-works), and schedule API calls in your own application when needed. Browser tasks do not expose a reusable login-session or cookie-profile API; for sites behind a login, [Browser Agents Local](/browser-agents/local) lets a local coding agent use the Chrome the user is already signed in to.
+The public REST API has no app-deployment endpoint and no cancellation for specs or browser tasks. For coding-agent automation, use the [Agent API](/agent-api/overview) (including [schedules](/agent-api/schedules) and [outbound webhooks](/agent-api/webhooks)), [`predev run`](/cli/scripts), or the [Coding Agent](/coding-agent/how-it-works). Browser tasks do not expose a reusable login-session or cookie-profile API; for sites behind a login, [Browser Agents Local](/browser-agents/local) lets a local coding agent use the Chrome the user is already signed in to.

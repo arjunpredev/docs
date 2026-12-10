@@ -1,6 +1,6 @@
 ---
 title: "Agent API"
-description: "Drive the pre.dev coding agent over REST: create a project, send messages, stream events, build the plan, check status, and stop."
+description: "Drive the pre.dev coding agent over REST: projects, messages, SSE streams, builds, sessions, sprints, todos, questions, schedules, slash commands, and webhooks."
 ---
 
 The Agent API runs the same coding agent as the web workspace, from your own code. Projects you create with it appear in your pre.dev dashboard. You can open any of them there and keep working.
@@ -45,13 +45,22 @@ The TypeScript and Python [SDKs](/architect-agent/sdks/overview#build-with-the-a
 | POST | `/agent/projects/{id}/build` | [Build the plan](/agent-api/build) |
 | GET | `/agent/projects/{id}/status` | [Get project status](/agent-api/status) |
 | POST | `/agent/projects/{id}/stop` | [Stop the agent](/agent-api/stop) |
+| GET, POST | `/agent/projects/{id}/sessions` | [List or fork sessions](/agent-api/sessions) |
+| POST | `/agent/projects/{id}/sessions/{sid}/merge` | [Merge a session](/agent-api/sessions#merge-a-session) |
+| DELETE | `/agent/projects/{id}/sessions/{sid}` | [Archive a session](/agent-api/sessions#archive-a-session) |
+| GET | `/agent/projects/{id}/sprints` | [List sprints](/agent-api/workflow#list-sprints) |
+| GET | `/agent/projects/{id}/todos` | [Read workflow todos](/agent-api/workflow#read-workflow-todos) |
+| POST | `/agent/projects/{id}/questions/{qid}/answer` | [Answer a question](/agent-api/workflow#answer-a-question) |
+| GET, POST, PATCH, DELETE | `/agent/projects/{id}/schedules` | [Manage schedules](/agent-api/schedules) |
+| POST | `/agent/projects/{id}/commands/{name}` | [Run safe slash commands](/agent-api/commands) |
+| GET, POST, PATCH, DELETE | `/agent/projects/{id}/webhooks` (+ `/test`) | [Outbound webhooks](/agent-api/webhooks) |
 
 ## Access, billing, and limits
 
 - **Key.** Use the same API key as every other endpoint (see [authentication](/api-reference/authentication)). It needs an active plan.
-- **Projects.** A key can reach projects its account owns or is a member of. Sending, building, and stopping need edit access. Status and events need view access.
-- **Credits.** Agent runs are billed like runs in the workspace: to the project's owner, or to the team for a team project. `maxCredits` on [build](/agent-api/build) caps one run.
-- **Rate limits** per account per minute: 10 new projects, 30 messages, 20 build-next and 10 build-all calls, 30 new event streams, 120 status reads, 30 stops. A `429` carries `Retry-After`.
+- **Projects.** A key can reach projects its account owns or is a member of. Mutating calls (messages, builds, stops, session writes, answering questions, schedules, commands, webhooks) need edit access. Status, events, session/sprint/todo/schedule/webhook reads need view access.
+- **Credits.** Agent runs are billed like runs in the workspace: to the project's owner, or to the team for a team project. `maxCredits` on [build](/agent-api/build) is durably persisted across restarts to cap one run.
+- **Rate limits** per account per minute: 10 new projects, 30 messages, 20 build-next and 10 build-all calls, 30 new event streams, 120 status/sessions/sprints/todos/schedules reads, 60 question answers, and 30 stops, session writes, schedule writes, or slash commands. A `429` carries `Retry-After`.
 
 ## Errors
 
@@ -59,13 +68,13 @@ Error bodies are `{ "error": "<message>", "code": "<CODE>" }`.
 
 | Status | Code | When |
 | --- | --- | --- |
-| `400` | `BAD_USER_INPUT` | A field is missing or invalid |
+| `400` | `BAD_USER_INPUT`, `COMMAND_FAILED` | A field is missing or invalid, or a slash command returned an error |
 | `401` | | Missing or invalid key |
-| `402` | `SUBSCRIPTION_REQUIRED`, `INSUFFICIENT_CREDITS` | No plan, or no credits on the paying account |
+| `402` | `SUBSCRIPTION_REQUIRED`, `INSUFFICIENT_CREDITS`, `AUTOMATIC_RUN_NOT_ALLOWED` | No plan, no credits, or auto-recharge is required for schedules |
 | `403` | `FORBIDDEN` | The key's account cannot act on this project |
-| `404` | `NOT_FOUND` | No such project, or the session is not in it |
-| `409` | `NO_SESSION`, `RUNNER_CHANGED` | The project has no chat session yet, or the session is moving between a computer and the cloud. Retry. |
+| `404` | `NOT_FOUND` | No such project, session, or question |
+| `409` | `NO_SESSION`, `CONFLICT`, `QUESTION_REWOUND`, `RUNNER_CHANGED` | No chat session yet, session cap/archive conflict, rewound question, or session moving between laptop and cloud |
 | `429` | `RATE_LIMITED` | Over a per-minute limit |
-| `503` | `AGENT_UNAVAILABLE`, `BUSY` | The agent could not start, or the server has too many streams. Retry. |
+| `503` | `AGENT_UNAVAILABLE`, `COMMAND_UNAVAILABLE`, `BUSY` | Agent or command runtime unavailable, or too many open streams. Retry. |
 
 See [errors and retries](/api-reference/errors) for retry rules.

@@ -1,0 +1,67 @@
+---
+title: "Sessions"
+description: "List, fork, merge, and archive a project's sessions over REST."
+---
+
+Every project starts with a **Main** session. Create additional sessions to work on features in parallel, then merge them back or archive them.
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| GET | `/agent/projects/{id}/sessions` | Viewer | 120 |
+| POST | `/agent/projects/{id}/sessions` | Editor | 30 |
+| POST | `/agent/projects/{id}/sessions/{sid}/merge` | Editor | 30 |
+| DELETE | `/agent/projects/{id}/sessions/{sid}` | Editor | 30 |
+
+## List sessions
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/sessions" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Pass `?includeArchived=true` to include archived sessions. The response returns `projectId`, `mainSessionId`, and `sessions` (up to 100), each with `id`, `name`, `slug`, `isMain`, `status`, `parentSessionId`, `gitBranch`, `deploymentUrl`, `runner`, `activeSprint`, `createdAt`, `lastActivityAt`, and `archivedAt`.
+
+## Create or fork a session
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/sessions" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "csv-export"}'
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `name` | Yes | Session name, up to 60 characters. |
+| `forkFromSessionId` | No | Parent session ID to fork from. Omit to fork from Main. |
+
+Returns `201` with `{ session }` immediately while the session's cloud sandbox provisions in the background. Active projects allow up to 10 active sessions (`409 CONFLICT` once full).
+
+## Merge a session
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/sessions/$SESSION_ID/merge" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Add CSV export", "autoMerge": true}'
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `targetSessionId` | No | Target session ID. Omit to merge into Main. |
+| `title` | No | Pull request title, up to 200 characters. |
+| `body` | No | Pull request description, up to 10,000 characters. |
+| `autoMerge` | No | Default `true`. Set `false` to open a pull request without merging it. |
+
+## Archive a session
+
+```bash
+curl --fail-with-body -X DELETE "https://api.pre.dev/agent/projects/$PROJECT_ID/sessions/$SESSION_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Pass `?deleteBranch=true` (or `{ "deleteBranch": true }` in the body) to also delete the session's remote Git branch. Returns `{ archived, sessionId, message }`.
+
+TypeScript: `client.agent.listSessions`, `createSession`, `mergeSession`, `deleteSession`. Python: `client.agent.list_sessions`, `create_session`, `merge_session`, `delete_session`.

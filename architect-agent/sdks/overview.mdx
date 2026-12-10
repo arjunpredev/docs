@@ -11,7 +11,7 @@ Both SDKs use the package name **`predev-api`** and wrap the same REST API: the 
 
 <SdkInstall />
 
-This guide targets **1.2.0**; `client.agent` needs 1.2.0 or later.
+This guide covers **`predev-api`** (`client.agent` requires 1.2.0+; sessions, workflow, schedules, commands, webhooks, `getPlan`, client-wide `timeout`/`retries`/`headers`, `PredevAPIError.status`, and fixed Python multipart uploads arrive in **1.3.0**).
 
 | | TypeScript | Python |
 | --- | --- | --- |
@@ -39,7 +39,11 @@ client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
 ```
 </CodeGroup>
 
-The client takes the API key from [Integrations](/api-reference/authentication) and an optional base URL (default `https://api.pre.dev`). Neither client has a client-wide timeout, retry, or custom-header option; use direct HTTP when you need those. In Python, spec generation and browser submissions use a 300-second HTTP timeout, and status, list, and search calls 60 seconds.
+The client takes the API key from [Integrations](/api-reference/authentication) and an optional base URL (default `https://api.pre.dev`). Both SDKs also accept optional client-wide transport settings:
+
+- `timeout` — request timeout (milliseconds in TypeScript, seconds in Python).
+- `retries` — automatic retry count with backoff for transient network errors, `429`, and `5xx` responses.
+- `headers` — extra HTTP headers sent on every request.
 
 ## Build with the agent
 
@@ -117,7 +121,61 @@ client.agent.stop(project_id)
 ```
 </CodeGroup>
 
-`stream` yields `{ event, data }` for `message.delta`, `message`, `tool`, `status`, `done`, and `cursor` (see [the event contract](/agent-api/events#event-contract)). It skips heartbeats and ends after `done`. If the connection drops, it reconnects from the last cursor. To pick up later in another process, save the last `cursor` event's cursor and pass it as `cursor`. An `error` event raises an exception. In TypeScript, pass an `AbortSignal` as `signal` to stop listening early.
+`stream` yields typed `{ event, data }` frames for `message.delta`, `message`, `tool`, `ask_question`, `sprint.phase`, `background_job`, `status`, `done`, and `cursor` (with `subAgentId` when emitted by a sub-agent; see [the event contract](/agent-api/events#event-contract)). It skips heartbeats and ends after the 2.5-second debounced `done`. If the connection drops, it reconnects from the last cursor. To pick up later in another process, save the last `cursor` event's cursor and pass it as `cursor`. An `error` event raises an exception. In TypeScript, pass an `AbortSignal` as `signal` to stop listening early.
+
+### Sessions, workflow, schedules, commands, and webhooks
+
+`client.agent` also wraps the expanded Agent REST endpoints and exports `verifyWebhookSignature` (TypeScript) / `verify_webhook_signature` (Python) for checking `X-Predev-Signature` headers:
+
+<CodeGroup>
+```ts TypeScript (1.3+)
+import { PredevAPI, verifyWebhookSignature } from 'predev-api';
+
+const api = new PredevAPI({
+  apiKey: process.env.PREDEV_API_KEY!,
+  timeout: 30_000,
+  retries: 2,
+  headers: { 'X-Client-Name': 'my-app' },
+});
+
+const { session } = await api.agent.createSession(projectId, { name: 'csv-export' });
+await api.agent.buildNext(projectId, { sessionId: session.id, effort: 'high', maxCredits: 50 });
+const { sprints } = await api.agent.listSprints(projectId, { status: 'running' });
+const { todos } = await api.agent.getTodos(projectId, { sessionId: session.id });
+await api.agent.answerQuestion(projectId, questionId, [{ questionIndex: 0, selectedOptions: [0] }]);
+await api.agent.createSchedule(projectId, { when: 'weekdays 9am', prompt: 'Summarize CI failures' });
+const review = await api.agent.runCommand(projectId, 'review');
+const hook = await api.agent.createWebhook(projectId, {
+  url: 'https://example.com/webhooks/predev',
+  events: ['run.completed', 'sprint.completed', 'question.asked'],
+});
+const ok = verifyWebhookSignature(rawBody, req.headers['x-predev-signature'] as string, hook.secret);
+```
+```py Python (1.3+)
+from predev_api import PredevAPI, verify_webhook_signature
+
+api = PredevAPI(
+    api_key=os.environ["PREDEV_API_KEY"],
+    timeout=30,
+    retries=2,
+    headers={"X-Client-Name": "my-app"},
+)
+
+session = api.agent.create_session(project_id, name="csv-export")["session"]
+api.agent.build_next(project_id, session_id=session["id"], effort="high", max_credits=50)
+sprints = api.agent.list_sprints(project_id, status="running")["sprints"]
+todos = api.agent.get_todos(project_id, session_id=session["id"])["todos"]
+api.agent.answer_question(project_id, question_id, [{"questionIndex": 0, "selectedOptions": [0]}])
+api.agent.create_schedule(project_id, when="weekdays 9am", prompt="Summarize CI failures")
+review = api.agent.run_command(project_id, "review")
+hook = api.agent.create_webhook(
+    project_id,
+    url="https://example.com/webhooks/predev",
+    events=["run.completed", "sprint.completed", "question.asked"],
+)
+ok = verify_webhook_signature(raw_body, request.headers["X-Predev-Signature"], hook["secret"])
+```
+</CodeGroup>
 
 ## Specs
 
@@ -196,7 +254,7 @@ List and search return summaries. Retrieve a specific ID for full Markdown, JSON
 
 In TypeScript, pass a **Blob with an accepted MIME type**. The `{ data: Buffer, name }` alternative is encoded as `application/octet-stream`, which the API's file filter does not accept. The SDK generates a filename for Blob uploads.
 
-The Python SDK accepts a file path or binary file object via `file`, but it does not set a file-part MIME type or JSON-encode multipart `doc_urls`, so upload with direct HTTP:
+In Python **1.3.0+**, `client.fast_spec_async(..., file="requirements.pdf", doc_urls=[...])` detects the file's MIME type and JSON-encodes `doc_urls` automatically. On **1.2.x**, upload with direct HTTP so the file part carries its MIME type:
 
 <CodeGroup>
 ```typescript TypeScript
@@ -444,7 +502,7 @@ except PredevAPIError as error:
 ```
 </CodeGroup>
 
-The base exception has no status-code property. Errors with a machine-readable `code` (`RATE_LIMITED`, `INSUFFICIENT_CREDITS`, `SUBSCRIPTION_REQUIRED`, `QUEUE_FULL`, `BATCH_TOO_LARGE`) raise typed subclasses. Any other code, such as the Agent API's `NOT_FOUND` or `FORBIDDEN`, raises `PredevAPIError` with the server's message. See [errors and retries](/api-reference/errors).
+`PredevAPIError` carries the HTTP `status` code (`error.status` in both TypeScript and Python) alongside the server's message. Errors with a machine-readable `code` (`RATE_LIMITED`, `INSUFFICIENT_CREDITS`, `SUBSCRIPTION_REQUIRED`, `QUEUE_FULL`, `BATCH_TOO_LARGE`) raise typed subclasses. Any other code, such as the Agent API's `NOT_FOUND` or `FORBIDDEN`, raises `PredevAPIError` with `status` and the server's message. See [errors and retries](/api-reference/errors).
 
 ## Methods
 
@@ -453,15 +511,20 @@ The base exception has no status-code property. Errors with a machine-readable `
 | [Create an agent project](/agent-api/create-project) | `agent.createProject({ prompt, mode?, model?, idempotencyKey? })` | `agent.create_project(prompt, mode=, model=, idempotency_key=)` |
 | [Message the agent](/agent-api/send-message) | `agent.send(id, { message, sessionId?, mode?, model? })` | `agent.send(id, message, session_id=, mode=, model=)` |
 | [Stream agent events](/agent-api/events) | `agent.stream(id, { sessionId?, cursor?, untilDone?, maxReconnects?, signal? })` | `agent.stream(id, session_id=, cursor=, until_done=, max_reconnects=)` |
-| [Build the plan](/agent-api/build) | `agent.buildNext(id, { task?, sessionId?, maxCredits? })`, `agent.buildAll(id, { maxCredits? })` | `agent.build_next(id, task=, session_id=, max_credits=)`, `agent.build_all(id, max_credits=)` |
+| [Build the plan](/agent-api/build) | `agent.buildNext(id, { task?, sessionId?, effort?, maxCredits? })`, `agent.buildAll(id, { effort?, maxCredits? })` | `agent.build_next(id, task=, session_id=, effort=, max_credits=)`, `agent.build_all(id, effort=, max_credits=)` |
 | [Agent progress and spend](/agent-api/status) | `agent.status(id, { sessionId? })` | `agent.status(id, session_id=)` |
 | [Stop the agent](/agent-api/stop) | `agent.stop(id, { sessionId? })` | `agent.stop(id, session_id=)` |
+| [Sessions](/agent-api/sessions) | `agent.listSessions`, `createSession`, `mergeSession`, `deleteSession` | `agent.list_sessions`, `create_session`, `merge_session`, `delete_session` |
+| [Sprints, todos, questions](/agent-api/workflow) | `agent.listSprints`, `getTodos`, `answerQuestion` | `agent.list_sprints`, `get_todos`, `answer_question` |
+| [Schedules](/agent-api/schedules) | `agent.listSchedules`, `createSchedule`, `updateSchedule`, `deleteSchedule` | `agent.list_schedules`, `create_schedule`, `update_schedule`, `delete_schedule` |
+| [Slash commands](/agent-api/commands) | `agent.runCommand(id, name, options?)` | `agent.run_command(id, name, ...)` |
+| [Outbound webhooks](/agent-api/webhooks) | `agent.listWebhooks`, `createWebhook`, `updateWebhook`, `deleteWebhook`, `testWebhook`, `verifyWebhookSignature` | `agent.list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook`, `verify_webhook_signature` |
 | [Fast spec](/architect-agent/api/fast-spec) | `fastSpec`, `fastSpecAsync` `({ input, currentContext?, docURLs?, file? })` | `fast_spec`, `fast_spec_async` `(input_text, current_context=, doc_urls=, file=)` |
 | [Deep spec](/architect-agent/api/deep-spec) | `deepSpec`, `deepSpecAsync` (same options) | `deep_spec`, `deep_spec_async` (same arguments) |
 | [Spec status](/architect-agent/api/spec-status) | `getSpecStatus(specId)` | `get_spec_status(spec_id)` |
 | [List specs](/architect-agent/api/list-specs) | `listSpecs({ limit?, skip?, endpoint?, status? })` | `list_specs(limit=, skip=, endpoint=, status=)` |
 | [Find specs](/architect-agent/api/find-specs) | `findSpecs({ query, ...filters })` | `find_specs(query, ...filters)` |
-| [Get a plan](/architect-agent/api/get-plan) | REST only | REST only |
+| [Get a plan](/architect-agent/api/get-plan) | `getPlan({ projectId? \| specId? })` | `get_plan(project_id=, spec_id=)` |
 | [Run browser tasks](/browser-agents/api/run-task) | `browserAgent(tasks, { concurrency?, stream?, async? })` | `browser_agent(tasks, concurrency=, stream=, run_async=)` |
 | [Browser run status](/browser-agents/api/task-status) | `getBrowserAgent(id, { includeEvents? })` | `get_browser_agent(id, include_events=)` |
 | [List browser runs](/browser-agents/api/list-tasks) | `listBrowserAgents({ limit?, skip?, status? })` | `list_browser_agents(limit=, skip=, status=)` |

@@ -7,6 +7,24 @@ User-facing changes to pre.dev: the agent, the CLI, the web app, the API and SDK
 the [GitHub releases page](https://github.com/predotdev/predev-api/releases)
 to get notified on every SDK bump.
 
+## 2026-12-10
+
+### Agent API, Outbound Webhooks, MCP, and SDKs
+
+- **Expanded Agent REST API.** Added endpoints for [sessions](/agent-api/sessions) (`GET/POST .../sessions`, `merge`, `DELETE`), [sprints, todos, and answering questions](/agent-api/workflow), [schedules](/agent-api/schedules), and [safe slash commands](/agent-api/commands) (`compact`, `context`, `btw`, `review`, `security-review`). `POST /agent/projects/{id}/messages` now treats `mode` and `model` as per-request overrides without changing project defaults, and `POST /agent/projects/{id}/build` accepts `effort` (`auto`, `low`, `medium`, `high`) with durably persisted `maxCredits` caps that survive server restarts.
+- **Richer SSE events and debounced `done`.** `GET /agent/projects/{id}/events` now emits structured `ask_question`, `sprint.phase`, `background_job`, and `error` events, tags sub-agent events with `subAgentId`, and debounces `done` by 2.5 seconds so multi-phase sprints and `all: true` builds stay open across phase boundaries. See [stream agent events](/agent-api/events).
+- **Outbound webhooks.** Register project webhooks (`GET/POST/PATCH/DELETE /agent/projects/{id}/webhooks` plus `/test`) for `run.completed`, `sprint.completed`, `question.asked`, `schedule.fired`, and `build.paused` events, signed with HMAC-SHA256 in `X-Predev-Signature` and retried up to 3 times. See [outbound webhooks](/agent-api/webhooks).
+- **Hosted MCP Agent tools.** Added 8 Agent API tools to the hosted MCP server (`agent_list_projects`, `agent_create_project`, `agent_send_message`, `agent_get_status`, `agent_build`, `agent_stop`, `agent_sessions`, `agent_schedules`), bringing the primary tool count to 20. See [MCP tool reference](/mcp/tools).
+- **SDK parity (`predev-api` 1.3.0).** Both the Node/TypeScript and Python SDKs add `getPlan`, full `client.agent` parity for sessions, sprints, todos, questions, schedules, slash commands, and webhooks (including `verifyWebhookSignature` / `verify_webhook_signature`), typed SSE events, `PredevAPIError.status`, client-wide `timeout`/`retries`/`headers`, and fixed Python multipart file uploads. See [SDKs](/architect-agent/sdks/overview).
+
+### Coding agent, CLI, and Web app
+
+- **Background-by-default `TodoWrite` graphs, pause, and cross-turn reawaken.** Dispatched `TodoWrite` task graphs with ready parallel todos now run in the background by default (returning a `bg_N` job ID immediately; pass `run_in_background: false` to wait inline). `kill_task(..., action: "pause")` pauses a running sub-agent cleanly at its next turn boundary, and `message_task` can reawaken `completed`, `stopped`, or `paused` sub-agents across turns from persisted session state. See [background jobs](/coding-agent/building/build-modes#background-jobs).
+- **Headless CLI parity and new subcommands.** Scripted runs (`predev run`, `-p`, `build`) now expand custom slash commands, run `SessionStart` and `Notification` hooks, resolve forked sessions via `--resume <fork>`, and accept `predev build --effort <auto|low|medium|high>`. Added `predev schedule`, `predev sessions`, and `predev plan --show` subcommands (all with `--json` and `--project`). See [scripts and CI](/cli/scripts).
+- **TUI Web-parity live `WorkFold`.** While a turn runs in the CLI, the live work row now displays up to three dimmed recent-step peek rows beneath it (`⠋ Reading src/app.ts · 12s ▸`) and settles into `Worked for Xs` with file edits and verification status when done. See [watching the agent work](/cli/local-workspace#watching-the-agent-work).
+- **Instant Web `+ session` creation.** Clicking `+ session` on the web opens the new tab immediately while the branch and cloud sandbox provision in the background with a compact inline `Sandbox is spinning up…` indicator. See [sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents).
+- **Live Artificial Analysis frontier model catalog.** Daily model discovery ranks 30 frontier models across OpenRouter and Concentrate by the Artificial Analysis AI Index and validates reasoning levels against the live catalog. See [models and effort](/coding-agent/building/build-modes#models-and-effort).
+
 ## 2026-12-09
 
 ### Coding agent

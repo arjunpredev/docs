@@ -1,0 +1,53 @@
+---
+title: "Sprints, todos, and questions"
+description: "List project sprints, read the latest workflow todo list, and answer an agent question over REST."
+---
+
+Inspect active or past sprints, read the agent's current `TodoWrite` checklist, and answer clarifying questions emitted on [the event stream](/agent-api/events).
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| GET | `/agent/projects/{id}/sprints` | Viewer | 120 |
+| GET | `/agent/projects/{id}/todos` | Viewer | 120 |
+| POST | `/agent/projects/{id}/questions/{qid}/answer` | Editor | 60 |
+
+## List sprints
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/sprints?status=running,paused&limit=20" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query | Meaning |
+| --- | --- |
+| `sessionId` | Filter to sprints claimed or launched by one session. |
+| `status` | Comma-separated statuses: `queued`, `running`, `paused`, `done`, `failed`, `cancelled`. |
+| `limit` | Integer from `1` to `100` (default `20`). |
+
+Returns `{ projectId, activeBySession, sprints }`. Each sprint carries `id`, `status`, `phase`, `title`, `kind`, `effort`, `resolvedMode`, `sessionId`, `startedAt`, `completedAt`, `interruptedAt`, and `queuedAt`.
+
+## Read workflow todos
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/todos" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Pass `?sessionId=<sid>` for a non-Main session, or `?nodeId=<id>` for a specific graph node. Returns `{ projectId, sessionId, todos }`, where each todo has `id`, `content`, `status`, and optional `activeForm` and `nodeId`.
+
+## Answer a question
+
+When the agent asks a clarifying question, the event stream emits `ask_question` with a `questionId` (the tool call ID) and its `questions` array. Submit the user's answer to resume the run:
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/questions/$QUESTION_ID/answer" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"answers": [{"questionIndex": 0, "selectedOptions": [0], "customText": "Use PostgreSQL"}]}'
+```
+
+Each entry in `answers` (1–50 entries) takes a non-negative integer `questionIndex` and at least one of `selectedOptions` (array of 0-based option indices) or `customText` (up to 10,000 characters). Returns `{ answered: true, projectId, questionId }`. If the conversation was rewound before the answer arrived, the call returns `409 QUESTION_REWOUND`.
+
+TypeScript: `client.agent.listSprints`, `getTodos`, `answerQuestion`. Python: `client.agent.list_sprints`, `get_todos`, `answer_question`.

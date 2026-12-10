@@ -71,10 +71,10 @@ Folders holding several Git repositories, chat-only folders, and folders Git can
 
 ## Watching the agent work
 
-- **One live row while working.** Each span of tool calls and thoughts updates in place on a single row (`⠋ Running … 3 steps · 1s`) instead of printing a card per call.
-- **One dim summary row when done.** When the group finishes, it settles into a single dim summary row showing what happened (with a `Ctrl+E` hint when it fits).
+- **Live work fold with 3-step peek.** Mirroring the web workspace, each span of tool calls and thoughts folds into one live row (`⠋ Reading src/app.ts · 12s ▸`) with up to three dimmed recent-step peek rows underneath instead of printing a card per call.
+- **Settles into `Worked for Xs`.** When the group finishes, it collapses into a single dim summary row (`▸ Worked for 12s · edited 2 files +18 -4 · verified  ·  ctrl-e open`).
 - **Inspect with `Ctrl+E` or click.** When the input box is empty, press `Ctrl+E` (or click the row) to expand the newest work summary: first its tool calls, then every full card (diffs, command output, file reads), then close again. While you are typing, `Ctrl+E` keeps its normal readline behavior and moves the cursor to the end of the line.
-- **Background jobs.** Tool calls and sub-agents running in the background stay visible with their `bg_` job ID until they finish, fail, or stop. See [background jobs](/coding-agent/building/build-modes#background-jobs).
+- **Background jobs.** Tool calls and sub-agents running in the background stay visible with their `bg_` job ID without hijacking the live foreground step label, then update when they finish, pause, fail, or stop. See [background jobs](/coding-agent/building/build-modes#background-jobs).
 
 ## Your app
 
