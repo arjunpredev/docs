@@ -1,0 +1,63 @@
+---
+title: "Security and compliance"
+sidebarTitle: "Security"
+description: "Zero-egress air-gap enforcement, offline Ed25519 licensing, SSRF host allowlisting, TLS and AES-256-GCM encryption, SIEM audit logs, and Confidential Compute enclaves."
+---
+
+**pre.dev Sovereign** is architected for regulated, defense, financial, and IP-sensitive engineering organizations where source code, prompts, and credentials must remain strictly inside a customer-controlled boundary.
+
+## Zero-egress air-gap behavior
+
+Setting `PREDEV_SOVEREIGN=1` enforces hard zero-egress behavior across every service in the stack:
+
+- **Zero telemetry and no phone-home**: product analytics, error reporting, update checks, and hosted billing callbacks are disabled at startup.
+- **No cloud model routers**: external hosted model catalogs and third-party routing proxies are disabled; inference traffic goes exclusively to endpoints you explicitly configure and allowlist.
+- **Local identity and enterprise SSO**: integrate directly with your internal **SAML 2.0** or **OIDC** identity provider, or run built-in **local authentication** in fully disconnected environments with no external IdP dependency.
+- **Self-hosted developer distribution**: the CLI installer (`GET /install-cli.sh`) is served directly from your internal gateway so developer onboarding never touches public endpoints.
+
+## Offline Ed25519 licensing
+
+Every Sovereign deployment activates with a cryptographically signed **Ed25519 license file** (`pdl_v1…`) verified completely offline against a public key bundled in the runtime image.
+
+- **Fail-closed verification**: if the license file is missing, tampered with, malformed, or past its expiration timestamp, the gateway refuses to start Sovereign endpoints rather than degrading silently.
+- **Zero phone-home**: license verification never issues a network request, allowing indefinite disconnected operation in air-gapped networks.
+- **Signed entitlements**: the payload encodes your organization identifier, deployment tier (`sovereign-vpc` or `sovereign-airgap`), seat allowance, and expiration timestamp.
+- **Predictable rotation**: Sovereign VPC uses 35-day rolling offline licenses refreshed from **Team Settings → Sovereign**, while Sovereign Air-Gap issues annual offline licenses. See [License renewal](/sovereign/troubleshooting#license-renewal-workflow).
+
+## Private-host allowlisting and SSRF protection
+
+Outbound HTTP requests from the platform enforce strict SSRF protections against private and link-local address ranges by default. In Sovereign mode, explicitly allowlist only your approved internal model servers and proxies with `PREDEV_SOVEREIGN_ALLOWED_HOSTS`:
+
+```bash
+PREDEV_SOVEREIGN_ALLOWED_HOSTS="vllm.internal.yourcompany.com:8000,ollama:11434,10.24.0.0/16"
+```
+
+- **Unconditional cloud metadata blocking**: even when RFC 1918 private subnets are allowlisted, cloud instance metadata addresses (`169.254.169.254`, `169.254.170.2`, `metadata.google.internal`, and IPv6 link-local equivalents) remain unconditionally blocked and cannot be allowlisted.
+- **Private PKI and corporate CAs**: mount your organization's root and intermediate CA PEM bundle into the containers and set `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem` so internal HTTPS model gateways and SSO providers verify without disabling TLS checks.
+
+## Encryption, data handling, and audit logging
+
+| Control | Implementation |
+| --- | --- |
+| **Encryption in transit** | **TLS 1.2+** between clients, your reverse proxy/load balancer, internal model gateways, and datastores (with private CA support via `NODE_EXTRA_CA_CERTS`). |
+| **Encryption at rest** | Saved model endpoint API keys, custom request headers, and integration secrets are encrypted with **AES-256-GCM** using your cluster-managed `PREDEV_ENCRYPTION_KEY` (64-character hex key). Plaintext secrets are never returned by the API or UI after creation. |
+| **Zero training on customer code** | pre.dev never receives, accesses, or trains on your repositories, prompts, project memory, or build artifacts — all data remains strictly in your own MongoDB, Redis, and S3/MinIO storage. |
+| **SIEM and audit logging** | Services emit structured JSON logs covering authentication events, RBAC changes, API key rotations, agent session lifecycles, and model routing decisions to stdout/stderr for ingestion into Splunk, Datadog, Elastic, Sentinel, or your internal SIEM. |
+
+## Confidential Compute enclaves
+
+For workloads requiring hardware-enforced memory isolation and cryptographic attestation, **Sovereign Air-Gap & Confidential Enclave** supports Confidential Compute environments:
+
+- **AWS Nitro Enclaves** — isolated compute enclaves with no persistent storage, no interactive access, and KMS attestation policies bound to signed enclave image measurements (PCRs).
+- **AMD SEV-SNP** — hardware-encrypted VM memory pages with integrity protection against host OS or hypervisor inspection.
+- **Intel TDX** — hardware-isolated trust domains with cryptographic quote attestation for code and prompt processing in use.
+
+Combine Confidential Compute enclaves for the pre.dev Sovereign stack with confidential GPU nodes (or internal bare-metal inference hosts) to protect source code and prompts across storage, transit, and active memory.
+
+<CallToAction
+  title="Need a security architecture review or Confidential Compute scoping?"
+  cta="Book a call"
+  href="https://calendly.com/pre_dev/book-a-consultation"
+>
+  Review our threat model, offline bundle verification, and enclave deployment patterns directly with our engineering team.
+</CallToAction>
