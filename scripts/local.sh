@@ -47,8 +47,13 @@ echo "docs $(git log -1 --format='%h %s' | cut -c1-80)"
 stop_if_failed
 step "docs checks" npm run check
 step "node guides" npm run check:node
-# The Python guides need predev-api (pip install predev-api==1.2.0), e.g. in a virtualenv.
-if python3 -c 'import predev_api' 2>/dev/null; then step "python guides" npm run check:python; else echo "[SKIP] python guides (pip install predev-api==1.2.0 to run them)"; fi
+# The Python guides need the predev-api version CI installs (the same one package.json pins for Node).
+sdk=$(node -p 'require("./package.json").devDependencies["predev-api"]')
+if [ "$(python3 -c 'import importlib.metadata as m; print(m.version("predev-api"))' 2>/dev/null)" = "$sdk" ]; then
+    step "python guides" npm run check:python
+else
+    echo "[SKIP] python guides (run: python3 -m pip install predev-api==$sdk, e.g. in a virtualenv)"
+fi
 step "site build" npm --prefix site run build
 step "worker types" npm --prefix site run check:worker
 step "build output" npm --prefix site run check:out
