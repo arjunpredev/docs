@@ -127,12 +127,12 @@
 
 ## Teams
 
-- [Team workspaces](https://docs.pre.dev/teams/overview.md): Personal/team workspaces, members, admins, seats, API keys.
+- [Team workspaces](https://docs.pre.dev/teams/overview.md): Shared team workspaces ($499/mo, unlimited seats), roles, API keys.
 - [Sharing and roles](https://docs.pre.dev/coding-agent/building/collaboration.md): Owner, Can edit, Can view, app links, read-only view.
 - [Working in one project](https://docs.pre.dev/teams/working-together.md): Parallel sessions, memory, credits, teammate machine requests.
 - [Team memory and policy](https://docs.pre.dev/teams/memory.md): Required entries, suggestions, and policy switches.
 - [Team integrations and keys](https://docs.pre.dev/teams/integrations.md): Team connections, keys, skills, and permissions.
-- [Team billing](https://docs.pre.dev/teams/billing.md): Pooled credits, auto-recharge, and zero-balance behavior.
+- [Team billing](https://docs.pre.dev/teams/billing.md): $499/mo flat rate, 5,000 pooled credits, auto-recharge, Sovereign VPC add-on.
 
 ## Sovereign
 
