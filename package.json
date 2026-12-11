@@ -10,7 +10,9 @@
     "check": "node scripts/check-docs.mjs",
     "diagrams": "node scripts/diagrams/build.mjs",
     "check:node": "node scripts/check-node-examples.mjs",
-    "check:python": "python3 scripts/check-python-examples.py"
+    "check:python": "python3 scripts/check-python-examples.py",
+    "ci:local": "bash scripts/local.sh ci",
+    "deploy:local": "bash scripts/local.sh deploy"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "13.0.0",
