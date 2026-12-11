@@ -27,7 +27,7 @@ Choose the path that matches your network policy:
     <Steps>
       <Step title="Run the 1-line installer with your license file">
         ```bash
-        curl -fsSL https://get.pre.dev/sovereign | sh -s -- --license ./predev.lic
+        curl -fsSL https://api.pre.dev/sovereign/install.sh | sh -s -- --license ./predev.lic
         ```
 
         The installer verifies your Ed25519 license offline, generates an AES-256-GCM encryption key if none is present, writes `.env` and `docker-compose.yml`, and pulls the pinned container images using your registry entitlement.
@@ -43,7 +43,7 @@ Choose the path that matches your network policy:
     </Steps>
   </Tab>
   <Tab title="True Air-Gap install">
-    Use this path for completely disconnected networks with zero internet or external registry access at both install time and runtime.
+    Use this path for completely disconnected networks with zero internet or external registry access at both install time and runtime. Once Air-Gap is enabled on your organization, you can download `predev-sovereign-*.tar.gz`, `.sha256`, and `predev.lic` directly from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1).
 
     <Steps>
       <Step title="Transfer and verify the signed offline bundle">
@@ -69,6 +69,10 @@ Choose the path that matches your network policy:
     </Steps>
   </Tab>
 </Tabs>
+
+<Note>
+  You do not need to supply a separate public key file — the production Ed25519 verification key is built into the Sovereign images.
+</Note>
 
 ### Core environment configuration
 
