@@ -32,8 +32,8 @@ The pre.dev AI Gateway is an OpenAI-compatible API for hundreds of models from e
 <img className="block dark:hidden" src="/images/diagrams/gateway-routing-light.svg" alt="How the AI Gateway handles a call: it authenticates your pre.dev key, admits the call only with enough credits and under the rate limit, routes it to the model you named or your fallback list, and charges credits when the response finishes." />
 <img className="hidden dark:block" src="/images/diagrams/gateway-routing-dark.svg" alt="How the AI Gateway handles a call: it authenticates your pre.dev key, admits the call only with enough credits and under the rate limit, routes it to the model you named or your fallback list, and charges credits when the response finishes." />
 
-1. **Authenticate.** Your pre.dev key, sent as `Authorization: Bearer` or `x-api-key`, identifies the workspace. A missing or invalid key returns `401`.
-2. **Admit.** The call needs enough credits and must stay under the workspace rate limit. Otherwise it returns `402` or `429`, and no model runs.
+1. **Authenticate.** Your pre.dev key, sent as `Authorization: Bearer` or `x-api-key`, identifies the account. A missing or invalid key returns `401`.
+2. **Admit.** The call needs enough credits and must stay under the account rate limit. Otherwise it returns `402` or `429`, and no model runs.
 3. **Route.** The model you named answers, or the models in your [`models` list](/ai-gateway/routing-and-fallbacks#fallback-models), tried in order. You choose the model; pre.dev chooses how to serve it.
 4. **Charge.** Credits for the call's metered usage are charged once the response or stream finishes. See [response headers](#response-headers) for how the charge is reported.
 
@@ -76,7 +76,7 @@ Any other `/v1` path returns `404`.
 
 ## Response headers
 
-Every inference call returns `x-predev-request-id` (`pdr_…`). Completed non-streaming calls also return `x-predev-credits-charged` and `x-predev-credits-remaining` (omitted when the workspace has no credit limit). Streamed calls carry only the request id; read their charge from [`GET /v1/usage`](/ai-gateway/api/usage#usage-totals) or [`GET /v1/generation`](/ai-gateway/api/usage#one-generation). Send `x-predev-project-id` to attribute usage to one of your projects.
+Every inference call returns `x-predev-request-id` (`pdr_…`). Completed non-streaming calls also return `x-predev-credits-charged` and `x-predev-credits-remaining` (omitted when the account has no credit limit). Streamed calls carry only the request id; read their charge from [`GET /v1/usage`](/ai-gateway/api/usage#usage-totals) or [`GET /v1/generation`](/ai-gateway/api/usage#one-generation). Send `x-predev-project-id` to attribute usage to one of your projects.
 
 ## Billing
 

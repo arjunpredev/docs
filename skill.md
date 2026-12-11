@@ -14,9 +14,9 @@ pre.dev is a long-horizon optimized coding harness for any model, open or closed
 
 ## Authenticate
 
-- One API key per workspace, `pdk_…`. Copy it from Integrations → Built-in in the pre.dev dashboard. Projects built on pre.dev already have it as `PREDEV_API_KEY`.
+- One API key per account, `pdk_…`. Copy it from Integrations → Built-in in the pre.dev dashboard. Projects built on pre.dev already have it as `PREDEV_API_KEY`.
 - Send it as `Authorization: Bearer $PREDEV_API_KEY`. `x-api-key` also works.
-- Keep it on a server. It spends the workspace's credits.
+- Keep it on a server. It spends the account's credits.
 
 ## Pick an interface
 
@@ -32,7 +32,7 @@ pre.dev is a long-horizon optimized coding harness for any model, open or closed
 | Build or change code | The coding agent, on the web or in the CLI; `predev run` with `PREDEV_API_KEY` runs one task unattended |
 | Search these docs | Docs MCP server `https://docs.pre.dev/mcp` (no key) |
 
-Browser tasks and AI calls work on every plan, Free included: a Free personal account can spend 2 credits on browser tasks, and a Free workspace 5 credits on AI calls, before it needs a plan. Specifications and the MCP server need Premium, Pro, Team or Enterprise; Plus and team workspaces without a plan get 3 trial specifications. The MCP memory tools work on every plan, Free included.
+Browser tasks and AI calls work on every plan, Free included: a Free personal account can spend 2 credits on browser tasks, and a Free account 5 credits on AI calls, before it needs a plan. Specifications and the MCP server need Premium, Pro, Team or Enterprise; Plus and team accounts without a plan get 3 trial specifications. The MCP memory tools work on every plan, Free included.
 
 ## Recipes
 

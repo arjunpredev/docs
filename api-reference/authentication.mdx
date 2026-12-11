@@ -8,7 +8,7 @@ import AuthHeaders from "/snippets/auth-headers.mdx";
 import BaseUrls from "/snippets/base-urls.mdx";
 import McpUrl from "/snippets/mcp-url.mdx";
 
-Every pre.dev interface uses the same workspace key: specifications and browser tasks over REST, the AI Gateway, the SDKs, the MCP server, and plain-words actions in [Browser Agents Local](/browser-agents/local).
+Every pre.dev interface uses the same account API key: specifications and browser tasks over REST, the AI Gateway, the SDKs, the MCP server, and plain-words actions in [Browser Agents Local](/browser-agents/local).
 
 <BaseUrls />
 
@@ -16,11 +16,11 @@ Every pre.dev interface uses the same workspace key: specifications and browser 
 
 <ApiKeyLocation />
 
-Each workspace, your personal account or a team, has one key. The Built-in tab shows it in full with its last-used time. Keep it in your application's secret configuration and call pre.dev from a server, a script, or local development. Never ship the key in browser or mobile code.
+Each account, your personal account or a team, has one key. The Built-in tab shows it in full with its last-used time. Keep it in your application's secret configuration and call pre.dev from a server, a script, or local development. Never ship the key in browser or mobile code.
 
 Apps you build on pre.dev already have the key in their environment as `PREDEV_API_KEY`; see [built into every app](/coding-agent/built-in).
 
-Keys issued before workspace keys existed keep working. Use the `pdk_` key for new integrations.
+Keys issued before account API keys existed keep working. Use the `pdk_` key for new integrations.
 
 ## Send the key
 
@@ -44,8 +44,8 @@ Authentication and feature access are separate checks.
 | Interface | Accepts |
 | --- | --- |
 | Browser Agents REST | Every account, with a small allowance before you subscribe. Task submission then applies its own trial, credit, and queue checks. |
-| AI Gateway | Every account. A workspace without a plan has a small lifetime allowance for gateway calls. |
-| Specs API and the MCP server | Personal accounts on a paid plan, and team workspaces. The MCP server also accepts accounts without a plan, for the memory tools |
+| AI Gateway | Every account. An account without a plan has a small lifetime allowance for gateway calls. |
+| Specs API and the MCP server | Personal accounts on a paid plan, and team accounts. The MCP server also accepts accounts without a plan, for the memory tools |
 
 An account without a plan can call Browser Agents, the AI Gateway, and the MCP memory tools, while a Specs API call returns `401` and the other MCP tools return an error result with a link to subscribe. Which plans can generate specifications is covered in [plans, credits, and pricing](/coding-agent/plans-and-credits#api-and-mcp-access). Read the response message for the required action.
 
@@ -71,7 +71,7 @@ client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
 
 ## MCP sign-in
 
-`npx -y @predotdev/mcp setup` signs you in to pre.dev in the browser and saves the workspace key in `~/.predev/mcp/credentials.json`, readable only by you, for every local coding agent. See [Connect the MCP server](/architect-agent/mcp-setup).
+`npx -y @predotdev/mcp setup` signs you in to pre.dev in the browser and saves the account API key in `~/.predev/mcp/credentials.json`, readable only by you, for every local coding agent. See [Connect the MCP server](/architect-agent/mcp-setup).
 
 <McpUrl />
 

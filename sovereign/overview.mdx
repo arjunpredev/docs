@@ -51,7 +51,7 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 | --- | --- | --- |
 | **Web App & API Gateway** | Web UI, REST API (`/agent/*`, `/v1/*`), SSE streams, SSO/local auth, CLI installer | Stateless edge; zero phone-home |
 | **Agent Runtime** | Planning, repo operations, builds, and verification checks | Ephemeral sandboxes inside your cluster |
-| **MongoDB** | Projects, sessions, workspace memory, RBAC, AES-256-GCM encrypted keys | Your VPC datastore |
+| **MongoDB** | Projects, sessions, account memory, RBAC, AES-256-GCM encrypted keys | Your VPC datastore |
 | **Redis** | Stream cursors, job queues, and distributed locks | Your VPC datastore |
 | **S3-compatible storage** | Build artifacts, screenshots, attachments, exports | Your S3, MinIO, or GCS bucket |
 | **Your model endpoints** | vLLM, Ollama, LM Studio, Bedrock, Vertex, or internal proxies | Prompts never leave your perimeter |

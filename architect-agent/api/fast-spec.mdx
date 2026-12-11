@@ -23,7 +23,7 @@ With `async: true`, HTTP `200` returns `{ "specId": "…", "status": "pending" }
 
 ## Access and cost
 
-A key for a paid plan or a team workspace is required; Plus and team workspaces without a plan get a limited specification trial, and paid generation needs available credits. See [authentication](/api-reference/authentication).
+A key for a paid plan or a team account is required; Plus and team accounts without a plan get a limited specification trial, and paid generation needs available credits. See [authentication](/api-reference/authentication).
 
 Generation cost varies with the request. The completed result includes `creditsUsed` when available. A network timeout does not prove generation stopped; check history before creating another spec.
 
@@ -34,7 +34,7 @@ Generation cost varies with the request. The completed result includes `creditsU
 | `400` | No `input` or file, or `docURLs` is not an array of strings |
 | `401` | Missing or invalid key, or a personal key without a paid plan |
 | `402` | Not enough credits to start |
-| `403` | The specification trial is used up (Plus, or a team workspace without a plan), or the call came from a browser origin that is not allowed |
+| `403` | The specification trial is used up (Plus, or a team account without a plan), or the call came from a browser origin that is not allowed |
 | `500` | Generation failed. Check [history](/architect-agent/api/list-specs) before retrying |
 
 Each status has an example body in the response examples. See [errors and retries](/api-reference/errors).

@@ -33,11 +33,11 @@ Two more ways in: the **CLI**, `predev`, runs the coding agent in a local reposi
 
 <AuthHeaders />
 
-Projects built on pre.dev already have the key as `PREDEV_API_KEY`. It spends the workspace's credits, so keep it on a server.
+Projects built on pre.dev already have the key as `PREDEV_API_KEY`. It spends the account's credits, so keep it on a server.
 
 ## Plan access
 
-Browser tasks and AI Gateway calls work before you subscribe, up to a small allowance: 2 credits on browser tasks for a personal account and 5 credits on AI calls for a workspace. Specifications and the MCP server are included on every paid plan (Plus, Premium, Pro, Team, and Sovereign); team workspaces without a plan get 3 trial specifications. The MCP memory tools work on every plan, Free included, and use no credits. See [API and MCP access](/coding-agent/plans-and-credits#api-and-mcp-access).
+Browser tasks and AI Gateway calls work before you subscribe, up to a small allowance: 2 credits on browser tasks for a personal account and 5 credits on AI calls for any account. Specifications and the MCP server are included on every paid plan (Plus, Premium, Pro, Team, and Sovereign); team accounts without a plan get 3 trial specifications. The MCP memory tools work on every plan, Free included, and use no credits. See [API and MCP access](/coding-agent/plans-and-credits#api-and-mcp-access).
 
 ## Choose an interface
 
@@ -263,7 +263,7 @@ The AI Gateway raises its own errors in the OpenAI error shape, so the OpenAI an
 ```json
 {
   "error": {
-    "message": "This pre.dev workspace has no credits left for AI calls. Top up at https://pre.dev/billing or enable auto-recharge.",
+    "message": "This pre.dev account has no credits left for AI calls. Top up at https://pre.dev/billing or enable auto-recharge.",
     "type": "insufficient_credits",
     "code": "insufficient_credits",
     "param": null,

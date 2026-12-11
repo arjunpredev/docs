@@ -10,9 +10,9 @@ openapi: "/api-reference/ai-gateway.openapi.json GET /v1/usage"
 | --- | --- |
 | `x-predev-request-id` | `pdr_…`, on every inference call; quote it when contacting support |
 | `x-predev-credits-charged` | Credits charged for this call, on completed non-streaming calls |
-| `x-predev-credits-remaining` | Workspace balance after the call; omitted when the workspace has no credit limit |
+| `x-predev-credits-remaining` | Account balance after the call; omitted when the account has no credit limit |
 
-Send `x-predev-project-id: <projectId>` on a request to attribute it to one of the workspace's projects. Ids of projects the workspace does not own are ignored.
+Send `x-predev-project-id: <projectId>` on a request to attribute it to one of the account's projects. Ids of projects the account does not own are ignored.
 
 ## Usage totals
 
@@ -56,9 +56,9 @@ curl --fail-with-body "https://api.pre.dev/v1/usage?days=30" \
 
 | Field | Meaning |
 | --- | --- |
-| `workspace` | An opaque, stable id (`ws_` and 16 hex characters) for the workspace the key belongs to |
+| `workspace` | An opaque, stable id (`ws_` and 16 hex characters) for the account the key belongs to. The field keeps its old name |
 | `project` | The project named by `x-predev-project-id`, or `null` |
-| `credits_remaining` | Current balance; `null` when the workspace has no credit limit |
+| `credits_remaining` | Current balance; `null` when the account has no credit limit |
 | `tier` | Plan tier |
 | `since` | Start of the window |
 | `totals.requests`, `totals.credits` | Window totals |
@@ -69,7 +69,7 @@ curl --fail-with-body "https://api.pre.dev/v1/usage?days=30" \
 
 ## One generation
 
-[`GET /v1/generation?id=<id>`](/ai-gateway/api/generation) returns the record of one call, using the `pdg-…` id from the response body, or from a stream chunk once the stream ends. Only this workspace's generations are visible. Stats can take a few seconds to appear after a call; a `404` with code `not_ready` means retry shortly.
+[`GET /v1/generation?id=<id>`](/ai-gateway/api/generation) returns the record of one call, using the `pdg-…` id from the response body, or from a stream chunk once the stream ends. Only this account's generations are visible. Stats can take a few seconds to appear after a call; a `404` with code `not_ready` means retry shortly.
 
 ```bash
 curl --fail-with-body "https://api.pre.dev/v1/generation?id=pdg-7c1e4b52-9a3d-4f8e-b0c6-2d5a8e913f47" \

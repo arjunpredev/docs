@@ -58,4 +58,4 @@ curl --fail-with-body "https://api.pre.dev/v1/videos/$ID/content" \
 
 Submitting a job needs at least 10 credits available. The job is charged once it finishes, not at submission: on the first status poll that reports completion, on the `/content` download if you never polled, or by pre.dev afterwards if you stopped polling. Poll until the status is terminal (`completed`, `failed`, `cancelled` or `expired`) before reading `/content`. Poll and download with the job's `id` from the submit response.
 
-Jobs belong to the workspace that created them; another workspace's job id returns `404`.
+Jobs belong to the account that created them; another account's job id returns `404`.

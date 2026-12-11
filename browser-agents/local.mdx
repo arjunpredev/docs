@@ -51,7 +51,7 @@ It walks you through everything:
 
 <Steps>
   <Step title="Sign in to pre.dev">
-    Your browser opens pre.dev with a short code. Sign in, or create a free account, and approve. Setup saves your workspace API key for every agent, so there is nothing to copy. Already signed in to the [pre.dev CLI](/cli/overview)? Setup uses that login.
+    Your browser opens pre.dev with a short code. Sign in, or create a free account, and approve. Setup saves your account API key for every agent, so there is nothing to copy. Already signed in to the [pre.dev CLI](/cli/overview)? Setup uses that login.
   </Step>
   <Step title="Add it to every coding agent on your Mac">
     Setup installs a stable copy and registers it as `predev`, with full paths that also work in desktop apps, in each agent it finds: Claude Code, Codex, Hermes, Pi, OpenClaw, Cursor, Windsurf, GitHub Copilot CLI, Antigravity, Gemini CLI, Cline, Kiro, Qwen Code, Factory Droid, Augment, Amp, Kilo Code, Zed, Kimi Code, Junie, Warp, Rovo Dev, OpenHands, LM Studio, OpenCode, VS Code, VS Code Insiders, Claude Desktop, and the pre.dev CLI, which gets only the Chrome tools because it has the cloud tools built in. Codex gets a 900-second tool timeout, so specs and cloud runs can finish. Setup replaces any existing pre.dev entry, such as the hosted server at `https://api.pre.dev/mcp` under any name or an older Browser Agents Local install, because this server carries all of their tools. If an unrelated server already uses the name `predev`, setup leaves it alone and registers this one as `pre-dev`. It backs up each JSON config once, as `<file>.bak-predev`.
@@ -100,7 +100,7 @@ If you ran `setup` after installing the CLI, there is nothing to do: setup adds 
 
 `setup` does this for you. To add the server by hand, for example to an agent setup does not know, turn on remote debugging at `chrome://inspect/#remote-debugging` once, then give your agent a server named `predev` with the command `npx -y @predotdev/mcp`.
 
-The key is optional: without one, the Chrome tools work, and plain-words actions and the cloud tools say how to sign in. To turn them on, sign in once with `npx -y @predotdev/mcp login` and leave the key out of the config, or put your workspace API key in the agent's `PREDEV_API_KEY`.
+The key is optional: without one, the Chrome tools work, and plain-words actions and the cloud tools say how to sign in. To turn them on, sign in once with `npx -y @predotdev/mcp login` and leave the key out of the config, or put your account API key in the agent's `PREDEV_API_KEY`.
 
 <ApiKeyLocation />
 
@@ -332,7 +332,7 @@ Two tools use your pre.dev account to understand the page, through the key saved
 
 ### Credits
 
-Among the Chrome tools, plain-words actions are the only ones that call pre.dev. Each one costs a small fraction of a credit. Before you subscribe, a workspace gets 10 credits of plain-words actions, enough for hundreds of them, separate from the AI Gateway trial. When they run out, your agent tells you and offers to open the billing page in your Chrome so you can subscribe; every other tool keeps working. They share the [rate limits](/coding-agent/plans-and-credits#limits) of your other API calls. Every other Chrome tool runs on your computer, never calls pre.dev, and is free.
+Among the Chrome tools, plain-words actions are the only ones that call pre.dev. Each one costs a small fraction of a credit. Before you subscribe, an account gets 10 credits of plain-words actions, enough for hundreds of them, separate from the AI Gateway trial. When they run out, your agent tells you and offers to open the billing page in your Chrome so you can subscribe; every other tool keeps working. They share the [rate limits](/coding-agent/plans-and-credits#limits) of your other API calls. Every other Chrome tool runs on your computer, never calls pre.dev, and is free.
 
 <CreditValue />
 
@@ -340,13 +340,13 @@ Among the Chrome tools, plain-words actions are the only ones that call pre.dev.
 
 ## Configuration
 
-`setup` and `login` save your workspace API key in `~/.predev/mcp/credentials.json`, a file only you can read, and every agent uses it. Without a saved key, the server uses your pre.dev CLI login. It is the same key you use for the API, the AI Gateway, and cloud Browser Agents. The server reads the file on every call, so signing in again needs no restart.
+`setup` and `login` save your account API key in `~/.predev/mcp/credentials.json`, a file only you can read, and every agent uses it. Without a saved key, the server uses your pre.dev CLI login. It is the same key you use for the API, the AI Gateway, and cloud Browser Agents. The server reads the file on every call, so signing in again needs no restart.
 
 To change that for one agent, set these in the `env` of its MCP entry:
 
 | Variable | What it does |
 | --- | --- |
-| `PREDEV_API_KEY` | A workspace API key (`pdk_…`). Overrides the saved key |
+| `PREDEV_API_KEY` | An account API key (`pdk_…`). Overrides the saved key |
 | `PREDEV_API_URL` | The pre.dev API to call. Default `https://api.pre.dev` |
 | `PREDEV_MCP_CLOUD` | `off` lists only the Chrome tools, without pre.dev's cloud tools |
 | `CHROME_MCP_USER_DATA_DIR` | Use a different Chrome data folder, such as Chrome Beta or a Chrome you started yourself |
@@ -379,7 +379,7 @@ Browser Agents Local drives your real, signed-in Chrome. Read this before you tu
 | You had the hosted pre.dev MCP or an older Browser Agents Local install (`chrome` or `predev-chrome`) | Setup replaced it. This server carries all of its tools |
 | Codex says a tool call timed out | Run `setup`, which sets `tool_timeout_sec = 900`, or set it in `~/.codex/config.toml` |
 | A plain-words action returns `402` with `subscription_required` | The 10 credits of plain-words actions before subscribing are used up. Subscribe with the link in the error; your agent can open it in your Chrome |
-| A plain-words action returns `402` with `insufficient_credits` | Your workspace is out of credits. Open the link in the error: without a plan, subscribe; on a plan, add credits or turn on auto-recharge |
+| A plain-words action returns `402` with `insufficient_credits` | Your account is out of credits. Open the link in the error: without a plan, subscribe; on a plan, add credits or turn on auto-recharge |
 | A plain-words action returns `429`, rate limited or busy | Wait a few seconds and retry, or use `chrome_snapshot` refs with `chrome_click` and `chrome_type` |
 | Anything else | Run the [setup check](#check-your-setup) and read `~/.predev/mcp/predev-mcp.log` |
 
