@@ -1,13 +1,13 @@
 ---
 title: "Keys and environment variables"
-description: "Store third-party keys once for your workspace and set each project's environment variables."
+description: "Store third-party keys once for your account and set each project's environment variables."
 ---
 
 Apps read third-party keys, such as email, storage, or database credentials, from environment variables. Keys are stored encrypted and shown masked.
 
 | Where | What it holds |
 | --- | --- |
-| [Integrations → API Keys](https://pre.dev/projects/integrations?tab=api-keys) | Keys your workspace reuses across projects |
+| [Integrations → API Keys](https://pre.dev/projects/integrations?tab=api-keys) | Keys your account reuses across projects |
 | **Project setup → API Keys** (`/integrations` in a project) | One project's environment variables: those pre.dev detected in the code, plus any you add |
 
 Your pre.dev API key is not one of these. It is on **Integrations → Built-in**, and every app receives it automatically, with `PREDEV_API_URL` and `PREDEV_PROJECT_ID`. See [authentication](/api-reference/authentication) and [built into every app](/coding-agent/built-in).
@@ -25,7 +25,7 @@ Saving applies the values to the running project. A service that reads its varia
 
 **Import** takes pasted `.env` text, a `.env`, `.txt`, or `.json` file, or a screenshot. Check the detected names and values before you save.
 
-## Workspace keys
+## Account keys
 
 A key saved in **Integrations → API Keys** supplies the same variable to your projects. When projects are missing a saved value, Integrations lists them so you can update one or all. An updated project shows **Saved · on next start**: a project running now keeps its current value until it next starts.
 

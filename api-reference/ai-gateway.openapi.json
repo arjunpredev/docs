@@ -3,7 +3,7 @@
   "info": {
     "title": "pre.dev AI Gateway API",
     "version": "1.0.0",
-    "description": "One OpenAI-compatible API for hundreds of models from every major lab, paid for in pre.dev credits.\n\n- **Base URL:** `https://api.pre.dev/v1` for the OpenAI SDKs. The Anthropic SDKs take `https://api.pre.dev` and add `/v1/messages` themselves.\n- **Auth:** the workspace API key (`pdk_…`) from Integrations → Built-in in the pre.dev dashboard, as `Authorization: Bearer <key>` or `x-api-key`. Keep it on a server: it spends the workspace's credits.\n- **Models:** send ids exactly as `GET /v1/models` lists them, such as `anthropic/claude-sonnet-5`.\n- **Public directory:** `GET /v1/models/public` lists every model with no key and no prices.\n- **Charges:** each call is charged in credits from its metered cost. Non-streaming responses report the charge in `x-predev-credits-charged`; `GET /v1/generation` reports it for any call. A request is refused with `402` before it runs when the balance cannot cover it. Catalog, usage, generation and file reads are free.\n- **Limits:** 600 requests per minute per workspace, 30 on the free trial. A free workspace can spend 5 credits on AI calls in total, then gets `402 subscription_required`. Reads other than `GET /v1/files` do not count toward the per-minute limit.\n- **Errors:** errors raised by pre.dev use the OpenAI error shape with a `predev` object (`GatewayError`). Errors from the model keep their HTTP status and message (`ModelError`). Every inference response carries `x-predev-request-id`.\n- **Streaming:** `stream: true` returns server-sent events in the native format of each endpoint. Lines that start with `:` are keep-alives.\n\nExample values are illustrative.",
+    "description": "One OpenAI-compatible API for hundreds of models from every major lab, paid for in pre.dev credits.\n\n- **Base URL:** `https://api.pre.dev/v1` for the OpenAI SDKs. The Anthropic SDKs take `https://api.pre.dev` and add `/v1/messages` themselves.\n- **Auth:** the account API key (`pdk_…`) from Integrations → Built-in in the pre.dev dashboard, as `Authorization: Bearer <key>` or `x-api-key`. Keep it on a server: it spends the account's credits.\n- **Models:** send ids exactly as `GET /v1/models` lists them, such as `anthropic/claude-sonnet-5`.\n- **Public directory:** `GET /v1/models/public` lists every model with no key and no prices.\n- **Charges:** each call is charged in credits from its metered cost. Non-streaming responses report the charge in `x-predev-credits-charged`; `GET /v1/generation` reports it for any call. A request is refused with `402` before it runs when the balance cannot cover it. Catalog, usage, generation and file reads are free.\n- **Limits:** 600 requests per minute per account, 30 on the free trial. A free account can spend 5 credits on AI calls in total, then gets `402 subscription_required`. Reads other than `GET /v1/files` do not count toward the per-minute limit.\n- **Errors:** errors raised by pre.dev use the OpenAI error shape with a `predev` object (`GatewayError`). Errors from the model keep their HTTP status and message (`ModelError`). Every inference response carries `x-predev-request-id`.\n- **Streaming:** `stream: true` returns server-sent events in the native format of each endpoint. Lines that start with `:` are keep-alives.\n\nExample values are illustrative.",
     "contact": {
       "name": "pre.dev Support",
       "url": "https://pre.dev",
@@ -1042,7 +1042,7 @@
           "Images and video"
         ],
         "summary": "Get a video job",
-        "description": "Reports a video job's status. Use the job's `id` from the submit response; `polling_url` is this same URL. The poll that first sees the job finish charges it and returns `x-predev-credits-charged`. Jobs belong to the workspace that submitted them.",
+        "description": "Reports a video job's status. Use the job's `id` from the submit response; `polling_url` is this same URL. The poll that first sees the job finish charges it and returns `x-predev-credits-charged`. Jobs belong to the account that submitted them.",
         "parameters": [
           {
             "name": "jobId",
@@ -1085,7 +1085,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "No job with this id belongs to the workspace.",
+            "description": "No job with this id belongs to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1093,7 +1093,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "No video job with that id belongs to this workspace.",
+                    "message": "No video job with that id belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -1152,7 +1152,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "No job with this id belongs to the workspace.",
+            "description": "No job with this id belongs to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1160,7 +1160,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "No video job with that id belongs to this workspace.",
+                    "message": "No video job with that id belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -1501,7 +1501,7 @@
           "Files"
         ],
         "summary": "Upload a file",
-        "description": "Stores a document for use in later chat requests as a `file` content part with `file_id`. Files belong to the workspace that uploaded them. Uploads are not charged.",
+        "description": "Stores a document for use in later chat requests as a `file` content part with `file_id`. Files belong to the account that uploaded them. Uploads are not charged.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1598,7 +1598,7 @@
           "Files"
         ],
         "summary": "List files",
-        "description": "Lists the files this workspace uploaded through the gateway, newest first by default. To page, pass `last_id` as `after` while `has_more` is true.\n\nA page can hold fewer than `limit` files: a file whose read fails or takes more than 5 seconds is skipped, and a call that reaches 10 seconds leaves the rest for the next page. The ids of skipped files are listed in `predev.skipped`, which appears only when something was skipped; fetch those with `GET /v1/files/{id}`.\n\nThis call counts toward the per-minute request limit.",
+        "description": "Lists the files this account uploaded through the gateway, newest first by default. To page, pass `last_id` as `after` while `has_more` is true.\n\nA page can hold fewer than `limit` files: a file whose read fails or takes more than 5 seconds is skipped, and a call that reaches 10 seconds leaves the rest for the next page. The ids of skipped files are listed in `predev.skipped`, which appears only when something was skipped; fetch those with `GET /v1/files/{id}`.\n\nThis call counts toward the per-minute request limit.",
         "parameters": [
           {
             "name": "limit",
@@ -1633,7 +1633,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "A file id from an earlier page, usually its `last_id`. It must be one of this workspace's files, or the call returns 404 `not_found`."
+            "description": "A file id from an earlier page, usually its `last_id`. It must be one of this account's files, or the call returns 404 `not_found`."
           },
           {
             "name": "purpose",
@@ -1705,7 +1705,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "`after` is not one of this workspace's files.",
+            "description": "`after` is not one of this account's files.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1713,7 +1713,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "No file with that id belongs to this workspace.",
+                    "message": "No file with that id belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -1724,7 +1724,7 @@
             }
           },
           "429": {
-            "description": "Over the per-minute request limit for the workspace, or too many failed key attempts from this IP address. Wait `Retry-After` seconds.",
+            "description": "Over the per-minute request limit for the account, or too many failed key attempts from this IP address. Wait `Retry-After` seconds.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/RetryAfter"
@@ -1737,10 +1737,10 @@
                 },
                 "examples": {
                   "rate_limit_exceeded": {
-                    "summary": "Workspace rate limit",
+                    "summary": "Account rate limit",
                     "value": {
                       "error": {
-                        "message": "Rate limit of 600 requests per minute exceeded for this workspace.",
+                        "message": "Rate limit of 600 requests per minute exceeded for this account.",
                         "type": "rate_limit_error",
                         "code": "rate_limit_exceeded",
                         "param": null,
@@ -1781,7 +1781,7 @@
           "Files"
         ],
         "summary": "Get file metadata",
-        "description": "Returns one file's metadata. Another workspace's file id returns 404.",
+        "description": "Returns one file's metadata. Another account's file id returns 404.",
         "parameters": [
           {
             "name": "id",
@@ -1832,7 +1832,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "No file with this id belongs to the workspace.",
+            "description": "No file with this id belongs to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1840,7 +1840,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "No file with that id belongs to this workspace.",
+                    "message": "No file with that id belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -1907,7 +1907,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "No file with this id belongs to the workspace.",
+            "description": "No file with this id belongs to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1915,7 +1915,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "No file with that id belongs to this workspace.",
+                    "message": "No file with that id belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -1984,7 +1984,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "No file with this id belongs to the workspace.",
+            "description": "No file with this id belongs to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1992,7 +1992,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "No file with that id belongs to this workspace.",
+                    "message": "No file with that id belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -2478,7 +2478,7 @@
           "Usage"
         ],
         "summary": "Get usage",
-        "description": "Totals for the workspace over the last `days` days, broken down by model and endpoint. Free.",
+        "description": "Totals for the account over the last `days` days, broken down by model and endpoint. Free.",
         "parameters": [
           {
             "name": "days",
@@ -2557,7 +2557,7 @@
           "Usage"
         ],
         "summary": "Get generation stats",
-        "description": "Stats and the credits charged for one call, by the `id` from its response body (`pdg-…`). Use it for streamed calls, which do not return the credits header: pass a chunk's `id` after the stream ends. Stats can take a few seconds to appear after a call; retry on `not_ready`. Only this workspace's calls are visible.",
+        "description": "Stats and the credits charged for one call, by the `id` from its response body (`pdg-…`). Use it for streamed calls, which do not return the credits header: pass a chunk's `id` after the stream ends. Stats can take a few seconds to appear after a call; retry on `not_ready`. Only this account's calls are visible.",
         "parameters": [
           {
             "name": "id",
@@ -2625,7 +2625,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "404": {
-            "description": "`not_found`: no call with that id in this workspace, a call that recorded no stats (a failed call, for example), or a streamed call that is still running. `not_ready`: the call is found, but its stats are not available yet.",
+            "description": "`not_found`: no call with that id in this account, a call that recorded no stats (a failed call, for example), or a streamed call that is still running. `not_ready`: the call is found, but its stats are not available yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2636,7 +2636,7 @@
                     "summary": "Unknown id",
                     "value": {
                       "error": {
-                        "message": "No generation with that id belongs to this workspace.",
+                        "message": "No generation with that id belongs to this account.",
                         "type": "not_found_error",
                         "code": "not_found",
                         "param": null,
@@ -2707,7 +2707,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "pdk_ API key",
-        "description": "The workspace API key (`pdk_…`) from Integrations → Built-in in the pre.dev dashboard."
+        "description": "The account API key (`pdk_…`) from Integrations → Built-in in the pre.dev dashboard."
       },
       "xApiKey": {
         "type": "apiKey",
@@ -2724,7 +2724,7 @@
         "schema": {
           "type": "string"
         },
-        "description": "Attribute this call to one of the workspace's projects. An id the workspace does not own is ignored."
+        "description": "Attribute this call to one of the account's projects. An id the account does not own is ignored."
       }
     },
     "headers": {
@@ -2743,7 +2743,7 @@
         }
       },
       "CreditsRemaining": {
-        "description": "Workspace credit balance after this call. Omitted on plans without a credit limit.",
+        "description": "Account credit balance after this call. Omitted on plans without a credit limit.",
         "schema": {
           "type": "number",
           "example": 412.5
@@ -2843,7 +2843,7 @@
         }
       },
       "PaymentRequired": {
-        "description": "The workspace cannot pay for this request. Nothing was sent to the model and nothing was charged.",
+        "description": "The account cannot pay for this request. Nothing was sent to the model and nothing was charged.",
         "headers": {
           "x-predev-credits-remaining": {
             "$ref": "#/components/headers/CreditsRemaining"
@@ -2859,7 +2859,7 @@
                 "summary": "Balance is zero",
                 "value": {
                   "error": {
-                    "message": "This pre.dev workspace has no credits left for AI calls. Top up at https://pre.dev/billing or enable auto-recharge.",
+                    "message": "This pre.dev account has no credits left for AI calls. Top up at https://pre.dev/billing or enable auto-recharge.",
                     "type": "insufficient_credits",
                     "code": "insufficient_credits",
                     "param": null,
@@ -2875,7 +2875,7 @@
                 "summary": "Balance is below the estimate",
                 "value": {
                   "error": {
-                    "message": "This request needs about 10.00 credits and the workspace has 3.20 left. Top up at https://pre.dev/billing.",
+                    "message": "This request needs about 10.00 credits and the account has 3.20 left. Top up at https://pre.dev/billing.",
                     "type": "insufficient_credits",
                     "code": "insufficient_credits",
                     "param": null,
@@ -2891,7 +2891,7 @@
                 "summary": "Free trial allowance used",
                 "value": {
                   "error": {
-                    "message": "The free trial includes 5 credits of AI calls and this workspace has used them. Subscribe at https://pre.dev/billing to keep going.",
+                    "message": "The free trial includes 5 credits of AI calls and this account has used them. Subscribe at https://pre.dev/billing to keep going.",
                     "type": "subscription_required",
                     "code": "subscription_required",
                     "param": null,
@@ -2908,7 +2908,7 @@
         }
       },
       "RateLimited": {
-        "description": "Too many requests. Wait `Retry-After` seconds when it is present. A `rate_limit_exceeded` refusal is per workspace per minute (600, or 30 on the free trial). An error from the model keeps the `ModelError` shape.",
+        "description": "Too many requests. Wait `Retry-After` seconds when it is present. A `rate_limit_exceeded` refusal is per account per minute (600, or 30 on the free trial). An error from the model keeps the `ModelError` shape.",
         "headers": {
           "Retry-After": {
             "$ref": "#/components/headers/RetryAfter"
@@ -2928,10 +2928,10 @@
             },
             "examples": {
               "rate_limit_exceeded": {
-                "summary": "Workspace rate limit",
+                "summary": "Account rate limit",
                 "value": {
                   "error": {
-                    "message": "Rate limit of 600 requests per minute exceeded for this workspace.",
+                    "message": "Rate limit of 600 requests per minute exceeded for this account.",
                     "type": "rate_limit_error",
                     "code": "rate_limit_exceeded",
                     "param": null,
@@ -2972,7 +2972,7 @@
         }
       },
       "ModelNotFound": {
-        "description": "The request refers to a file, response or video job that is not this workspace's (`not_found` from pre.dev; nothing ran and nothing was charged), or the model could not serve the request (its own status and message, in the `ModelError` shape).",
+        "description": "The request refers to a file, response or video job that is not this account's (`not_found` from pre.dev; nothing ran and nothing was charged), or the model could not serve the request (its own status and message, in the `ModelError` shape).",
         "content": {
           "application/json": {
             "schema": {
@@ -2987,10 +2987,10 @@
             },
             "examples": {
               "foreign_reference": {
-                "summary": "A file that is not this workspace's",
+                "summary": "A file that is not this account's",
                 "value": {
                   "error": {
-                    "message": "No file with id file-2Lm9Rt belongs to this workspace.",
+                    "message": "No file with id file-2Lm9Rt belongs to this account.",
                     "type": "not_found_error",
                     "code": "not_found",
                     "param": null,
@@ -3128,7 +3128,7 @@
             },
             "example": {
               "error": {
-                "message": "Could not read this workspace's credit balance. Retry shortly.",
+                "message": "Could not read this account's credit balance. Retry shortly.",
                 "type": "server_error",
                 "code": "balance_unavailable",
                 "param": null,
@@ -3193,7 +3193,7 @@
                   "catalog_unavailable",
                   "internal_error"
                 ],
-                "description": "| Code | HTTP | Meaning |\n| --- | --- | --- |\n| `missing_api_key` | 401 | No `Authorization: Bearer` or `x-api-key` header. |\n| `invalid_api_key` | 401 | The key is unknown, or was rotated more than 15 minutes ago. |\n| `too_many_auth_failures` | 429 | More than 30 failed key attempts from this IP address in a minute. |\n| `insufficient_credits` | 402 | The balance is zero or below the estimate for this request. Nothing ran. |\n| `subscription_required` | 402 | A free workspace used its 5 credits of AI calls. |\n| `rate_limit_exceeded` | 429 | Over the per-minute request limit for the workspace. |\n| `balance_unavailable` | 503 | The balance could not be read. Nothing ran. |\n| `invalid_request` | 400 | `/v1/audio/speech` is missing `model` or `input`, or the model does not produce audio. |\n| `missing_id` | 400 | `/v1/generation` was called without `id`. |\n| `not_found` | 404 | Unknown path, or a file, video job, response or generation that belongs to another workspace, including one a request refers to. On `/v1/generation`, also a call that recorded no stats (a failed call, for example) or a streamed call that is still running. |\n| `not_ready` | 404 or 502 | `/v1/generation` found the call, but its stats are not available yet (404) or could not be read (502). |\n| `upstream_unavailable` | 502 | The model did not answer, or returned no audio. |\n| `catalog_unavailable` | 502 or 503 | The model catalog could not be read: 502 from the catalog listings, 503 from `GET /v1/models/public`. Retry shortly. |\n| `internal_error` | 500 | Unexpected error. |"
+                "description": "| Code | HTTP | Meaning |\n| --- | --- | --- |\n| `missing_api_key` | 401 | No `Authorization: Bearer` or `x-api-key` header. |\n| `invalid_api_key` | 401 | The key is unknown, or was rotated more than 15 minutes ago. |\n| `too_many_auth_failures` | 429 | More than 30 failed key attempts from this IP address in a minute. |\n| `insufficient_credits` | 402 | The balance is zero or below the estimate for this request. Nothing ran. |\n| `subscription_required` | 402 | A free account used its 5 credits of AI calls. |\n| `rate_limit_exceeded` | 429 | Over the per-minute request limit for the account. |\n| `balance_unavailable` | 503 | The balance could not be read. Nothing ran. |\n| `invalid_request` | 400 | `/v1/audio/speech` is missing `model` or `input`, or the model does not produce audio. |\n| `missing_id` | 400 | `/v1/generation` was called without `id`. |\n| `not_found` | 404 | Unknown path, or a file, video job, response or generation that belongs to another account, including one a request refers to. On `/v1/generation`, also a call that recorded no stats (a failed call, for example) or a streamed call that is still running. |\n| `not_ready` | 404 or 502 | `/v1/generation` found the call, but its stats are not available yet (404) or could not be read (502). |\n| `upstream_unavailable` | 502 | The model did not answer, or returned no audio. |\n| `catalog_unavailable` | 502 or 503 | The model catalog could not be read: 502 from the catalog listings, 503 from `GET /v1/models/public`. Retry shortly. |\n| `internal_error` | 500 | Unexpected error. |"
               },
               "param": {
                 "type": "null"
@@ -3211,7 +3211,7 @@
         "properties": {
           "credits_remaining": {
             "type": "number",
-            "description": "Workspace balance. Sent with `insufficient_credits` and `subscription_required`."
+            "description": "Account balance. Sent with `insufficient_credits` and `subscription_required`."
           },
           "estimated_credits": {
             "type": "number",
@@ -3710,7 +3710,7 @@
           },
           "user": {
             "type": "string",
-            "description": "Your id for the end user. pre.dev prefixes it with a hash of your workspace."
+            "description": "Your id for the end user. pre.dev prefixes it with a hash of your account."
           }
         },
         "additionalProperties": true
@@ -4903,7 +4903,7 @@
       },
       "FileList": {
         "type": "object",
-        "description": "One page of this workspace's files. To read the next page, pass `last_id` as `after` while `has_more` is true.",
+        "description": "One page of this account's files. To read the next page, pass `last_id` as `after` while `has_more` is true.",
         "required": [
           "object",
           "data",
@@ -4921,7 +4921,7 @@
             "items": {
               "$ref": "#/components/schemas/File"
             },
-            "description": "Files this workspace uploaded through the gateway, in the requested order."
+            "description": "Files this account uploaded through the gateway, in the requested order."
           },
           "first_id": {
             "type": [
@@ -5323,14 +5323,14 @@
           "workspace": {
             "type": "string",
             "pattern": "^ws_[0-9a-f]{16}$",
-            "description": "An opaque, stable id for the workspace the key belongs to (a personal account or a team)."
+            "description": "An opaque, stable id for the account the key belongs to (a personal account or a team)."
           },
           "project": {
             "type": [
               "string",
               "null"
             ],
-            "description": "The project from `x-predev-project-id` when the workspace owns it, else `null`. The totals always cover the whole workspace."
+            "description": "The project from `x-predev-project-id` when the account owns it, else `null`. The totals always cover the whole account."
           },
           "credits_remaining": {
             "type": [

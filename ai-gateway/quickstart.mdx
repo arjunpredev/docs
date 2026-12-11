@@ -12,7 +12,7 @@ Send one chat completion to `deepseek/deepseek-v4.1-flash-1017` and read the cre
 
 <ApiKeyLocation />
 
-Store it as `PREDEV_API_KEY`. A workspace without a plan can spend 5 credits on gateway calls in total, whatever its balance; after that, calls return `402` until the workspace subscribes. See [authentication](/api-reference/authentication) and [pricing](/coding-agent/plans-and-credits#ai-gateway-calls).
+Store it as `PREDEV_API_KEY`. An account without a plan can spend 5 credits on gateway calls in total, whatever its balance; after that, calls return `402` until the account subscribes. See [authentication](/api-reference/authentication) and [pricing](/coding-agent/plans-and-credits#ai-gateway-calls).
 
 ## Send a request
 
@@ -115,7 +115,7 @@ The body is a standard chat completion response. Three headers come from the gat
 | --- | --- |
 | `x-predev-request-id` | Gateway request id, `pdr_…`; quote it in support requests |
 | `x-predev-credits-charged` | Credits charged for this call |
-| `x-predev-credits-remaining` | Workspace balance after the call; omitted when the workspace has no credit limit |
+| `x-predev-credits-remaining` | Account balance after the call; omitted when the account has no credit limit |
 
 Add `-i` to the curl command to print them. In the SDKs, use the raw-response helpers (`client.chat.completions.with_raw_response` in Python, `.withResponse()` in Node) when you need headers.
 

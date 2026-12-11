@@ -67,7 +67,7 @@ print("credits:", raw.headers.get("x-predev-credits-charged"))
 | `response_format`, `structured_outputs`, `tools`, `tool_choice`, `parallel_tool_calls` | [Tools and structured output](/ai-gateway/tools-and-structured-output) |
 | `prediction`, `verbosity`, `session_id` | Predicted outputs, verbosity, session grouping |
 | `stream` | [Streaming](/ai-gateway/streaming); the final chunk carries `usage` |
-| `user` | End-user identifier; pre.dev prefixes it with an identifier for your workspace |
+| `user` | End-user identifier; pre.dev prefixes it with an identifier for your account |
 
 Every other standard field (`temperature`, `max_tokens`, `stop`, and so on) works as in the OpenAI API.
 
@@ -95,7 +95,7 @@ The body is the standard chat completion response. `id` is the pre.dev generatio
 | --- | --- |
 | `x-predev-request-id` | `pdr_…`, the gateway's id for this call |
 | `x-predev-credits-charged` | Credits charged. Not sent on streamed responses; read [`GET /v1/generation`](/ai-gateway/api/generation) afterwards |
-| `x-predev-credits-remaining` | Balance after the call; omitted when the workspace has no credit limit |
+| `x-predev-credits-remaining` | Balance after the call; omitted when the account has no credit limit |
 
 Send `x-predev-project-id: <projectId>` to attribute the call to a project. See [usage](/ai-gateway/api/usage).
 

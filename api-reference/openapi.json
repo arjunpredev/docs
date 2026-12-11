@@ -3310,7 +3310,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "API key",
-        "description": "Your pre.dev workspace API key (pdk_...) from Integrations, Built-in tab: https://pre.dev/projects/integrations?tab=built-in"
+        "description": "Your pre.dev account API key (pdk_...) from Integrations, Built-in tab: https://pre.dev/projects/integrations?tab=built-in"
       },
       "xApiKey": {
         "type": "apiKey",

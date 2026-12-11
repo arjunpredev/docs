@@ -11,7 +11,7 @@ to get notified on every SDK bump.
 
 ### Bring your own model endpoints
 
-- **Custom endpoints across Web, CLI, AI Gateway, and SDKs (`predev-api` 1.4.0).** Connect OpenAI- or Anthropic-compatible model endpoints in the new **Models** tab (Workspace Settings or the project `+` menu), in the CLI via `/model` or `predev models` (including local Ollama, LM Studio, and vLLM servers running on your computer), through the [AI Gateway](/ai-gateway/overview) (`custom/<slug>`), by asking the agent in chat, or via the Agent API and `predev-api` 1.4.0. Custom endpoints use 0 pre.dev model credits. See [custom models](/coding-agent/integrations/custom-models).
+- **Custom endpoints across Web, CLI, AI Gateway, and SDKs (`predev-api` 1.4.0).** Connect OpenAI- or Anthropic-compatible model endpoints in the new **Models** tab (Account Settings or the project `+` menu), in the CLI via `/model` or `predev models` (including local Ollama, LM Studio, and vLLM servers running on your computer), through the [AI Gateway](/ai-gateway/overview) (`custom/<slug>`), by asking the agent in chat, or via the Agent API and `predev-api` 1.4.0. Custom endpoints use 0 pre.dev model credits. See [custom models](/coding-agent/integrations/custom-models).
 
 ### CLI, automation, and performance
 
@@ -25,7 +25,7 @@ to get notified on every SDK bump.
 
 - **Smoother laptop-to-cloud handoff.** Unfocused CLI tabs pick up incoming web messages right away, web chats offer a one-click **Run in the cloud instead** fallback if your computer does not respond, and `/cloud` and `/fork cloud` now work even in folders with no synced files. See [laptop and cloud](/cli/laptop-and-cloud).
 - **More reliable parallel sprints.** Running multiple sprints at the same time across CLI tabs, web tabs, or laptop and cloud together stays cleanly separated, with accurate sprint titles, roadmap completion and `Verified` status, and clean Stop behavior.
-- **Instant Web `+ session` creation.** Clicking `+ session` on the web opens the new tab immediately while your workspace finishes starting in the background. See [sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents).
+- **Instant Web `+ session` creation.** Clicking `+ session` on the web opens the new tab immediately while your sandbox finishes starting in the background. See [sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents).
 - **Updated model catalog.** Available frontier models and reasoning levels now stay automatically up to date. See [models and effort](/coding-agent/building/build-modes#models-and-effort).
 
 ### Agent API, Outbound Webhooks, MCP, and SDKs
@@ -77,7 +77,7 @@ to get notified on every SDK bump.
 - **Docs by where you use pre.dev.** Four tabs: Cloud, CLI, API and Teams. Every endpoint, the SDKs and the MCP tools are under API, with browser tasks and models as groups there.
 - **How it works, written down.** [How pre.dev works](/coding-agent/how-it-works) explains the plan, how effort is fitted to a task, the task graph, memory and proof. [Projects, sessions and sandboxes](/coding-agent/building/sessions-and-parallel-agents) covers what a session owns and when a sandbox sleeps. [Memory](/coding-agent/memory) now covers the project graph and how the agent searches and edits it.
 - **New CLI pages**: [the local workspace](/cli/local-workspace), [laptop and cloud](/cli/laptop-and-cloud), [permissions and safety](/cli/permissions) and [customize](/cli/customize).
-- **A Teams section**: [workspaces and roles](/teams/overview), [team memory and policy](/teams/memory), [integrations](/teams/integrations) and [billing](/teams/billing).
+- **A Teams section**: [accounts and roles](/teams/overview), [team memory and policy](/teams/memory), [integrations](/teams/integrations) and [billing](/teams/billing).
 
 ## 2026-12-05
 
@@ -207,7 +207,7 @@ to get notified on every SDK bump.
 ### Coding agent
 
 - **Passwords pasted in chat stay out of logs.** A password or code pasted in chat is removed before it reaches pre.dev's logs or the first-message analysis, and if the check cannot run, the text is held back.
-- **The browser agent tool works for solo accounts again.** It runs on your own workspace key, so it no longer fails with "pre.dev API rejected the key".
+- **The browser agent tool works for solo accounts again.** It runs on your own account API key, so it no longer fails with "pre.dev API rejected the key".
 - **The agent never creates or uses a passkey** in the scripts it runs in its browser.
 
 ### Browser agents
@@ -347,13 +347,13 @@ to get notified on every SDK bump.
 
 ### AI Gateway: auto-recharge before a 402
 
-- When a `/v1` call finds the workspace short of credits and auto-recharge is on, pre.dev refills first and runs the call instead of answering `402`. See [Errors](/api-reference/errors).
+- When a `/v1` call finds the account short of credits and auto-recharge is on, pre.dev refills first and runs the call instead of answering `402`. See [Errors](/api-reference/errors).
 - The `topup_url` in an `insufficient_credits` error, `https://pre.dev/billing`, now opens the plans for a free account and credits for a subscriber.
-- `insufficient_credits` carries `trial_blocked` when the workspace's free credits are on hold, for example until its email is verified. Plain-words actions then say to verify the email.
+- `insufficient_credits` carries `trial_blocked` when the account's free credits are on hold, for example until its email is verified. Plain-words actions then say to verify the email.
 
 ### Plan mode on every plan, and one stop at 0 credits
 
-- `/plan` works on free plans too, in the web workspace and the CLI. At 0 credits a plan is refused before any work starts, with **Subscribe** or **Buy credits** next to it.
+- `/plan` works on free plans too, in the web app and the CLI. At 0 credits a plan is refused before any work starts, with **Subscribe** or **Buy credits** next to it.
 - The composer's plan chip shows only while plan mode is on, to turn it off; turn plan mode on with `/plan`.
 - Out of credits, the chat shows one card with one line and one button: **Subscribe** or **Buy credits** while the balance is empty, then **Resume** once credits are back. A refused message, a paused preview, and a stopped publish name the same fix.
 - On a project another account pays for (its owner, or a team), the chat checks and shows that account's balance.
@@ -365,7 +365,7 @@ to get notified on every SDK bump.
 - **One command sets it up.** `npx -y @predotdev/mcp setup` signs you in to pre.dev in the browser, or creates a free account, and adds the pre.dev MCP server to every coding agent it finds on your Mac: Claude Code, Codex, Cursor, Windsurf, VS Code, Gemini CLI, OpenCode, and Claude Desktop. It registers the server as `predev` and connects to Chrome. Running it again updates to the newest version. See [Connect the MCP server](/architect-agent/mcp-setup).
 - **Every pre.dev tool in one server.** The local server passes through the hosted tools on your key: `browser_agent`, `browser_agent_get`, `browser_agent_list`, `fast_spec`, `deep_spec`, `get_spec`, `list_specs`, and `get_plan`. Setup replaces a pre.dev server you added before, such as the hosted one, because the local server carries all of its tools. The hosted server at `https://api.pre.dev/mcp` keeps working for clients without Node.js.
 - **[Browser Agents Local](/browser-agents/local): your own Chrome.** 17 `chrome_*` tools let your coding agent drive the Google Chrome you already have open: every profile, your logins, and your open tabs. All your agents share one connection, so Chrome asks **Allow remote debugging?** once each time it starts. See [Cloud or Local](/browser-agents/local#cloud-or-local) to choose.
-- **Plain-words actions**: `chrome_act` clicks or types into an element you describe, and `chrome_wait` can wait for a plain-words `condition`. They use your workspace credits and appear in [`GET /v1/usage`](/ai-gateway/api/usage) as `browser-agents-local`. Every other Chrome tool runs on your computer and never calls pre.dev.
+- **Plain-words actions**: `chrome_act` clicks or types into an element you describe, and `chrome_wait` can wait for a plain-words `condition`. They use your account credits and appear in [`GET /v1/usage`](/ai-gateway/api/usage) as `browser-agents-local`. Every other Chrome tool runs on your computer and never calls pre.dev.
 - Free and open source under MIT: [`@predotdev/mcp`](https://www.npmjs.com/package/@predotdev/mcp) on npm, source at [predotdev/mcp](https://github.com/predotdev/mcp). `check` confirms the setup, `login` signs in again, and `uninstall` removes it from every agent.
 
 ### Plans list additions under their feature
@@ -375,7 +375,7 @@ to get notified on every SDK bump.
 
 ### Plan mode is back on the web
 
-- On paid plans, the **Plan** chip and `/plan` turn on plan mode in the web workspace again, and `/auto` turns it off.
+- On paid plans, the **Plan** chip and `/plan` turn on plan mode in the web app again, and `/auto` turns it off.
 - Plan mode now stays on until you leave it. Each message changes the plan instead of the code and ends with a **Plan updated** card: the stories added, changed, or removed, the spec version, and the credits used. **Build it** leaves plan mode and starts building. `/plan` in the CLI works the same way.
 - A first message that asks for a plan and no build yet, such as "Plan only, don't build yet: a habit tracker", plans the app without building it and opens the Plan view on a **Plan ready** card.
 - The Plan view's tabs (Overview, Document, Roadmap, Architecture, Spec, App map, and Changes) read the same plan, and each says when it last changed.
@@ -399,7 +399,7 @@ to get notified on every SDK bump.
 
 ### CLI: sign in with an API key, and run one task with `predev run`
 
-- **Sign in without a browser.** Set `PREDEV_API_KEY` to your workspace API key and the CLI signs in with it when the computer has no saved login, as in CI, coding agents and fresh machines. A saved browser login still wins. See [Sign in without a browser](/cli/scripts#sign-in-with-an-api-key).
+- **Sign in without a browser.** Set `PREDEV_API_KEY` to your account API key and the CLI signs in with it when the computer has no saved login, as in CI, coding agents and fresh machines. A saved browser login still wins. See [Sign in without a browser](/cli/scripts#sign-in-with-an-api-key).
 - **`predev run "<prompt>"`** sends one request to the agent in the current directory, prints the result, and exits: `0` finished, `1` failed or stopped, `2` not signed in or the key was rejected. With no prompt argument it reads the prompt from stdin. See [Run one task without the app](/cli/scripts).
 - **`predev logout`** forgets the saved login on this computer, so the CLI signs in with `PREDEV_API_KEY` when it is set.
 
@@ -413,14 +413,14 @@ to get notified on every SDK bump.
 - **The AI Gateway has an OpenAPI file**, [ai-gateway.openapi.json](https://docs.pre.dev/api-reference/ai-gateway.openapi.json), covering all 25 `/v1` operations with error examples. Every operation has a reference page, and every REST response in [openapi.json](https://docs.pre.dev/api-reference/openapi.json) now has an example.
 - The docs search server for agents is at `https://docs.pre.dev/mcp`.
 
-### AI Gateway: a model list without a key, credit-only prices, and workspace-scoped files
+### AI Gateway: a model list without a key, credit-only prices, and account-scoped files
 
 - [`GET /v1/models/public`](/ai-gateway/api/public-models) lists every model an app can call, with its lab, type and modalities, and needs no API key. Credit prices stay on `GET /v1/models`.
 - The catalog listings carry prices in credits only, in each row's `predev` object. When the catalog cannot be read, they answer `502` with code `catalog_unavailable`.
 - [`GET /v1/usage`](/ai-gateway/api/usage) reports requests, credits and tokens only, and `workspace` is an opaque `ws_…` id.
-- [`GET /v1/files`](/ai-gateway/api/list-files) lists only files this workspace uploaded, 20 per page by default and at most 50, paged with `after`.
+- [`GET /v1/files`](/ai-gateway/api/list-files) lists only files this account uploaded, 20 per page by default and at most 50, paged with `after`.
 - Video jobs are polled and downloaded by the `id` their submit response returns.
-- A request that refers to another workspace's file, response, or video job returns `404` before anything runs.
+- A request that refers to another account's file, response, or video job returns `404` before anything runs.
 
 ### MCP tools say what they do and cost
 
@@ -433,7 +433,7 @@ to get notified on every SDK bump.
 
 - **Skills follow the Agent Skills format.** Paste a `SKILL.md` or upload a skill folder as a `.zip`. The agent sees each skill's name and description and loads the rest only when a task needs it.
 - **Remote MCP servers can sign in with OAuth.** Add the server's `https` URL in Integrations and approve access, instead of pasting a token.
-- Local command (stdio) MCP servers run only from the CLI; the web workspace uses remote servers.
+- Local command (stdio) MCP servers run only from the CLI; the web app uses remote servers.
 
 ### A project header that fits any window
 
@@ -444,7 +444,7 @@ to get notified on every SDK bump.
 
 ### Plan mode removed on the web
 
-- The web workspace no longer has a Plan toggle or the `/plan` and `/auto` commands. The agent decides when to plan before it builds.
+- The web app no longer has a Plan toggle or the `/plan` and `/auto` commands. The agent decides when to plan before it builds.
 
 ### CLI: publish, usage, undo, and more
 
@@ -484,18 +484,18 @@ to get notified on every SDK bump.
 
 ### Integrations opens on a Built-in tab
 
-- The workspace API key, the model catalog and payments are on **Integrations → Built-in**. Each project's settings has a Test or Live switch for payments.
+- The account API key, the model catalog and payments are on **Integrations → Built-in**. Each project's settings has a Test or Live switch for payments.
 
 ## 2026-09-16
 
 ### AI Gateway: hundreds of models inside every app
 
 - `https://api.pre.dev/v1` serves hundreds of models from every major lab through one OpenAI-compatible API, plus the Messages format: chat, Responses, embeddings, rerank, images, video, speech and music, transcription, and files.
-- Every project built on pre.dev gets the workspace key as `PREDEV_API_KEY`, and calls are charged to the workspace's credits. The catalog at `GET /v1/models` lists credit prices per model. See the [AI Gateway](/ai-gateway/overview).
+- Every project built on pre.dev gets the account API key as `PREDEV_API_KEY`, and calls are charged to the account's credits. The catalog at `GET /v1/models` lists credit prices per model. See the [AI Gateway](/ai-gateway/overview).
 
-### One API key per workspace
+### One API key per account
 
-- Each workspace, personal or team, has one fixed key that starts with `pdk_`. It authenticates the REST API, the MCP server, Browser Agents and the AI Gateway. Existing keys keep working.
+- Each account, personal or team, has one fixed key that starts with `pdk_`. It authenticates the REST API, the MCP server, Browser Agents and the AI Gateway. Existing keys keep working.
 - Rotating the key keeps the old one valid for 15 minutes.
 
 ### Payments built in
@@ -576,9 +576,9 @@ See [The project dashboard](/coding-agent/project-dashboard#code) for the contro
 
 ## 2026-07-09
 
-### The terminal-style workspace, on the web
+### The terminal-style chat, on the web
 
-- **Terminal chat everywhere.** The web workspace now matches the CLI: a terminal-style chat with a `/` command palette (`/sprint`, `/effort`, `/model`, `/balance`, `/fork`, and more) and live view tabs for Plan, Code, and Preview. See [The project dashboard](/coding-agent/project-dashboard).
+- **Terminal chat everywhere.** The web app now matches the CLI: a terminal-style chat with a `/` command palette (`/sprint`, `/effort`, `/model`, `/balance`, `/fork`, and more) and live view tabs for Plan, Code, and Preview. See [The project dashboard](/coding-agent/project-dashboard).
 - **The pre.dev CLI** brings the same agent, slash commands, and views to your terminal.
 - **Before/after screenshot evidence** on every browser verification step: see exactly what the agent checked and what changed.
 - **Builds pick themselves back up.** Interrupted sprints resume automatically instead of waiting for you to notice.
@@ -627,7 +627,7 @@ See [The project dashboard](/coding-agent/project-dashboard#code) for the contro
 
 ### Browser agents join the chat
 
-- **`browser_agent` in the workspace**: the planning agent can now drive a real browser mid-conversation, with an inline timeline card showing every step.
+- **`browser_agent` in the chat**: the planning agent can now drive a real browser mid-conversation, with an inline timeline card showing every step.
 - **Faster and tougher browser automation**: an express path for simple extractions, a form-fill specialist, and stronger stealth for protected sites.
 - Queue messages while architecture generation is running; they're picked up the moment it finishes.
 

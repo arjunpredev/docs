@@ -19,7 +19,7 @@ Check your balance with `/balance` on the web or in the CLI.
 | Plus | $10 | $99 | 100 a month | Full platform: web & CLI coding agent, model selection, [BYO custom models](/coding-agent/integrations/custom-models), permanent published apps & custom domains, Browser Agents, REST API, SDKs, and MCP |
 | Premium | $49 | $499 | 500 a month | Higher monthly credit allowance |
 | Pro | $199 | $1,999 | 2,500 a month | Higher monthly credit allowance |
-| [Team](/teams/overview) | $499 | $4,990 | 5,000 a month, pooled | Unlimited team seats, shared workspace, team memory & integrations |
+| [Team](/teams/overview) | $499 | $4,990 | 5,000 a month, pooled | Unlimited team seats, shared account, team memory & integrations |
 | [Sovereign VPC](/sovereign/overview) | $5,000 | — | 0 model credits (BYO) | Self-hosted in your private VPC (up to 20 seats, +$199/extra seat) |
 | [Sovereign Air-Gap & Enclaves](/sovereign/overview) | Custom | Custom | 0 model credits (BYO) | Offline bundle, annual license, Confidential Compute enclaves, dedicated SLA |
 
@@ -55,9 +55,9 @@ Worked example: a model whose row lists `credits_per_m_input: 20` and `credits_p
 
 Non-streaming responses report the charge in `x-predev-credits-charged` and the balance in `x-predev-credits-remaining`. [`GET /v1/usage`](/ai-gateway/api/usage) breaks the last 1 to 90 days down by model and path.
 
-**Before you subscribe.** A workspace without a plan can spend 5 credits on gateway calls in total, whatever its credit balance. After that, every call returns `402` with code `subscription_required` until the workspace subscribes.
+**Before you subscribe.** An account without a plan can spend 5 credits on gateway calls in total, whatever its credit balance. After that, every call returns `402` with code `subscription_required` until the account subscribes.
 
-**Out of credits.** A workspace without enough credits for a call gets `402` with code `insufficient_credits` before anything is sent to the model, so nothing is generated or charged. Turn on auto-recharge in billing to keep a live app running when the balance would otherwise reach zero. See [AI Gateway errors](/api-reference/errors#ai-gateway-errors).
+**Out of credits.** An account without enough credits for a call gets `402` with code `insufficient_credits` before anything is sent to the model, so nothing is generated or charged. Turn on auto-recharge in billing to keep a live app running when the balance would otherwise reach zero. See [AI Gateway errors](/api-reference/errors#ai-gateway-errors).
 
 ## Limits
 
@@ -76,6 +76,6 @@ For integrations, [GET /credits-balance](/architect-agent/api/credits-balance) r
 
 ## API and MCP access
 
-The Specs API, Agent API, SDKs, and MCP server are included on every paid plan (Plus, Premium, Pro, Team, and Sovereign). Team workspaces without an active plan can connect and generate 3 specifications as a trial; after that, generation returns `403`. Accounts without a plan cannot authenticate to the Specs API. They can connect to MCP for the [memory tools](/mcp/tools#memory_list), which work on every plan and use no credits; the other MCP tools answer with a link to subscribe.
+The Specs API, Agent API, SDKs, and MCP server are included on every paid plan (Plus, Premium, Pro, Team, and Sovereign). Team accounts without an active plan can connect and generate 3 specifications as a trial; after that, generation returns `403`. Accounts without a plan cannot authenticate to the Specs API. They can connect to MCP for the [memory tools](/mcp/tools#memory_list), which work on every plan and use no credits; the other MCP tools answer with a link to subscribe.
 
 Browser Agents REST and the AI Gateway accept every account, with a small allowance before you subscribe. See [authentication](/api-reference/authentication) for how each interface checks keys and [errors and retries](/api-reference/errors) for access errors.

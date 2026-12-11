@@ -7,7 +7,7 @@ Connect an external MCP server when the agent needs tools from another service o
 
 ## Add a server
 
-1. Open **MCP Servers** in [workspace Integrations](https://pre.dev/projects/integrations?tab=mcp), or the same tab in a project's **Project setup**.
+1. Open **MCP Servers** in [Integrations](https://pre.dev/projects/integrations?tab=mcp), or the same tab in a project's **Project setup**.
 2. Choose **Add server**, then pick a preset or paste the server's URL. pre.dev detects HTTP or SSE transport from the URL.
 3. Name the server and add any headers it needs.
 4. Test the connection and save.
@@ -45,6 +45,6 @@ To let the agent use your own Chrome, with your open tabs and the sites you are 
 
 Personal projects inherit personal entries and can override a matching name. Organization entries are shared across the organization. See [integration scope](/coding-agent/integrations/overview#what-applies-where).
 
-In the CLI, `/mcp` lists personal entries. Enter or Space toggles an entry, `d` removes it, and `o` opens workspace Integrations in the browser.
+In the CLI, `/mcp` lists personal entries. Enter or Space toggles an entry, `d` removes it, and `o` opens Integrations in the browser.
 
 Enable the servers needed for the task, and describe the operation you want the agent to perform. A successful connection test confirms tool discovery; individual calls can still fail because of provider permissions or service errors.

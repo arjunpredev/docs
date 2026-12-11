@@ -28,11 +28,11 @@
 - [The project dashboard](https://docs.pre.dev/coding-agent/project-dashboard.md): A project on the web: chat, plan, code, preview, and settings.
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
-- [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to a workspace, project, or team.
+- [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to an account, project, or team.
 - [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): BYO OpenAI/Anthropic endpoints (0 credits) across Web, CLI, Gateway, SDKs.
 - [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add SKILL.md or .zip skills per person, project, or org.
 - [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Connect remote MCP servers to the Coding Agent.
-- [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Workspace keys, project variables, import, and /env.
+- [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Account keys, project variables, import, and /env.
 - [Built into every app](https://docs.pre.dev/coding-agent/built-in.md): AI, Stripe payments, and sign-in wired into apps built on pre.dev.
 - [Payments](https://docs.pre.dev/payments/overview.md): Built-in Stripe payments, webhooks relayed to your app, and going live.
 - [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, credit usage, AI Gateway pricing, limits, and plan features.
@@ -111,7 +111,7 @@
 - [Speech and music](https://docs.pre.dev/ai-gateway/api/audio.md): POST /v1/audio/speech.
 - [Transcribe audio](https://docs.pre.dev/ai-gateway/api/transcriptions.md): POST /v1/audio/transcriptions, as multipart/form-data.
 - [Upload a file](https://docs.pre.dev/ai-gateway/api/files.md): POST /v1/files, for use in chat requests.
-- [List files](https://docs.pre.dev/ai-gateway/api/list-files.md): GET /v1/files, one page of this workspace's files.
+- [List files](https://docs.pre.dev/ai-gateway/api/list-files.md): GET /v1/files, one page of this account's files.
 - [Get file metadata](https://docs.pre.dev/ai-gateway/api/get-file.md): GET /v1/files/{id}.
 - [Download a file](https://docs.pre.dev/ai-gateway/api/file-content.md): GET /v1/files/{id}/content, for downloadable files.
 - [Delete a file](https://docs.pre.dev/ai-gateway/api/delete-file.md): DELETE /v1/files/{id}.
@@ -127,7 +127,7 @@
 
 ## Teams
 
-- [Team workspaces](https://docs.pre.dev/teams/overview.md): Shared team workspaces ($499/mo, unlimited seats), roles, API keys.
+- [Team accounts](https://docs.pre.dev/teams/overview.md): Shared team accounts ($499/mo, unlimited seats), roles, API keys.
 - [Sharing and roles](https://docs.pre.dev/coding-agent/building/collaboration.md): Owner, Can edit, Can view, app links, read-only view.
 - [Working in one project](https://docs.pre.dev/teams/working-together.md): Parallel sessions, memory, credits, teammate machine requests.
 - [Team memory and policy](https://docs.pre.dev/teams/memory.md): Required entries, suggestions, and policy switches.

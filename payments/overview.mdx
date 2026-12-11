@@ -3,7 +3,7 @@ title: "Payments"
 description: "Payments are built into every pre.dev app: Stripe, already wired up, in test mode until you go live."
 ---
 
-Every project built on pre.dev can take payments without creating a Stripe account, pasting keys, or registering webhooks. pre.dev Payments is powered by Stripe: your workspace gets a Stripe account behind pre.dev, the build agent uses the ordinary Stripe SDK, and pre.dev delivers Stripe's events to your app's server while you build.
+Every project built on pre.dev can take payments without creating a Stripe account, pasting keys, or registering webhooks. pre.dev Payments is powered by Stripe: your account gets a Stripe account behind pre.dev, the build agent uses the ordinary Stripe SDK, and pre.dev delivers Stripe's events to your app's server while you build.
 
 ## What you get
 
@@ -16,7 +16,7 @@ Every project built on pre.dev can take payments without creating a Stripe accou
 
 ## How it works
 
-Your app talks to Stripe through `api.pre.dev` with the workspace's pre.dev key. pre.dev sends each request to Stripe for your workspace's Stripe account and returns Stripe's response. The Stripe SDK needs its host pointed at pre.dev, which the build agent sets from variables that are already there:
+Your app talks to Stripe through `api.pre.dev` with the account's pre.dev key. pre.dev sends each request to Stripe for your pre.dev account's Stripe account and returns Stripe's response. The Stripe SDK needs its host pointed at pre.dev, which the build agent sets from variables that are already there:
 
 ```ts
 import Stripe from 'stripe';
@@ -37,14 +37,14 @@ Payment code runs on your app's server, in the project's sandbox. A [published](
 <img className="block dark:hidden" src="/images/diagrams/money-flow-light.svg" alt="How money and events move for one Checkout: your app's server starts Checkout through api.pre.dev, the customer pays on Stripe's hosted page, Stripe settles the payment to your Stripe balance minus fees and pays out to your bank, and pre.dev relays the Stripe event to your app's webhook route." />
 <img className="hidden dark:block" src="/images/diagrams/money-flow-dark.svg" alt="How money and events move for one Checkout: your app's server starts Checkout through api.pre.dev, the customer pays on Stripe's hosted page, Stripe settles the payment to your Stripe balance minus fees and pays out to your bank, and pre.dev relays the Stripe event to your app's webhook route." />
 
-1. Your app's server starts Checkout with the Stripe SDK, through `api.pre.dev`, on your workspace's Stripe account.
+1. Your app's server starts Checkout with the Stripe SDK, through `api.pre.dev`, on your pre.dev account's Stripe account.
 2. The customer pays on Stripe's hosted Checkout page.
 3. Stripe settles the payment to your Stripe balance, minus Stripe's processing fee and any pre.dev [platform fee](#go-live) on live payments, and pays out to your bank on your Stripe payout schedule.
 4. pre.dev relays the Stripe event to `POST /api/stripe/webhook` on your app's server, signed with `STRIPE_WEBHOOK_SECRET`. Your handler verifies it and marks the order paid. See [webhooks](#webhooks).
 
 ## Test mode and going live
 
-While you build, payments run in Stripe test mode on an account pre.dev created for your workspace. Checkout accepts Stripe's test cards and nothing is charged.
+While you build, payments run in Stripe test mode on an account pre.dev created for your account. Checkout accepts Stripe's test cards and nothing is charged.
 
 To take real money, connect a Stripe account you own once from **Integrations → Built-in**, then switch any project from test to live in its Built-in tab. See [go live](#go-live).
 
@@ -58,7 +58,7 @@ Account management, application fees, and Stripe products that need a platform-l
 
 ## Webhooks
 
-Stripe cannot reach a sandbox, so pre.dev receives the Stripe events for your workspace and relays them to your app. There is no endpoint to register and no signing secret to copy.
+Stripe cannot reach a sandbox, so pre.dev receives the Stripe events for your account and relays them to your app. There is no endpoint to register and no signing secret to copy.
 
 ### Where events arrive
 
@@ -122,9 +122,9 @@ The handler must read the **raw** request body. A JSON body parser that runs fir
 
 ### Which projects receive events
 
-Each Stripe event for your workspace's account goes to every project in the workspace that called Stripe through pre.dev in the last 30 days, up to 25 projects, most recent first. A project whose deliveries are paused does not receive events.
+Each Stripe event for your pre.dev account's Stripe account goes to every project in the account that called Stripe through pre.dev in the last 30 days, up to 25 projects, most recent first. A project whose deliveries are paused does not receive events.
 
-Projects in a workspace share its Stripe account, so a project also receives events caused by the workspace's other projects, whether it is in test or live mode. Match each event to your own records, for example by customer or metadata, and return `2xx` for events you do not handle. Typical events for subscriptions are `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, and `customer.subscription.updated` or `deleted`.
+Projects in an account share its Stripe account, so a project also receives events caused by the account's other projects, whether it is in test or live mode. Match each event to your own records, for example by customer or metadata, and return `2xx` for events you do not handle. Typical events for subscriptions are `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, and `customer.subscription.updated` or `deleted`.
 
 ### Retries and pausing
 
@@ -146,7 +146,7 @@ The build agent does exactly this before it reports a payments feature done.
 
 ## Go live
 
-Every project takes payments in test mode from its first build. Going live is a one-time step per workspace, followed by a per-project switch.
+Every project takes payments in test mode from its first build. Going live is a one-time step per account, followed by a per-project switch.
 
 ### 1. Connect your Stripe account
 
@@ -165,7 +165,7 @@ Open the project's settings (`/integrations`), then its **Built-in** tab, and us
 - Webhooks still arrive at `POST /api/stripe/webhook`, signed with the same `STRIPE_WEBHOOK_SECRET`.
 - The code does not change. The same `STRIPE_SECRET_KEY` and host route to your live account.
 
-Switch back to **Test** at any time. Other projects in the workspace stay in test mode until you switch them too.
+Switch back to **Test** at any time. Other projects in the account stay in test mode until you switch them too.
 
 ### Products and prices
 

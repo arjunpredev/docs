@@ -18,13 +18,13 @@ Bring your own model (BYO) endpoints let you run the pre.dev Coding Agent, CLI, 
 | --- | --- |
 | Protocols | `openai` (`/v1/chat/completions`), `anthropic` (`/v1/messages`) |
 | Slug format | Lowercase letters, digits, hyphens, or underscores (`2–48` chars), e.g. `deepseek-v3` |
-| Limit | Up to 25 saved endpoints per workspace |
+| Limit | Up to 25 saved endpoints per account |
 | Billing | `0` pre.dev model credits |
 
 ## Web setup
 
-1. **Workspace or organization scope**: open [Integrations → Models](https://pre.dev/projects/integrations?tab=models) to add endpoints available across your personal or team workspace.
-2. **Project overrides**: inside a project, open **Project setup** (`+` menu in the composer or `/integrations`) → **Models** to add a project-scoped endpoint. A project endpoint overrides a workspace endpoint with the same slug.
+1. **Account or organization scope**: open [Integrations → Models](https://pre.dev/projects/integrations?tab=models) to add endpoints available across your personal or team account.
+2. **Project overrides**: inside a project, open **Project setup** (`+` menu in the composer or `/integrations`) → **Models** to add a project-scoped endpoint. A project endpoint overrides an account endpoint with the same slug.
 3. Click **Add model** and enter:
    - **Name** and **Slug** (used as `custom/<slug>` in AI Gateway and `custom::<slug>` in the Agent API)
    - **Protocol** (`OpenAI` or `Anthropic`)
@@ -42,8 +42,8 @@ Manage and select custom endpoints directly from the pre.dev CLI:
 | --- | --- |
 | `/model` | Opens the interactive model picker (hosted models and custom endpoints) |
 | `/model add <slug> --url <base-url> --model <model-id> [flags]` | Adds an endpoint. Optional flags: `--protocol openai\|anthropic`, `--key-env <VAR>`, `--name "<Label>"`, `--local` |
-| `/model list` | Lists workspace endpoints and local device endpoints, marking the active model |
-| `/model test <slug>` | Probes connectivity and latency for a workspace or local endpoint |
+| `/model list` | Lists account endpoints and local device endpoints, marking the active model |
+| `/model test <slug>` | Probes connectivity and latency for an account or local endpoint |
 | `/model use <slug\|default>` | Switches the session to `custom::<slug>` (or `custom-local::<slug>`), or back to `default` |
 | `/model remove <slug>` | Removes a saved endpoint |
 
@@ -76,7 +76,7 @@ For security, the agent never accepts raw API keys or secret headers in chat. Pa
 
 ## AI Gateway (`/v1`)
 
-Any enabled workspace endpoint can be called through the [AI Gateway](/ai-gateway/overview) using `model: "custom/<slug>"` on `/v1/chat/completions` (OpenAI-compatible) or `/v1/messages` (Anthropic-compatible). Requests incur `0` pre.dev credits and never fall back to hosted models.
+Any enabled account endpoint can be called through the [AI Gateway](/ai-gateway/overview) using `model: "custom/<slug>"` on `/v1/chat/completions` (OpenAI-compatible) or `/v1/messages` (Anthropic-compatible). Requests incur `0` pre.dev credits and never fall back to hosted models.
 
 ```bash
 curl --fail-with-body https://api.pre.dev/v1/chat/completions \
@@ -94,7 +94,7 @@ Enabled custom endpoints are also merged automatically into [`GET /v1/models`](/
 
 ## Agent API and SDKs
 
-Manage workspace endpoints over REST or with the official TypeScript and Python SDKs (`predev-api` `v1.4.0+`):
+Manage account endpoints over REST or with the official TypeScript and Python SDKs (`predev-api` `v1.4.0+`):
 
 | Method & Path | Does |
 | --- | --- |
