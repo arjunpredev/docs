@@ -4,14 +4,14 @@ sidebarTitle: "Security"
 description: "Zero-egress air-gap enforcement, offline Ed25519 licensing, SSRF host allowlisting, TLS and AES-256-GCM encryption, SIEM audit logs, and Confidential Compute enclaves."
 ---
 
-**pre.dev Sovereign** is architected for regulated, defense, financial, and IP-sensitive engineering organizations where source code, prompts, and credentials must remain strictly inside a customer-controlled boundary.
+**pre.dev Sovereign** ([overview](/sovereign/overview)) is architected for regulated, defense, financial, and IP-sensitive engineering organizations where source code, prompts, and credentials must remain strictly inside a customer-controlled boundary. For hosted multi-tenant workspaces, see [Team workspaces](/teams/overview).
 
 ## Zero-egress air-gap behavior
 
 Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by default across every service in the stack:
 
 - **Zero telemetry and no phone-home**: product analytics, error reporting, update checks, and hosted billing callbacks are disabled at startup.
-- **No cloud model routers**: external hosted model catalogs and third-party routing proxies are disabled; inference traffic goes exclusively to endpoints you explicitly configure and allowlist.
+- **No cloud model routers**: external hosted model catalogs and third-party routing proxies are disabled; inference traffic goes exclusively to endpoints you explicitly configure and allowlist (see [Connecting models](/sovereign/setup#connecting-models) and [Custom models](/coding-agent/integrations/custom-models)).
 - **Local identity and enterprise SSO**: integrate directly with your internal **SAML 2.0** or **OIDC** identity provider, or run built-in **local authentication** in fully disconnected environments with no external IdP dependency.
 - **Self-hosted developer distribution**: the CLI installer (`GET /install-cli.sh`) is served directly from your internal gateway so developer onboarding never touches public endpoints.
 

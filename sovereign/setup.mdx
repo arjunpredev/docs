@@ -4,7 +4,7 @@ sidebarTitle: "Setup"
 description: "Deploy pre.dev Sovereign in a connected private VPC or fully air-gapped network, connect your internal models, and onboard developers with the CLI and SDKs."
 ---
 
-This guide walks through installing the Sovereign stack, configuring core environment variables, connecting internal model servers, and onboarding developers using your private domain.
+This guide walks through installing the [Sovereign](/sovereign/overview) stack, configuring core environment variables, connecting internal model servers, and onboarding developers using your private domain. For threat model, allowlists, and enclave details, see [Security and compliance](/sovereign/security).
 
 ## Prerequisites
 
@@ -136,7 +136,7 @@ Admins and team members can add extra endpoints (for example, pairing a fast mod
 
 ## Developer onboarding (CLI and SDKs)
 
-Once the stack passes [health and license verification](/sovereign/troubleshooting#health-and-license-checks), developers connect using the same CLI, REST API, and official SDKs — pointed at your internal domain.
+Once the stack passes [health and license verification](/sovereign/troubleshooting#health-and-license-checks), developers connect using the same [CLI](/cli/quickstart), [REST API](/api-reference/overview), and official [SDKs](/architect-agent/sdks/overview) — pointed at your internal domain.
 
 ### CLI
 
@@ -146,7 +146,7 @@ Your Sovereign gateway serves a pre-configured CLI installer that automatically 
 curl -fsSL https://predev.internal.yourcompany.com/install-cli.sh | sh
 ```
 
-For CI runners or developers who already have the CLI installed, override the target host with `PREDEV_API_URL`:
+For [CI runners](/cli/scripts) or developers who already have the [CLI](/cli/overview) installed, override the target host with `PREDEV_API_URL`:
 
 ```bash
 export PREDEV_API_URL="https://predev.internal.yourcompany.com"

@@ -4,7 +4,7 @@ sidebarTitle: "Overview"
 description: "Run the entire pre.dev stack — control plane, agent, web app, CLI, API, databases, and model routing — inside your own VPC or air-gapped network with zero external egress."
 ---
 
-**pre.dev Sovereign** runs the entire pre.dev stack — control plane, agent, web app, CLI, API, databases, and model routing — inside your own VPC or air-gapped network. No source code, prompts, or telemetry ever leave your perimeter.
+**pre.dev Sovereign** runs the entire pre.dev stack — control plane, agent, web app, [CLI](/cli/overview), [API](/api-reference/overview), [SDKs](/architect-agent/sdks/overview), databases, and model routing — inside your own VPC or air-gapped network. No source code, prompts, or telemetry ever leave your perimeter.
 
 <CardGroup cols={2}>
   <Card
@@ -27,7 +27,7 @@ description: "Run the entire pre.dev stack — control plane, agent, web app, CL
 
 ## Deployment models
 
-| Capability | Enterprise Cloud | Sovereign VPC | Sovereign Air-Gap & Enclave |
+| Capability | Enterprise Cloud ([Teams](/teams/overview)) | Sovereign VPC | Sovereign Air-Gap & Enclave |
 | --- | --- | --- | --- |
 | **Control plane & agent brain** | pre.dev Cloud | Your private VPC | Your air-gapped network or enclave |
 | **Code & sandboxes** | pre.dev Cloud (isolated) | Your VPC / cluster | Your disconnected cluster / enclave |
@@ -56,7 +56,7 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 
 | Tier | Pricing | Activation | Included |
 | --- | --- | --- | --- |
-| **Sovereign VPC** *(Self-Serve)* | **$5,000 / mo** (up to **20 seats**) + **$199 / extra seat / mo** | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) | 35-day rolling Ed25519 offline license (`pdl_v1…`), private registry access, 1-line `install.sh` |
+| **Sovereign VPC** *(Self-Serve)* | **$5,000 / mo** (up to **20 seats**) + **$199 / extra seat / mo** | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) ([Team billing](/teams/billing)) | 35-day rolling Ed25519 offline license (`pdl_v1…`), private registry access, 1-line `install.sh` |
 | **Sovereign Air-Gap & Enclaves** *(Enterprise)* | Custom annual contract | [Book a call](https://calendly.com/pre_dev/book-a-consultation) | Signed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX**, dedicated SLA |
 
 <Note>
