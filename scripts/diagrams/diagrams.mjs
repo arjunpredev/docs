@@ -753,6 +753,157 @@ function browserFlow() {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Sovereign overview: entire control plane, agent runtime, storage, and models
+// inside the customer's VPC or air-gapped perimeter with zero external egress.
+function sovereignArchitecture() {
+  const SW = 940;
+  const b = [];
+
+  // Dashed perimeter frame: customer VPC / air-gapped boundary.
+  const px = 20, py = 28, pw = SW - 40, ph = 452;
+  b.push(rect(px, py, pw, ph, 'ln', 12, ' stroke-width="1.5" stroke-dasharray="6 4"'));
+
+  // Perimeter badge sitting on the top dashed border.
+  const bx = 44, bw = 446, bh = 26, by = py - bh / 2;
+  b.push(rect(bx, by, bw, bh, 'na', 6));
+  b.push(circle(bx + 15, py, 3.5, 'fa'));
+  b.push(text(bx + 27, py + 4, 'YOUR VPC OR AIR-GAPPED NETWORK · ZERO EXTERNAL EGRESS', {
+    size: 11, bold: true, cap: true, cls: 'ta',
+  }));
+
+  // 3-column grid inside perimeter (usable x = 44..896, width = 852).
+  const c1x = 44, c1w = 224;           // 44..268  Developer Surfaces
+  const c2x = 312, c2w = 270;          // 312..582 Control Plane
+  const c3x = 626, c3w = 270;          // 626..896 Agent Brain & Sandboxes
+  const topY = 72, topH = 168;         // 72..240
+  const botY = 298, botH = 120;        // 298..418
+
+  // Column eyebrows.
+  b.push(text(c1x, 61, 'DEVELOPER SURFACES', { size: 10.5, bold: true, cap: true, cls: 't3' }));
+  b.push(text(c2x, 61, 'CONTROL PLANE', { size: 10.5, bold: true, cap: true, cls: 't3' }));
+  b.push(text(c3x, 61, 'EXECUTION PLANE', { size: 10.5, bold: true, cap: true, cls: 't3' }));
+
+  // 1. Left column — Developer Surfaces (3 stacked cards, 50px tall + 9px gap = 168px).
+  const surfaceCards = [
+    ['Web App', 'Browser UI · SSE'],
+    ['CLI / TUI', 'predev · /install-cli.sh'],
+    ['API, SDKs & MCP', '/agent/* · /v1/*'],
+  ];
+  surfaceCards.forEach(([title, sub], i) => {
+    const sy = topY + i * 59;
+    const midY = sy + 25;
+    b.push(rect(c1x, sy, c1w, 50, 'n', 8));
+    b.push(text(c1x + 14, sy + 22, title, { size: 14, bold: true, cls: 't1' }));
+    b.push(text(c1x + 14, sy + 39, sub, { size: 11.5, mono: true, cls: 't3' }));
+    // Arrow straight into Control Plane.
+    b.push(arrow([[c1x + c1w + 2, midY], [c2x - 2, midY]], { accent: true, size: 6.5 }));
+  });
+
+  // Helper for accented top-row cards (Control Plane & Agent Brain).
+  const featureCard = (x, title, items) => {
+    b.push(rect(x, topY, c2w, topH, 'na', 10));
+    b.push(text(x + 18, topY + 30, title, { size: 15.5, bold: true, cls: 'ta' }));
+    b.push(line(x + 18, topY + 46, x + c2w - 18, topY + 46, 'rule', 1));
+    items.forEach((item, i) => {
+      const iy = topY + 75 + i * 31;
+      b.push(circle(x + 22, iy - 4.5, 2.5, 'fa'));
+      b.push(text(x + 34, iy, item, { size: 13.5, cls: 't2' }));
+    });
+  };
+
+  // 2. Upper-Middle — Web App & API Gateway (Control Plane).
+  featureCard(c2x, 'Web App & API Gateway', [
+    'Static UI · REST & SSE',
+    'SSO / local auth · RBAC',
+    'Zero phone-home',
+  ]);
+
+  // Arrow Control Plane -> Agent Brain & Sandboxes.
+  const midRowY = topY + topH / 2;
+  b.push(arrow([[c2x + c2w + 2, midRowY], [c3x - 2, midRowY]], { accent: true, size: 7 }));
+
+  // 3. Upper-Right — Agent Brain & Sandboxes.
+  featureCard(c3x, 'Agent Brain & Sandboxes', [
+    'Planning · sprints · tools',
+    'Isolated workspace sandboxes',
+    'Offline Ed25519 predev.lic',
+  ]);
+
+  // Routing arrows from top row (y = 240) to bottom row (y = 298).
+  const cpDownX = c2x + 106;           // 418 (Control Plane -> Datastores)
+  const brainToStoreX1 = c3x + 56;     // 682 (Agent Brain bottom-left)
+  const brainToStoreX2 = c2x + 206;    // 518 (Datastores top-right, 100px right of cpDownX)
+  const brainToModelX = c3x + 154;     // 780 (Agent Brain -> Model Endpoints)
+  const channelMidY = topY + topH + 33; // 273 (generous label room above elbow)
+
+  // Control Plane -> Datastores.
+  b.push(arrow([[cpDownX, topY + topH + 2], [cpDownX, botY - 2]], { size: 6.5 }));
+  b.push(text(cpDownX - 10, topY + topH + 33, 'state · auth', { size: 11, mono: true, cls: 't3', anchor: 'end' }));
+
+  // Agent Brain -> Datastores (clean orthogonal elbow, zero crossing).
+  b.push(arrow([
+    [brainToStoreX1, topY + topH + 2],
+    [brainToStoreX1, channelMidY],
+    [brainToStoreX2, channelMidY],
+    [brainToStoreX2, botY - 2],
+  ], { size: 6.5 }));
+  b.push(text((brainToStoreX1 + brainToStoreX2) / 2, channelMidY - 8, 'memory · artifacts', {
+    size: 11, mono: true, cls: 't3', anchor: 'middle',
+  }));
+
+  // Agent Brain -> Model Endpoints.
+  b.push(arrow([[brainToModelX, topY + topH + 2], [brainToModelX, botY - 2]], { accent: true, size: 6.5 }));
+  b.push(text(brainToModelX + 10, topY + topH + 33, 'inference', { size: 11, mono: true, cls: 't3' }));
+
+  // 4. Bottom-Left / Center — Your Datastores & Storage (spans Col 1 left to Col 2 right: 44..582).
+  const dsW = (c2x + c2w) - c1x; // 538
+  b.push(rect(c1x, botY, dsW, botH, 'n', 10));
+  b.push(text(c1x + 18, botY + 28, 'Your Datastores & Storage', { size: 14.5, bold: true, cls: 't1' }));
+  b.push(text(c1x + dsW - 18, botY + 28, 'PRIVATE STATE', { size: 10.5, bold: true, cap: true, cls: 't3', anchor: 'end' }));
+
+  const stores = [
+    ['MongoDB', 'memory & keys'],
+    ['Redis', 'streams & queues'],
+    ['S3 / MinIO', 'artifacts'],
+  ];
+  const pillGap = 14;
+  const pillW = (dsW - 36 - pillGap * 2) / 3; // 158
+  stores.forEach(([name, desc], i) => {
+    const sx = c1x + 18 + i * (pillW + pillGap);
+    const sy = botY + 42;
+    b.push(rect(sx, sy, pillW, 60, 'soft', 7));
+    b.push(text(sx + pillW / 2, sy + 25, name, { size: 13.5, bold: true, cls: 't1', anchor: 'middle' }));
+    b.push(text(sx + pillW / 2, sy + 45, desc, { size: 11.5, mono: true, cls: 't3', anchor: 'middle' }));
+  });
+
+  // 5. Bottom-Right — Your Model Endpoints (aligns with Col 3: 626..896).
+  b.push(rect(c3x, botY, c3w, botH, 'n', 10));
+  b.push(text(c3x + 18, botY + 28, 'Your Model Endpoints', { size: 14.5, bold: true, cls: 't1' }));
+  b.push(rect(c3x + 18, botY + 42, c3w - 36, 30, 'soft', 6));
+  b.push(text(c3x + c3w / 2, botY + 61, 'vLLM · Ollama · Bedrock · Vertex', {
+    size: 11.5, bold: true, cls: 't1', anchor: 'middle',
+  }));
+  b.push(text(c3x + 18, botY + 90, 'Prompts never leave perimeter', { size: 11.5, cls: 't3' }));
+  b.push(text(c3x + 18, botY + 107, '0 pre.dev credits', { size: 11.5, mono: true, cls: 't2' }));
+
+  // 6. Footer bar inside perimeter.
+  const footY = botY + botH + 14; // 432
+  const footW = (c3x + c3w) - c1x; // 852
+  b.push(rect(c1x, footY, footW, 32, 'soft', 7));
+  b.push(text(SW / 2, footY + 20, 'Control plane + data plane inside your boundary · No outbound calls to pre.dev cloud · Optional AWS Nitro / AMD SEV-SNP / Intel TDX enclaves', {
+    size: 11.2, cls: 't2', anchor: 'middle',
+  }));
+
+  return {
+    w: SW,
+    h: py + ph + 18,
+    title: 'pre.dev Sovereign architecture inside your VPC or air-gapped network',
+    desc: 'All components run inside your VPC or air-gapped network with zero external egress. On the left, three developer surfaces — Web App (Browser UI and SSE), CLI/TUI (predev and /install-cli.sh), and API, SDKs and MCP (/agent/* and /v1/*) — connect to the Web App and API Gateway control plane (static UI, REST and SSE, SSO or local auth with RBAC, and zero phone-home). The control plane coordinates the Agent Brain and Sandboxes (planning, sprints, tools, isolated workspace sandboxes, and offline Ed25519 predev.lic verification). Both connect to your private datastores and storage (MongoDB for memory and keys, Redis for streams and queues, and S3 or MinIO for artifacts), and the agent routes inference directly to your model endpoints (vLLM, Ollama, Bedrock, Vertex) so prompts never leave your perimeter and consume zero pre.dev credits. Optional AWS Nitro, AMD SEV-SNP, and Intel TDX enclaves are supported.',
+    body: b.join('\n'),
+  };
+}
+
 export default {
   'harness-core': harnessCore,
   'plan-tree': planTree,
@@ -766,4 +917,5 @@ export default {
   'browser-task-states': browserTaskStates,
   'gateway-routing': gatewayRouting,
   'money-flow': moneyFlow,
+  'sovereign-architecture': sovereignArchitecture,
 };
