@@ -50,14 +50,56 @@ export function Card({
   title,
   icon,
   href,
+  cta,
   children,
 }: {
   title: string;
   icon?: string;
   href?: string;
+  cta?: string;
   children?: ReactNode;
 }) {
   const external = href ? /^https?:\/\//.test(href) : false;
+  if (cta) {
+    const content = (
+      <>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            {icon ? (
+              <span className="inline-flex size-7 shrink-0 items-center justify-center border border-fd-border bg-fd-background text-fd-foreground">
+                <NavIcon name={icon} className="size-4" />
+              </span>
+            ) : null}
+            <p className="m-0 text-sm font-semibold text-fd-foreground">{title}</p>
+          </div>
+          {children ? (
+            <div className="mt-2.5 text-sm leading-relaxed text-fd-muted-foreground [&>p]:m-0">
+              {children}
+            </div>
+          ) : null}
+        </div>
+        <span className="mt-4 inline-flex w-fit items-center justify-center gap-1.5 bg-white px-4 py-2 text-sm font-semibold text-black no-underline transition-colors group-hover:bg-[#e8e6e1]">
+          <span>{cta}</span>
+          {external ? <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /> : null}
+        </span>
+      </>
+    );
+    const cardClass =
+      'group not-prose flex h-full flex-col justify-between border border-fd-border bg-fd-muted p-5 no-underline transition-colors hover:border-fd-foreground/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+    if (href) {
+      return (
+        <a
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+          className={cardClass}
+        >
+          {content}
+        </a>
+      );
+    }
+    return <div className={cardClass}>{content}</div>;
+  }
   return (
     <FdCard title={title} href={href} external={external} icon={icon ? <NavIcon name={icon} /> : undefined}>
       {children}
