@@ -135,3 +135,14 @@ Paths predate the tabs and stay stable; `docs.json` decides where each page appe
 - `labs/`: RL Tasks and Codebases for AI labs
 - `snippets/`: shared fact snippets (`*.mdx`)
 - `images/diagrams/`: diagram SVG pairs, generated from `scripts/diagrams/`
+
+## When GitHub Actions is down
+
+`scripts/local.sh` runs the same steps as the two workflows on your own machine.
+
+```bash
+npm run ci:local       # the checks, the site build, and every URL through a local Worker
+npm run deploy:local   # the same, then deploy to docs.pre.dev and check the live site
+```
+
+`deploy:local` runs only from a clean checkout of `origin/main`. It needs a wrangler login that can deploy the docs Worker (`npx wrangler login`) and the `gh` CLI, which reads the Turnstile site key from the repository's variables.
