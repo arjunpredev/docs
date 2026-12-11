@@ -25,7 +25,7 @@
 - [Memory](https://docs.pre.dev/coding-agent/memory.md): Saved memory and project graph: recall, auto-learning, tools, import.
 - [Verification](https://docs.pre.dev/coding-agent/building/acceptance-criteria.md): Judge, QA, Verify card, and continuous checks.
 - [Plan and roadmap](https://docs.pre.dev/coding-agent/building/progress-tracking.md): Plan tabs, feature statuses, Build next, Autopilot, Linear/Jira sync.
-- [The workspace](https://docs.pre.dev/coding-agent/workspace.md): Agent chat, plans, code, preview, and project settings.
+- [The project dashboard](https://docs.pre.dev/coding-agent/project-dashboard.md): A project on the web: chat, plan, code, preview, and settings.
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
 - [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to a workspace, project, or team.

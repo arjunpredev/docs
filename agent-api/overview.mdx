@@ -3,7 +3,7 @@ title: "Agent API"
 description: "Drive the pre.dev coding agent over REST: projects, messages, SSE streams, builds, sessions, sprints, todos, questions, schedules, slash commands, and webhooks."
 ---
 
-The Agent API runs the same coding agent as the web workspace, from your own code. Projects you create with it appear in your pre.dev dashboard. You can open any of them there and keep working.
+The Agent API runs the same coding agent as the web app, from your own code. Projects you create with it appear in your pre.dev dashboard. You can open any of them there and keep working.
 
 ## The flow
 
@@ -59,7 +59,7 @@ The TypeScript and Python [SDKs](/architect-agent/sdks/overview#build-with-the-a
 
 - **Key.** Use the same API key as every other endpoint (see [authentication](/api-reference/authentication)). It needs an active plan.
 - **Projects.** A key can reach projects its account owns or is a member of. Mutating calls (messages, builds, stops, session writes, answering questions, schedules, commands, webhooks) need edit access. Status, events, session/sprint/todo/schedule/webhook reads need view access.
-- **Credits.** Agent runs are billed like runs in the workspace: to the project's owner, or to the team for a team project. `maxCredits` on [build](/agent-api/build) is durably persisted across restarts to cap one run.
+- **Credits.** Agent runs are billed like runs on the web: to the project's owner, or to the team for a team project. `maxCredits` on [build](/agent-api/build) is durably persisted across restarts to cap one run.
 - **Rate limits** per account per minute: 10 new projects, 30 messages, 20 build-next and 10 build-all calls, 30 new event streams, 120 status/sessions/sprints/todos/schedules reads, 60 question answers, and 30 stops, session writes, schedule writes, or slash commands. A `429` carries `Retry-After`.
 
 ## Errors

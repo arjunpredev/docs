@@ -10,6 +10,13 @@ Project            plan, memory, keys, saved code
    └─ Run          one message, worked through to the end
 ```
 
+A **workspace** is the files and machine a session's agent works on. It is one of two things:
+
+- a **cloud sandbox**: the session's own machine in the cloud, or
+- a **local workspace**: a folder on your computer, when the session runs in the [CLI](/cli/local-workspace).
+
+The pages you see on the web (chat, plan, code, preview) are the [project dashboard](/coding-agent/project-dashboard), not a workspace.
+
 A project always has one session called **Main**. Every other session is a copy of one, made to work on something separately.
 
 ## What a session owns
@@ -19,7 +26,7 @@ A project always has one session called **Main**. Every other session is a copy 
 | Conversation | Its own | Its own |
 | Code | The project's main line | A copy of its parent's files, from the moment it was created |
 | Git branch | The repository's default branch | `session/<id>` |
-| Workspace | Its own sandbox, or your computer | Its own sandbox, or a worktree on your computer |
+| Workspace | Its own cloud sandbox, or your folder | Its own cloud sandbox, or a worktree of your folder |
 | Preview address | `<name>.pre.dev` | `<name>-<session>.pre.dev` |
 
 The plan and memory belong to the project, so every session reads and updates the same ones.
@@ -41,7 +48,7 @@ GitHub is not required: without a repository, the session keeps its branch insid
 
 The agent can delegate work to other sessions and stay in sync with them:
 
-- **Delegate a sprint:** `sprint` can target an existing session (`sessionId`) or name a new fork (`forkName`) to build a feature in its own workspace without interrupting the current chat.
+- **Delegate a sprint:** `sprint` can target an existing session (`sessionId`) or name a new fork (`forkName`) to build a feature in its own session without interrupting the current chat.
 - **Message, read, or stop another session:** `manage_session` lets the agent `message` a running or idle session, `read` its recent output and status, or `stop` an in-flight run.
 
 When a delegated sprint or child session finishes, fails, stops, or waits on a question, it reports back to the starting session with its status and a short summary.
