@@ -1,7 +1,7 @@
 ---
 title: "Installation and setup"
 sidebarTitle: "Setup"
-description: "Deploy pre.dev Sovereign in a connected private VPC or fully air-gapped network, connect your internal models, and onboard developers with the CLI and SDKs."
+description: "Deploy pre.dev Sovereign in a private VPC with zero-credential install, Kubernetes Helm chart, or fully air-gapped network, connect internal models, and onboard developers."
 ---
 
 This guide walks through installing the [Sovereign](/sovereign/overview) stack, configuring core environment variables, connecting internal model servers, and onboarding developers using your private domain. For threat model, allowlists, and enclave details, see [Security and compliance](/sovereign/security).
@@ -22,7 +22,7 @@ Choose the path that matches your network policy:
 
 <Tabs>
   <Tab title="Connected VPC install">
-    Use this path for **Sovereign VPC** environments that can pull signed container images during installation while maintaining zero external egress at runtime.
+    Use this path for **Sovereign VPC** environments that download signed container images during installation while maintaining zero external egress at runtime — **no container registry tokens or credentials required**.
 
     <Steps>
       <Step title="Run the 1-line installer with your license file">
@@ -30,7 +30,16 @@ Choose the path that matches your network policy:
         curl -fsSL https://api.pre.dev/sovereign/install.sh | sh -s -- --license ./predev.lic
         ```
 
-        The installer verifies your Ed25519 license offline, generates an AES-256-GCM encryption key if none is present, writes `.env` and `docker-compose.yml`, and pulls the pinned container images using your registry entitlement.
+        The installer verifies your Ed25519 license offline, automatically authenticates the signed image bundle download with your `predev.lic` (`X-Sovereign-License`), verifies SHA-256 integrity, loads the container images locally, generates an AES-256-GCM encryption key if none is present, and writes `.env` and `docker-compose.yml`.
+
+        If you mirror Sovereign images in your own internal registry, pass `--pull --registry` instead of downloading the signed bundle:
+
+        ```bash
+        curl -fsSL https://api.pre.dev/sovereign/install.sh | sh -s -- \
+          --license ./predev.lic \
+          --pull \
+          --registry registry.internal.yourcompany.com
+        ```
       </Step>
       <Step title="Review your environment configuration">
         Open `.env` and set `PREDEV_PUBLIC_URL`, your datastore URIs (or keep the bundled MongoDB, Redis, and MinIO services), `PREDEV_SOVEREIGN_ALLOWED_HOSTS`, and your internal model endpoint.
@@ -39,6 +48,49 @@ Choose the path that matches your network policy:
         ```bash
         docker compose up -d
         ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Kubernetes (Helm)">
+    Use the Helm chart (`sovereign/helm/predev-sovereign`) to deploy Sovereign on **Amazon EKS**, **Google GKE**, **Azure AKS**, or any conformant Kubernetes cluster with built-in default-deny egress network policies.
+
+    <Steps>
+      <Step title="Create a namespace and license Secret">
+        Store your signed `predev.lic` in a Secret referenced via `license.existingSecret` (recommended for production and GitOps), or pass it inline with `--set-file license.token=./predev.lic`:
+
+        ```bash
+        kubectl create namespace predev-sovereign
+
+        kubectl -n predev-sovereign create secret generic predev-sovereign-license \
+          --from-file=predev.lic=./predev.lic
+        ```
+      </Step>
+      <Step title="Install or upgrade the chart">
+        ```bash
+        helm upgrade --install predev-sovereign ./sovereign/helm/predev-sovereign \
+          --namespace predev-sovereign \
+          --create-namespace \
+          --set publicUrl="https://predev.internal.yourcompany.com" \
+          --set license.existingSecret="predev-sovereign-license" \
+          --set model.url="http://vllm.internal.yourcompany.com:8000/v1" \
+          --set model.id="Qwen/Qwen3-Coder-480B-A35B-Instruct" \
+          --set model.protocol="openai" \
+          --set networkPolicy.enabled=true
+        ```
+
+        Key chart values:
+
+        - **`license.existingSecret` / `license.token`**: Mount your signed `predev.lic` from an existing Kubernetes Secret (`license.existingSecret`), or pass the raw `pdl_v1…` token directly (`license.token`).
+        - **`publicUrl`**: External HTTPS URL served by your reverse proxy, load balancer, or Ingress controller for TLS termination.
+        - **`model.*`**: Configure your default internal inference endpoint (`model.url`, `model.id`, `model.protocol`, and optional `model.apiKey`).
+        - **`networkPolicy.enabled=true`**: Enables default-deny egress `NetworkPolicy` rules so pods only communicate with intra-namespace services and your allowlisted internal model endpoints on EKS, GKE, or AKS.
+      </Step>
+      <Step title="Verify pods and network policies">
+        ```bash
+        kubectl -n predev-sovereign get pods,networkpolicies
+        ```
+
+        Once pods are ready, confirm `/health` and `/sovereign/status` as described in [Health and license checks](/sovereign/troubleshooting#health-and-license-checks).
       </Step>
     </Steps>
   </Tab>
