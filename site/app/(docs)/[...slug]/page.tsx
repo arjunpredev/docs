@@ -18,7 +18,15 @@ import { ImageZoom } from '@/components/image-zoom';
 import { cardImage, cardText } from '@/lib/og-card';
 
 /** schema.org data for the page: an article (or API reference) and its breadcrumb trail. */
-function structuredData(page: { title: string; description?: string; slug: string; api: boolean; modified?: string }) {
+function structuredData(page: {
+  title: string;
+  headline?: string;
+  description?: string;
+  slug: string;
+  api: boolean;
+  modified?: string;
+  image?: string;
+}) {
   const place = placeOf(page.slug);
   const url = `${siteUrl}/${page.slug}`;
   const crumbs = [
@@ -32,9 +40,10 @@ function structuredData(page: { title: string; description?: string; slug: strin
     '@graph': [
       {
         '@type': page.api ? 'APIReference' : 'TechArticle',
-        headline: page.title,
+        headline: page.headline ?? page.title,
         description: page.description,
         url,
+        ...(page.image ? { image: page.image } : {}),
         inLanguage: 'en',
         ...(page.modified ? { dateModified: page.modified } : {}),
         isPartOf: { '@type': 'WebSite', name: docsJson.name, url: siteUrl },
@@ -58,6 +67,8 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   // Embed only this operation; the full spec would add ~150 KB to every API page.
   const spec = ref ? extractOperation(readSpec(ref.document), ref) : undefined;
   const pathSlug = pageSlug(page);
+  const metaTitle = page.data.seoTitle || page.data.title;
+  const cardImageUrl = `${siteUrl}${cardImage(page).url}`;
 
   const intro = (
     <>
@@ -82,10 +93,12 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           __html: JSON.stringify(
             structuredData({
               title: page.data.title,
+              headline: metaTitle,
               description: page.data.description,
               slug: pathSlug,
               api: Boolean(ref),
               modified: lastModified(page.path),
+              image: cardImageUrl,
             }),
           ),
         }}
@@ -122,10 +135,11 @@ export async function generateMetadata(props: { params: Promise<{ slug: string[]
   if (!page) notFound();
   const pathSlug = pageSlug(page);
   // the page's share card (lib/og-card.ts): its address changes whenever what it shows does
+  const metaTitle = page.data.seoTitle || page.data.title;
   const image = cardImage(page);
   const description = cardText(page);
   return {
-    title: page.data.title,
+    title: metaTitle,
     description,
     alternates: {
       canonical: `/${pathSlug}`,
@@ -136,7 +150,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string[]
       type: 'article',
       siteName: docsJson.name,
       url: `/${pathSlug}`,
-      title: page.data.title,
+      title: metaTitle,
       description,
       images: image,
       ...(lastModified(page.path) ? { modifiedTime: lastModified(page.path) } : {}),
@@ -144,7 +158,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string[]
     twitter: {
       card: 'summary_large_image',
       site: docsJson.seo?.metatags?.['twitter:site'],
-      title: page.data.title,
+      title: metaTitle,
       description,
       images: image,
     },

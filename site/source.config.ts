@@ -18,6 +18,7 @@ export const docs = defineDocs({
     files: ['**/*.mdx', '!node_modules/**', '!site/**', '!snippets/**', '!tmp/**', '!.*/**'],
     schema: pageSchema.extend({
       sidebarTitle: z.string().optional(),
+      seoTitle: z.string().optional(),
       openapi: z.string().optional(),
       icon: z.string().optional(),
     }),

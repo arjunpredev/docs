@@ -26,7 +26,7 @@ export function docsCard(page: DocsPage): ShareCard {
   const section = sectionOf(slug);
   const card: ShareCard = {
     eyebrow: ['pre.dev', 'Docs', ...(section ? [section] : [])],
-    title: page.data.title,
+    title: page.data.seoTitle || page.data.title,
     text: cardText(page),
     footer: { meta: ['pre.dev documentation', `${HOST}/${slug}`] },
     fit: true,
