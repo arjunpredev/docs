@@ -44,6 +44,9 @@ description: "Self-hosted AI coding agent in your private VPC or air-gapped netw
 
 Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by default across every service.
 
+<img className="block dark:hidden" src="/images/diagrams/sovereign-architecture-light.svg" alt="pre.dev Sovereign architecture inside your VPC or air-gapped network: Web App, CLI/TUI, and API/SDK/MCP clients connect to your self-hosted Web App and API Gateway, which coordinates the Agent Brain and isolated sandboxes, backed by your MongoDB, Redis, and S3 or MinIO storage and your internal model endpoints (vLLM, Ollama, Bedrock, Vertex) with zero external egress." />
+<img className="hidden dark:block" src="/images/diagrams/sovereign-architecture-dark.svg" alt="pre.dev Sovereign architecture inside your VPC or air-gapped network: Web App, CLI/TUI, and API/SDK/MCP clients connect to your self-hosted Web App and API Gateway, which coordinates the Agent Brain and isolated sandboxes, backed by your MongoDB, Redis, and S3 or MinIO storage and your internal model endpoints (vLLM, Ollama, Bedrock, Vertex) with zero external egress." />
+
 | Component | Role | Data boundary |
 | --- | --- | --- |
 | **Web App & API Gateway** | Web UI, REST API (`/agent/*`, `/v1/*`), SSE streams, SSO/local auth, CLI installer | Stateless edge; zero phone-home |
