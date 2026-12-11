@@ -2,7 +2,7 @@
 // title, description, and body; build.mjs renders one light and one dark file.
 // Layouts are 540 units wide and stacked so that text stays legible at a 390px
 // viewport. A page that shows a diagram states the same facts in its text.
-import { W, PAD, rect, text, runs, line, arrow, circle, badge, eyebrow } from './lib.mjs';
+import { W, PAD, rect, text, runs, line, poly, arrow, circle, badge, eyebrow } from './lib.mjs';
 
 const RIGHT = W - PAD;
 
@@ -553,24 +553,123 @@ function harnessCore() {
   };
 }
 
-// Surfaces: three ways in, one project.
+// Surfaces: three ways in, one shared project, runs anywhere on any model.
 function surfaces() {
+  const SW = 940;
   const b = [];
-  const y = PAD + 18;
-  const X = [100, mid, 440];
-  [['web', 'cloud sandbox'], ['cli', 'your folder'], ['code', 'api · sdk · ci']].forEach(([t, sub], i) => {
-    b.push(mt(X[i], y, t, { cls: 't1', bold: true, anchor: 'middle' }));
-    b.push(mt(X[i], y + 20, sub, { cls: 't3', anchor: 'middle' }));
-    b.push(edge(X[i], y + 30, mid, y + 104, true, 0));
+
+  // Dashed outer frame matching sovereignArchitecture.
+  const px = 20, py = 28, pw = SW - 40, ph = 364;
+  b.push(rect(px, py, pw, ph, 'ln', 12, ' stroke-width="1.5" stroke-dasharray="6 4"'));
+
+  // Pill badge sitting on the top dashed border.
+  const bx = 38, bw = 324, bh = 26, by = py - bh / 2;
+  b.push(rect(bx, by, bw, bh, 'na', 6));
+  b.push(circle(bx + 15, py, 3.5, 'fa'));
+  b.push(text(bx + 27, py + 4, 'ONE PROJECT · EVERY SURFACE · ANY MODEL', {
+    size: 11, bold: true, cap: true, cls: 'ta',
+  }));
+
+  // 3-column grid inside frame (usable x = 38..902, width = 864).
+  const c1x = 38, c1w = 212;      // 38..250  Three Ways In
+  const c2x = 294, c2w = 296;     // 294..590 One Shared Project
+  const c3x = 678, c3w = 224;     // 678..902 Runs Anywhere & Any Model
+  const topY = 76, contentH = 250; // 76..326
+
+  // Column eyebrows.
+  b.push(text(c1x, 63, 'THREE WAYS IN', { size: 10.5, bold: true, cap: true, cls: 't3' }));
+  b.push(text(c2x, 63, 'SHARED WORKSPACE', { size: 10.5, bold: true, cap: true, cls: 't3' }));
+  b.push(text(c3x, 63, 'RUNS ANYWHERE & ANY MODEL', { size: 10.5, bold: true, cap: true, cls: 't3' }));
+
+  // 1. Left column — Three Ways In (3 stacked cards: 72px tall + 17px gap = 250px).
+  const surfaceCards = [
+    ['Web App', 'Browser UI · live previews'],
+    ['CLI / TUI', 'predev · local repo'],
+    ['API, SDKs & MCP', 'REST · predev-api · MCP'],
+  ];
+  const cardH = 72, cardGap = 17;
+  const c1r = c1x + c1w;
+  const busX = c1r + 22;
+  const midY = topY + contentH / 2; // 201
+
+  surfaceCards.forEach(([title, sub], i) => {
+    const sy = topY + i * (cardH + cardGap);
+    const cy = sy + cardH / 2;
+    b.push(rect(c1x, sy, c1w, cardH, 'n', 9));
+    b.push(text(c1x + 14, sy + 30, title, { size: 14.5, bold: true, cls: 't1' }));
+    b.push(text(c1x + 14, sy + 50, sub, { size: 11, mono: true, cls: 't3' }));
+    if (i !== 1) {
+      b.push(poly([[c1r + 2, cy], [busX, cy], [busX, midY]], 'lna', 1.5));
+    }
   });
-  const py = y + 112;
-  b.push(dot(mid, py, 'done', 9));
-  b.push(mt(mid, py + 32, 'one project', { cls: 't1', bold: true, anchor: 'middle' }));
-  b.push(mt(mid, py + 52, 'plan · memory · sessions', { cls: 't3', anchor: 'middle' }));
+  // Converged orthogonal arrow from the three surfaces into One Shared Project.
+  b.push(arrow([[c1r + 2, midY], [c2x - 2, midY]], { accent: true, size: 7 }));
+  b.push(circle(busX, midY, 2.5, 'fa'));
+
+  // 2. Center column — One Shared Project (accented focal card with 3 crisp sub-cards).
+  b.push(rect(c2x, topY, c2w, contentH, 'na', 10));
+  b.push(text(c2x + 16, topY + 26, 'One Shared Project', { size: 15, bold: true, cls: 'ta' }));
+  b.push(line(c2x + 16, topY + 38, c2x + c2w - 16, topY + 38, 'rule', 1));
+
+  const subCards = [
+    ['Plan & Roadmap', 'architecture · sprints · task graph'],
+    ['Native Memory', 'project · team · personal recall'],
+    ['Parallel Sessions', 'isolated branches · browser proof'],
+  ];
+  const subH = 54, subGap = 11;
+  subCards.forEach(([title, sub], i) => {
+    const sy = topY + 50 + i * (subH + subGap);
+    b.push(rect(c2x + 14, sy, c2w - 28, subH, 'n', 7));
+    b.push(text(c2x + 26, sy + 23, title, { size: 13.5, bold: true, cls: 't1' }));
+    b.push(text(c2x + 26, sy + 41, sub, { size: 10.8, mono: true, cls: 't3' }));
+  });
+
+  // 3. Right column — Execution & Any Model (2 stacked cards: 114px tall + 22px gap = 250px).
+  const rightCards = [
+    {
+      title: 'Execution',
+      pill: 'Cloud · laptop · Sovereign VPC',
+      foot: 'Same harness, any environment',
+      arrowLabel: 'runs on',
+    },
+    {
+      title: 'Any Model',
+      pill: 'Closed · open · BYO endpoints',
+      foot: 'Switch per task or per phase',
+      arrowLabel: 'powered by',
+    },
+  ];
+  const rightH = 114, rightGap = 22;
+  const c2r = c2x + c2w;
+  const arrowMidX = (c2r + c3x) / 2;
+
+  rightCards.forEach((c, i) => {
+    const ry = topY + i * (rightH + rightGap);
+    const cy = ry + rightH / 2;
+    // Orthogonal horizontal arrow from Center to Right card with clean label above.
+    b.push(arrow([[c2r + 2, cy], [c3x - 2, cy]], { accent: true, size: 6.5 }));
+    b.push(text(arrowMidX, cy - 10, c.arrowLabel, { size: 11, mono: true, cls: 't3', anchor: 'middle' }));
+
+    b.push(rect(c3x, ry, c3w, rightH, 'n', 10));
+    b.push(text(c3x + 16, ry + 28, c.title, { size: 14.5, bold: true, cls: 't1' }));
+    b.push(rect(c3x + 14, ry + 42, c3w - 28, 30, 'soft', 6));
+    b.push(text(c3x + c3w / 2, ry + 61, c.pill, { size: 11.2, bold: true, cls: 't1', anchor: 'middle' }));
+    b.push(text(c3x + 16, ry + 94, c.foot, { size: 11.5, cls: 't3' }));
+  });
+
+  // 4. Footer bar inside frame.
+  const footY = topY + contentH + 16; // 342
+  const footW = (c3x + c3w) - c1x;    // 864
+  b.push(rect(c1x, footY, footW, 34, 'soft', 7));
+  b.push(text(SW / 2, footY + 21, 'Start in the terminal, inspect on the web, automate from code — same plan, memory, and sessions', {
+    size: 11.5, cls: 't2', anchor: 'middle',
+  }));
+
   return {
-    h: py + 72, mono: true,
-    title: 'Three ways in, one project',
-    desc: 'Three surfaces lead to the same project. The web works in a cloud sandbox. The CLI works in your folder. Code reaches it through the API, the SDKs, and CI. All three share one project: its plan, its memory, and its sessions.',
+    w: SW,
+    h: py + ph + 18,
+    title: 'One project, every surface, any model',
+    desc: 'Three ways in — Web App (Browser UI and live previews), CLI and TUI (predev on your local repo), and API, SDKs and MCP (REST, predev-api, and MCP) — all converge on One Shared Project containing Plan and Roadmap (architecture, sprints, task graph), Native Memory (project, team, and personal recall), and Parallel Sessions (isolated branches and browser proof). That shared project runs on Execution (Cloud, laptop, or Sovereign VPC) and is powered by Any Model (closed, open, or BYO endpoints). Start in the terminal, inspect on the web, automate from code — same plan, memory, and sessions.',
     body: b.join('\n'),
   };
 }

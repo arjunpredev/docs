@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="222" viewBox="0 0 540 222" role="img" aria-labelledby="title desc">
-<title id="title">Three ways in, one project</title>
-<desc id="desc">Three surfaces lead to the same project. The web works in a cloud sandbox. The CLI works in your folder. Code reaches it through the API, the SDKs, and CI. All three share one project: its plan, its memory, and its sessions.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="410" viewBox="0 0 940 410" role="img" aria-labelledby="title desc">
+<title id="title">One project, every surface, any model</title>
+<desc id="desc">Three ways in — Web App (Browser UI and live previews), CLI and TUI (predev on your local repo), and API, SDKs and MCP (REST, predev-api, and MCP) — all converge on One Shared Project containing Plan and Roadmap (architecture, sprints, task graph), Native Memory (project, team, and personal recall), and Parallel Sessions (isolated branches and browser proof). That shared project runs on Execution (Cloud, laptop, or Sovereign VPC) and is powered by Any Model (closed, open, or BYO endpoints). Start in the terminal, inspect on the web, automate from code — same plan, memory, and sessions.</desc>
 <style>
-text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+text{font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif}
 .m{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
 .b{font-weight:600}
 .cap{letter-spacing:.07em}
@@ -23,17 +23,53 @@ text{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, 
 .hda{fill:#e8e6e1}
 .rule{fill:none;stroke:#2a2a28}
 </style>
-<rect x="0.5" y="0.5" width="539" height="221" rx="2" class="bg"/>
-<text x="100" y="38" font-size="13" class="t1 b" text-anchor="middle">web</text>
-<text x="100" y="58" font-size="13" class="t3" text-anchor="middle">cloud sandbox</text>
-<path d="M102.8 69.2L261.7 138.4" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M266.3 140.4L259.5 141L262.1 135Z" class="hda"/>
-<text x="270" y="38" font-size="13" class="t1 b" text-anchor="middle">cli</text>
-<text x="270" y="58" font-size="13" class="t3" text-anchor="middle">your folder</text>
-<path d="M270 71L270 133" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M270 138L266.7 132L273.3 132Z" class="hda"/>
-<text x="440" y="38" font-size="13" class="t1 b" text-anchor="middle">code</text>
-<text x="440" y="58" font-size="13" class="t3" text-anchor="middle">api · sdk · ci</text>
-<path d="M437.2 69.2L278.3 138.4" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M273.7 140.4L277.9 135L280.5 141Z" class="hda"/>
-<circle cx="270" cy="150" r="9" class="fa"/>
-<text x="270" y="182" font-size="13" class="t1 b" text-anchor="middle">one project</text>
-<text x="270" y="202" font-size="13" class="t3" text-anchor="middle">plan · memory · sessions</text>
+<rect x="0.5" y="0.5" width="939" height="409" rx="12" class="bg"/>
+<rect x="20" y="28" width="900" height="364" rx="12" class="ln" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="38" y="15" width="324" height="26" rx="6" class="na"/>
+<circle cx="53" cy="28" r="3.5" class="fa"/>
+<text x="65" y="32" font-size="11" class="ta b cap">ONE PROJECT · EVERY SURFACE · ANY MODEL</text>
+<text x="38" y="63" font-size="10.5" class="t3 b cap">THREE WAYS IN</text>
+<text x="294" y="63" font-size="10.5" class="t3 b cap">SHARED WORKSPACE</text>
+<text x="678" y="63" font-size="10.5" class="t3 b cap">RUNS ANYWHERE &amp; ANY MODEL</text>
+<rect x="38" y="76" width="212" height="72" rx="9" class="n"/>
+<text x="52" y="106" font-size="14.5" class="t1 b">Web App</text>
+<text x="52" y="126" font-size="11" class="t3 m">Browser UI · live previews</text>
+<path d="M252 112L272 112L272 201" class="lna" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="38" y="165" width="212" height="72" rx="9" class="n"/>
+<text x="52" y="195" font-size="14.5" class="t1 b">CLI / TUI</text>
+<text x="52" y="215" font-size="11" class="t3 m">predev · local repo</text>
+<rect x="38" y="254" width="212" height="72" rx="9" class="n"/>
+<text x="52" y="284" font-size="14.5" class="t1 b">API, SDKs &amp; MCP</text>
+<text x="52" y="304" font-size="11" class="t3 m">REST · predev-api · MCP</text>
+<path d="M252 290L272 290L272 201" class="lna" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M252 201L286 201" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M292 201L285 204.9L285 197.2Z" class="hda"/>
+<circle cx="272" cy="201" r="2.5" class="fa"/>
+<rect x="294" y="76" width="296" height="250" rx="10" class="na"/>
+<text x="310" y="102" font-size="15" class="ta b">One Shared Project</text>
+<path d="M310 114L574 114" class="rule" stroke-width="1"/>
+<rect x="308" y="126" width="268" height="54" rx="7" class="n"/>
+<text x="320" y="149" font-size="13.5" class="t1 b">Plan &amp; Roadmap</text>
+<text x="320" y="167" font-size="10.8" class="t3 m">architecture · sprints · task graph</text>
+<rect x="308" y="191" width="268" height="54" rx="7" class="n"/>
+<text x="320" y="214" font-size="13.5" class="t1 b">Native Memory</text>
+<text x="320" y="232" font-size="10.8" class="t3 m">project · team · personal recall</text>
+<rect x="308" y="256" width="268" height="54" rx="7" class="n"/>
+<text x="320" y="279" font-size="13.5" class="t1 b">Parallel Sessions</text>
+<text x="320" y="297" font-size="10.8" class="t3 m">isolated branches · browser proof</text>
+<path d="M592 133L670.5 133" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M676 133L669.5 136.6L669.5 129.4Z" class="hda"/>
+<text x="634" y="123" font-size="11" class="t3 m" text-anchor="middle">runs on</text>
+<rect x="678" y="76" width="224" height="114" rx="10" class="n"/>
+<text x="694" y="104" font-size="14.5" class="t1 b">Execution</text>
+<rect x="692" y="118" width="196" height="30" rx="6" class="soft"/>
+<text x="790" y="137" font-size="11.2" class="t1 b" text-anchor="middle">Cloud · laptop · Sovereign VPC</text>
+<text x="694" y="170" font-size="11.5" class="t3">Same harness, any environment</text>
+<path d="M592 269L670.5 269" class="lna" stroke-width="1.5" stroke-linejoin="round"/><path d="M676 269L669.5 272.6L669.5 265.4Z" class="hda"/>
+<text x="634" y="259" font-size="11" class="t3 m" text-anchor="middle">powered by</text>
+<rect x="678" y="212" width="224" height="114" rx="10" class="n"/>
+<text x="694" y="240" font-size="14.5" class="t1 b">Any Model</text>
+<rect x="692" y="254" width="196" height="30" rx="6" class="soft"/>
+<text x="790" y="273" font-size="11.2" class="t1 b" text-anchor="middle">Closed · open · BYO endpoints</text>
+<text x="694" y="306" font-size="11.5" class="t3">Switch per task or per phase</text>
+<rect x="38" y="342" width="864" height="34" rx="7" class="soft"/>
+<text x="470" y="363" font-size="11.5" class="t2" text-anchor="middle">Start in the terminal, inspect on the web, automate from code — same plan, memory, and sessions</text>
 </svg>
