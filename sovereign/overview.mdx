@@ -36,7 +36,7 @@ description: "Run the entire pre.dev stack — control plane, agent, web app, CL
 | **Model inference** | Hosted or [BYO models](/coding-agent/integrations/custom-models) | Internal or VPC-peered endpoints | Strictly local inference servers |
 | **External egress** | Standard cloud | **Zero runtime egress** (default) | **Zero install-time & runtime egress** |
 | **Identity & SSO** | Cloud SSO / OAuth | SAML 2.0 / OIDC or local auth | Local auth or internal IdP |
-| **Delivery & licensing** | Managed SaaS | Private registry + 35-day offline license | Signed offline `.tar.gz` + annual license |
+| **Delivery & licensing** | Managed SaaS | Zero-credential signed bundle (or Helm chart) + 35-day offline license | Signed offline `.tar.gz` + annual license |
 | **Confidential Compute** | — | Optional | **AWS Nitro / AMD SEV-SNP / Intel TDX** |
 
 ## Stack inside your perimeter
@@ -56,7 +56,7 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 
 | Tier | Pricing | Activation | Included |
 | --- | --- | --- | --- |
-| **Sovereign VPC** *(Self-Serve)* | **$5,000 / mo** (up to **20 seats**) + **$199 / extra seat / mo** | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) ([Team billing](/teams/billing)) | 35-day rolling Ed25519 offline license (`pdl_v1…`), private registry access, 1-line `install.sh` |
+| **Sovereign VPC** *(Self-Serve)* | **$5,000 / mo** (up to **20 seats**) + **$199 / extra seat / mo** | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) ([Team billing](/teams/billing)) | 35-day rolling Ed25519 offline license (`pdl_v1…`), zero-credential 1-line `install.sh` (license-authenticated bundle), Docker Compose & Kubernetes Helm chart |
 | **Sovereign Air-Gap & Enclaves** *(Enterprise)* | Custom annual contract | [Book a call](https://calendly.com/pre_dev/book-a-consultation) | Signed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX**, dedicated SLA |
 
 <Note>
@@ -67,7 +67,7 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 
 <CardGroup cols={3}>
   <Card title="Setup" icon="terminal" href="/sovereign/setup">
-    1-line VPC install, air-gapped bundles, model routing, and CLI/SDK onboarding.
+    Zero-credential VPC install, Kubernetes Helm chart, air-gapped bundles, model routing, and CLI/SDK onboarding.
   </Card>
   <Card title="Security" icon="key" href="/sovereign/security">
     Zero-egress, offline Ed25519 licensing, SSRF allowlists, encryption, SIEM, and enclaves.
