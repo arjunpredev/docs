@@ -156,7 +156,33 @@ NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem
 
 ## Connecting models
 
-Configure your cluster default model via environment variables, and optionally register additional team or project endpoints in the workspace **Models** tab.
+### Guided model setup
+
+Sovereign includes a guided model setup wizard across both the installer and the web UI so you can discover, verify, and wire up an inference endpoint without hand-editing `.env` files.
+
+<Steps>
+  <Step title="During installation (install.sh)">
+    Running `install.sh` interactively auto-detects local **Ollama**, **vLLM**, **LiteLLM**, and **LM Studio** servers, probes `/v1/models`, runs a live test completion, and automatically writes `PREDEV_SOVEREIGN_MODEL_URL`, `PREDEV_SOVEREIGN_MODEL_ID`, and `PREDEV_SOVEREIGN_ALLOWED_HOSTS` into `.env`.
+
+    For automated or non-interactive setups, pass the model flags directly:
+
+    ```bash
+    curl -fsSL https://api.pre.dev/sovereign/install.sh | sh -s -- \
+      --license ./predev.lic \
+      --model-url http://vllm.internal.yourcompany.com:8000/v1 \
+      --model-id Qwen/Qwen3-Coder-480B-A35B-Instruct \
+      --model-protocol openai \
+      --model-api-key sk-internal-gateway-token
+    ```
+  </Step>
+  <Step title="On first login (Web UI)">
+    If no cluster model is configured yet, the Sovereign web app automatically opens a **Connect Model** modal on first login to scan local or VPC endpoints, discover models, test a completion, and save the encrypted cluster default.
+  </Step>
+</Steps>
+
+### Environment variables
+
+You can also configure your cluster default model via environment variables, and optionally register additional team or project endpoints in the workspace **Models** tab.
 
 | Variable | Description | Example |
 | --- | --- | --- |
