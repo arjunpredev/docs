@@ -46,8 +46,9 @@ Offline licenses are verified strictly at startup and on reload — no external 
 
 | Tier | Cadence | How to renew |
 | --- | --- | --- |
-| **Sovereign VPC** | 35-day rolling offline license | Download the refreshed `predev.lic` (`pdl_v1…`) from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (or pull via your automated renewal job), replace the mounted file on disk or Kubernetes Secret, and restart the gateway container. |
-| **Sovereign Air-Gap & Enclave** | Annual offline license | Transfer the renewed `predev.lic` through your approved offline media workflow, replace the file at `PREDEV_LICENSE_PATH`, and reload the gateway container. |
+| **Sovereign VPC** *(20–50 seats)* | 35-day rolling offline license | Download the refreshed `predev.lic` (`pdl_v1…`) from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (or pull via your automated renewal job), replace the mounted file on disk or Kubernetes Secret, and restart the gateway container. |
+| **Sovereign Enterprise VPC** *(50+ seats)* | Contract-aligned offline license | Download the refreshed `predev.lic` from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) or receive your annual contract renewal, replace the mounted file or Kubernetes Secret, and restart the gateway container. |
+| **Air-Gap & Enclaves** | Annual offline license | Transfer the renewed `predev.lic` through your approved offline media workflow, replace the file at `PREDEV_LICENSE_PATH`, and reload the gateway container. |
 
 <Tip>
   Keep your monitoring pointed at `GET /sovereign/status` and alert when `license.expiresAt` is within 10 days (for VPC) or 30 days (for annual Air-Gap) so renewals happen with zero service interruption.
