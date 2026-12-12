@@ -2,43 +2,52 @@
 title: "Enterprise Sovereign Deployment"
 sidebarTitle: "Overview"
 seoTitle: "Sovereign AI Coding Agent: Private VPC & Air-Gapped Deployment"
-description: "Self-hosted AI coding agent in your private VPC or air-gapped network. Full control plane, BYO models, zero egress. Self-serve VPC from $5,000/mo."
+description: "Self-hosted AI coding agent in your private VPC or air-gapped network. Self-serve VPC from $5,000/mo ($54k/yr, up to 50 seats), Enterprise VPC (50+), or Air-Gap."
 ---
 
 **pre.dev Enterprise Sovereign Deployment** runs the entire pre.dev stack — control plane, agent, web app, [CLI](/cli/overview), [API](/api-reference/overview), [SDKs](/architect-agent/sdks/overview), databases, and model routing — inside your own VPC or air-gapped network. No source code, prompts, or telemetry ever leave your perimeter.
 
-<CardGroup cols={2}>
+<CardGroup cols={3}>
   <Card
     title="Sovereign VPC — $5,000/mo"
     icon="cloud"
     cta="Activate in Billing"
     href="https://pre.dev/enterprise/dashboard?sovereign=1"
   >
-    Self-serve add-on in your cloud VPC (20 seats included, +$199/extra seat). Instant Stripe checkout.
+    Self-serve in your VPC (20 seats included, +$199/extra seat/mo, capped at 50 seats). Annual prepay: $54,000/yr (~10% off).
   </Card>
   <Card
-    title="Sovereign Air-Gap & Enclaves"
-    icon="shield"
-    cta="Book a call"
-    href="https://calendly.com/pre_dev/book-a-consultation"
+    title="Sovereign Enterprise VPC"
+    icon="building"
+    cta="Contact sales"
+    href="https://calendly.com/pre_dev/pre-dev-for-enterprise"
   >
-    Disconnected offline bundle, annual license, and Confidential Compute enclaves. Custom annual contract.
+    For 50+ seats. Annual contracts, volume pricing, SLA, SSO/SCIM, and security-review support.
+  </Card>
+  <Card
+    title="Air-Gap & Enclaves"
+    icon="shield"
+    cta="Contact sales"
+    href="https://calendly.com/pre_dev/pre-dev-for-enterprise"
+  >
+    Disconnected offline bundle, annual license, and Confidential Compute enclaves. Contact sales.
   </Card>
 </CardGroup>
 
 ## Deployment models
 
-| Capability | Enterprise Cloud ([Teams](/teams/overview)) | Sovereign VPC | Sovereign Air-Gap & Enclave |
-| --- | --- | --- | --- |
-| **Control plane & agent brain** | pre.dev Cloud | Your private VPC | Your air-gapped network or enclave |
-| **Code & sandboxes** | pre.dev Cloud (isolated) | Your VPC / cluster | Your disconnected cluster / enclave |
-| **Prompts, sessions & memory** | pre.dev Cloud | Your MongoDB & Redis | Your air-gapped MongoDB & Redis |
-| **Object & artifact storage** | pre.dev Cloud | Your S3, MinIO, or GCS | Your internal S3 / MinIO |
-| **Model inference** | Hosted or [BYO models](/coding-agent/integrations/custom-models) | Internal or VPC-peered endpoints | Strictly local inference servers |
-| **External egress** | Standard cloud | **Zero runtime egress** (default) | **Zero install-time & runtime egress** |
-| **Identity & SSO** | Cloud SSO / OAuth | SAML 2.0 / OIDC or local auth | Local auth or internal IdP |
-| **Delivery & licensing** | Managed SaaS | Zero-credential signed bundle (or Helm chart) + 35-day offline license | Signed offline `.tar.gz` + annual license |
-| **Confidential Compute** | — | Optional | **AWS Nitro / AMD SEV-SNP / Intel TDX** |
+| Capability | Enterprise Cloud ([Teams](/teams/overview)) | Sovereign VPC (20–50 seats) | Sovereign Enterprise VPC (50+ seats) | Air-Gap & Enclaves |
+| --- | --- | --- | --- | --- |
+| **Control plane & agent brain** | pre.dev Cloud | Your private VPC | Your private VPC | Your air-gapped network or enclave |
+| **Code & sandboxes** | pre.dev Cloud (isolated) | Your VPC / cluster | Your VPC / cluster | Your disconnected cluster / enclave |
+| **Prompts, sessions & memory** | pre.dev Cloud | Your MongoDB & Redis | Your MongoDB & Redis | Your air-gapped MongoDB & Redis |
+| **Object & artifact storage** | pre.dev Cloud | Your S3, MinIO, or GCS | Your S3, MinIO, or GCS | Your internal S3 / MinIO |
+| **Model inference** | Hosted or [BYO models](/coding-agent/integrations/custom-models) | Internal or VPC-peered endpoints | Internal or VPC-peered endpoints | Strictly local inference servers |
+| **External egress** | Standard cloud | **Zero runtime egress** (default) | **Zero runtime egress** (default) | **Zero install-time & runtime egress** |
+| **Identity & SSO** | Cloud SSO / OAuth | Local auth or OIDC | **Enterprise SSO & SCIM** | Local auth or internal IdP |
+| **Delivery & licensing** | Managed SaaS | Zero-credential signed bundle (or Helm chart) + 35-day offline license | Zero-credential signed bundle / Helm chart + annual contract | Signed offline `.tar.gz` + annual license |
+| **SLA & security review** | Standard | Standard | **Dedicated SLA & security-review support** | **Dedicated SLA & security-review support** |
+| **Confidential Compute** | — | Optional | Optional | **AWS Nitro / AMD SEV-SNP / Intel TDX** |
 
 ## Stack inside your perimeter
 
@@ -60,8 +69,9 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 
 | Tier | Pricing | Activation | Included |
 | --- | --- | --- | --- |
-| **Sovereign VPC** *(Self-Serve)* | **$5,000 / mo** (up to **20 seats**) + **$199 / extra seat / mo** | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) ([Team billing](/teams/billing)) | 35-day rolling Ed25519 offline license (`pdl_v1…`), zero-credential 1-line `install.sh` (license-authenticated bundle), Docker Compose & Kubernetes Helm chart |
-| **Sovereign Air-Gap & Enclaves** *(Enterprise)* | Custom annual contract | [Book a call](https://calendly.com/pre_dev/book-a-consultation) | Signed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX**, dedicated SLA |
+| **Sovereign VPC** *(Self-Serve · 20–50 seats)* | **$5,000/mo** (20 seats included) + **$199/extra seat/mo**, capped at **50 seats**; annual prepay **$54,000/yr** (~10% off, $4,500/mo billed annually; +$179/extra seat/mo billed annually) | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) ([Team billing](/teams/billing)) | 35-day rolling Ed25519 offline license (`pdl_v1…`), zero-credential 1-line `install.sh`, Docker Compose & Kubernetes Helm chart |
+| **Sovereign Enterprise VPC** *(Contact Sales · 50+ seats)* | Custom annual contract | [Contact sales](https://calendly.com/pre_dev/pre-dev-for-enterprise) | Everything in Sovereign VPC, **50+ seats**, **annual contracts**, **volume pricing**, **SLA**, **SSO/SCIM**, and **security-review support** |
+| **Air-Gap & Enclaves** *(Contact Sales)* | Custom annual contract | [Contact sales](https://calendly.com/pre_dev/pre-dev-for-enterprise) | Everything in Sovereign Enterprise VPC, signed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX**, dedicated SLA |
 
 <Note>
   Model inference runs directly on your own endpoints — **Sovereign deployments consume zero pre.dev model credits**.
@@ -82,9 +92,9 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 </CardGroup>
 
 <CallToAction
-  title="Need True Air-Gap or Confidential Compute enclaves?"
-  cta="Book a call"
-  href="https://calendly.com/pre_dev/book-a-consultation"
+  title="Need 50+ seats, Enterprise VPC, or Air-Gap & Enclaves?"
+  cta="Contact sales"
+  href="https://calendly.com/pre_dev/pre-dev-for-enterprise"
 >
-  Talk with our engineering team about signed offline `.tar.gz` bundles, annual licenses, and hardware-attested enclaves.
+  Talk with our team about annual contracts, volume pricing, SLAs, SSO/SCIM, security reviews, signed offline `.tar.gz` bundles, and hardware-attested enclaves.
 </CallToAction>
