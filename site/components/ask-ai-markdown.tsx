@@ -3,6 +3,7 @@
 // pipeline and the code highlighter stay out of every page's first load.
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
+import { DocsTable } from './mdx';
 import type { Root } from 'hast';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import { useMemo, type ComponentProps } from 'react';
@@ -32,7 +33,7 @@ export default function Markdown({ text }: { text: string }) {
       Fragment,
       jsx,
       jsxs,
-      components: { ...defaultMdxComponents, a: A, pre: Pre, img: undefined },
+      components: { ...defaultMdxComponents, table: DocsTable, a: A, pre: Pre, img: undefined },
     });
   }, [text]);
   return <div className="ask-ai-answer prose prose-sm max-w-none text-sm [&_p]:my-2">{node}</div>;

@@ -3,6 +3,11 @@
 @import 'fumadocs-ui/css/preset.css';
 @import 'fumadocs-openapi/css/preset.css';
 
+@theme inline {
+  --font-sans: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
 /* MDX content in the repo root uses Tailwind classes (e.g. light/dark diagram pairs) */
 @source '../../**/*.mdx';
 @source not '../../node_modules';
@@ -90,10 +95,157 @@ body { background: #000; color: #e8e6e1; font-size: 15px; letter-spacing: -0.005
 .prose :where(h2) { margin-top: 2.75em; }
 .prose a { text-decoration-color: #8b8b87; text-underline-offset: 3px; }
 .prose a:hover { text-decoration-color: #e8e6e1; }
-.prose table { font-size: 0.85em; }
-.prose :where(th) { font-weight: 500; color: #8b8b87; text-transform: lowercase; }
-.prose code:not(pre code) { background: transparent; border: 0; padding: 0; color: #e8e6e1; }
-.prose code:not(pre code)::before, .prose code:not(pre code)::after { content: '`'; color: #8b8b87; }
+.docs-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a28 #000000;
+}
+.prose table { font-size: 0.85em; width: 100%; }
+.prose :where(th) { font-weight: 500; color: #8b8b87; text-transform: lowercase; vertical-align: top; }
+.prose :where(td) { vertical-align: top; overflow-wrap: break-word; }
+
+/* Inline code: JetBrains Mono with a subtle hairline box and zero literal backticks */
+.prose code:not(pre code) {
+  font-family: inherit;
+  background: #0b0b0a;
+  border: 1px solid #2a2a28;
+  padding: 0.1em 0.35em;
+  font-size: 0.875em;
+  color: #e8e6e1;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.prose code::before,
+.prose code::after {
+  content: none !important;
+}
+
+/* Slash-command tables (Command | Does | Web | CLI) */
+.prose table[data-table-kind='slash-commands'] th:first-child,
+.prose table[data-table-kind='slash-commands'] td:first-child {
+  white-space: nowrap;
+}
+.prose table[data-table-kind='slash-commands'] th:nth-child(3),
+.prose table[data-table-kind='slash-commands'] td:nth-child(3),
+.prose table[data-table-kind='slash-commands'] th:nth-child(4),
+.prose table[data-table-kind='slash-commands'] td:nth-child(4) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+  color: #8b8b87;
+}
+
+@media (max-width: 639px) {
+  /* Slash-command tables on phones: two-line stacked rows (command + "web · cli", then full-width description) */
+  .docs-table-wrap[data-table-kind='slash-commands'] {
+    overflow-x: visible;
+  }
+  .prose table[data-table-kind='slash-commands'] {
+    display: block;
+    border: 0;
+    border-top: 1px solid var(--color-fd-border);
+    background: transparent;
+    font-size: 0.875rem;
+  }
+  .prose table[data-table-kind='slash-commands'] thead {
+    display: none;
+  }
+  .prose table[data-table-kind='slash-commands'] tbody {
+    display: block;
+  }
+  .prose table[data-table-kind='slash-commands'] tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'cmd web cli'
+      'desc desc desc';
+    align-items: baseline;
+    row-gap: 0.35rem;
+    column-gap: 0.4rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-fd-border);
+  }
+  .prose table[data-table-kind='slash-commands'] td {
+    display: block;
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent;
+    text-align: left;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(1) {
+    grid-area: cmd;
+    white-space: normal;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(1) code {
+    white-space: normal;
+    word-break: break-word;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(2) {
+    grid-area: desc;
+    color: #c9c7c2;
+    line-height: 1.55;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(3),
+  .prose table[data-table-kind='slash-commands'] td:nth-child(4) {
+    width: auto;
+    font-size: 0;
+    line-height: 1.2;
+    color: #8b8b87;
+    white-space: nowrap;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(3) {
+    grid-area: web;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(4) {
+    grid-area: cli;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(3):empty,
+  .prose table[data-table-kind='slash-commands'] td:nth-child(4):empty {
+    display: none;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(3):not(:empty)::after {
+    content: 'web';
+    font-size: 0.75rem;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(4):not(:empty)::after {
+    content: 'cli';
+    font-size: 0.75rem;
+  }
+  .prose table[data-table-kind='slash-commands'] td:nth-child(3):not(:empty) + td:nth-child(4):not(:empty)::before {
+    content: '·';
+    margin-right: 0.4rem;
+    font-size: 0.75rem;
+  }
+
+  /* All other docs tables on phones: readable column minimums inside horizontal scroll container */
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='2'] {
+    min-width: 22rem;
+  }
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='2'] th:first-child,
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='2'] td:first-child {
+    min-width: 8.5rem;
+  }
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='2'] th:nth-child(2),
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='2'] td:nth-child(2) {
+    min-width: 13rem;
+  }
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='3'] {
+    min-width: 34rem;
+  }
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='4'] {
+    min-width: 42rem;
+  }
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='5'],
+  .prose table:not([data-table-kind='slash-commands'])[data-cols='6'] {
+    min-width: 52rem;
+  }
+  .prose table:not([data-table-kind='slash-commands']) th,
+  .prose table:not([data-table-kind='slash-commands']) td {
+    min-width: 7rem;
+  }
+}
 
 /* sidebar: plain text list, the current page in reverse like the landing nav */
 #nd-sidebar a[data-active='true'], #nd-sidebar a[aria-current='page'] { background: #e8e6e1 !important; color: #000 !important; }

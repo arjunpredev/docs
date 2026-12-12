@@ -6,7 +6,7 @@ import { Analytics } from '@/components/analytics';
 import { docsJson, siteUrl } from '@/lib/docs-config';
 import './global.css';
 
-const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'] });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -46,7 +46,7 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const posthog = docsJson.integrations?.posthog;
   return (
-    <html lang="en" className={mono.className} suppressHydrationWarning>
+    <html lang="en" className={`${mono.className} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main-content"
