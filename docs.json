@@ -451,6 +451,7 @@
             "pages": [
               "coding-agent/integrations/overview",
               "coding-agent/integrations/custom-models",
+              "coding-agent/integrations/run-on-your-own-model",
               "coding-agent/integrations/skills",
               "coding-agent/integrations/mcp-servers",
               "coding-agent/integrations/env-vars"

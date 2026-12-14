@@ -1,0 +1,121 @@
+---
+title: "Run the agent on your own model"
+sidebarTitle: "Use your own model"
+seoTitle: "Run a Coding Agent on Your Own Model: vLLM, Ollama"
+description: "Step by step: point the pre.dev Coding Agent at a model you host, with Ollama or LM Studio on your laptop, a vLLM server, or any OpenAI- or Anthropic-compatible endpoint."
+---
+
+The pre.dev [harness](https://pre.dev/harness) is not tied to one model. This guide shows how to run it on a model you host. For every field, limit and API call, see the [custom models reference](/coding-agent/integrations/custom-models).
+
+## Before you start
+
+| You need | Why |
+| --- | --- |
+| An endpoint that speaks the OpenAI (`/v1/chat/completions`) or Anthropic (`/v1/messages`) protocol | These are the two protocols the agent can call |
+| A model served with tool calling turned on | The agent reads files, edits code and runs commands through tool calls |
+| The model ID your server expects | It is sent to your server unchanged |
+
+Requests to your own endpoint cost 0 pre.dev model credits. If the endpoint is down or rejects the request, you see the error. The agent does not fall back to a hosted model.
+
+## Pick where the model runs
+
+| Where the model is | Use | Section |
+| --- | --- | --- |
+| On your own machine (Ollama, LM Studio, local vLLM) | The CLI, with a local endpoint | [A model on your machine](#a-model-on-your-machine) |
+| On a server with a public HTTPS address | The web app or the CLI, with an account endpoint | [A model on a server](#a-model-on-a-server) |
+| Inside a private network with no public address | Sovereign | [A model inside a private network](#a-model-inside-a-private-network) |
+
+## A model on your machine
+
+Local endpoints are saved on your device and called from your device. Nothing about them is stored in your pre.dev account.
+
+<Steps>
+  <Step title="Start the model">
+    With Ollama, pull a model and leave Ollama running. It serves an OpenAI-compatible API at `http://localhost:11434/v1`.
+
+    ```bash
+    ollama pull qwen3:32b
+    ```
+
+    LM Studio and a local vLLM server work the same way. Use the address and model ID they show you.
+  </Step>
+  <Step title="Add it in the CLI">
+    Start `predev` in your project folder, then:
+
+    ```text
+    /model add local-qwen --url http://localhost:11434/v1 --model qwen3:32b
+    ```
+
+    A loopback address is stored in `~/.predev/models.json` on your machine.
+  </Step>
+  <Step title="Test it, then use it">
+    ```text
+    /model test local-qwen
+    /model use local-qwen
+    ```
+
+    `/model use default` switches back to the hosted default.
+  </Step>
+</Steps>
+
+## A model on a server
+
+Use this when your model runs on a server that the pre.dev cloud can reach. The address must be a public `https://` URL.
+
+<Steps>
+  <Step title="Serve the model with tool calling on">
+    With vLLM, tool calling is off unless you turn it on. Pick the parser that matches your model; the [vLLM tool calling guide](https://docs.vllm.ai/en/latest/features/tool_calling.html) lists them.
+
+    ```bash
+    vllm serve Qwen/Qwen2.5-Coder-32B-Instruct \
+      --enable-auto-tool-choice \
+      --tool-call-parser hermes \
+      --api-key "$VLLM_API_KEY"
+    ```
+
+    Put the server behind HTTPS before you go on.
+  </Step>
+  <Step title="Add the endpoint">
+    In the web app, open [Integrations → Models](https://pre.dev/projects/integrations?tab=models), click **Add model**, and enter the name, protocol, base URL (for example `https://llm.example.com/v1`), model ID and API key. The key is encrypted before it is stored.
+
+    Or from the CLI, with the key in an environment variable:
+
+    ```text
+    /model add corp-qwen --url https://llm.example.com/v1 --model Qwen/Qwen2.5-Coder-32B-Instruct --key-env VLLM_API_KEY
+    ```
+
+    The CLI refuses a raw key on the command line.
+  </Step>
+  <Step title="Test it">
+    Click **Test** on the saved card, or run `/model test corp-qwen`. The test reports whether the endpoint answered, how long it took, and which models it lists.
+  </Step>
+  <Step title="Choose it">
+    In chat, open the model picker and select your endpoint under **Custom Endpoints**. In the CLI, run `/model use corp-qwen`.
+  </Step>
+</Steps>
+
+To use one endpoint for a single project only, add it under **Project setup → Models** inside that project. A project endpoint overrides an account endpoint with the same slug.
+
+## A model inside a private network
+
+A cloud-routed endpoint has to be reachable from the public internet. If your model server has no public address, and should not have one, run the whole stack next to it with [Sovereign](/sovereign/overview): the web app, the agent and your model all stay inside your VPC or air-gapped network.
+
+## If the test fails
+
+| What you see | Check |
+| --- | --- |
+| The endpoint cannot be reached | The URL is public `https://` for an account endpoint, or the local server is running for a local one |
+| Authentication is rejected | The API key, or the name of the environment variable passed with `--key-env` |
+| The model is not found | The model ID matches what your server lists at `/models` |
+| The agent answers but never edits files | Tool calling is on for this model and the parser matches it |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Custom models reference" icon="book" href="/coding-agent/integrations/custom-models">
+    Every field, limit, CLI command and API call.
+  </Card>
+  <Card title="Sovereign" icon="shield" href="/sovereign/overview">
+    The full stack inside your own network.
+  </Card>
+</CardGroup>
