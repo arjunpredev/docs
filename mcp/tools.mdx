@@ -194,7 +194,7 @@ The text content is the plan as Markdown, written for a coding agent to read bef
 | `out_of_scope` | Set outside the project's scope; listed, not counted |
 | `removed` | Taken out because the owner asked; listed, not counted |
 
-An organization key reads its organization's projects; any other key reads only its own. Another account's ID returns an error result (`isError: true`), the same as an ID that does not exist. Retrieval does not use credits.
+A key created in a team reads the team's projects; a personal key reads only your own. Another account's ID returns an error result (`isError: true`), the same as an ID that does not exist. Retrieval does not use credits.
 
 ## browser_agent
 
@@ -342,7 +342,7 @@ Without `project`, the entry goes to your memory for all your projects; signed i
 
 `id` is required: an entry id from `memory_list` or `memory_search`, with or without its brackets. The entry is archived, not deleted, so the user can restore it from **Archived** on the Memory page.
 
-Memory belongs to one person, so the memory tools act as whoever signed in or owns the key. A key shared by a whole team gets an error result that says so. Refusals, such as a secret or an unknown project, return `isError: true` with the reason in text. See [Memory](/coding-agent/memory) for what each kind of memory is and who can see it.
+Memory belongs to one person, so the memory tools act as whoever signed in or owns the key. Refusals, such as a secret or an unknown project, return `isError: true` with the reason in text. See [Memory](/coding-agent/memory) for what each kind of memory is and who can see it.
 
 ## Notifications and errors
 

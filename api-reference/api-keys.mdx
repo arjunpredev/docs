@@ -1,0 +1,106 @@
+---
+title: "Managing API keys"
+sidebarTitle: "API keys"
+seoTitle: "Manage pre.dev API keys: create, regenerate, revoke"
+description: "Create a pre.dev API key and copy it once, rotate it without downtime, revoke it, and manage keys in a team."
+---
+
+A pre.dev API key (`pdk_…`) lets your code, scripts, CI, MCP clients, and the CLI call pre.dev. [Authentication](/api-reference/authentication) covers how to send it.
+
+## Create a key
+
+<Steps>
+  <Step title="Open Integrations for the right account">
+    Pick your personal account or a team in the account switcher, then open **Integrations → Built-in**. For your personal account that is [pre.dev/projects/integrations](https://pre.dev/projects/integrations?tab=built-in). A key works only in the account you create it in.
+  </Step>
+  <Step title="Create the key">
+    In the **pre.dev API keys** card, choose **Create key**, give it a name such as "CI deploys", and choose **Create**.
+  </Step>
+  <Step title="Copy it now">
+    Copy the key into your secret store, then choose **Done**. The key is shown once. pre.dev keeps only a hash of it and can never show it again.
+  </Step>
+</Steps>
+
+**API keys** in the profile menu opens the same card.
+
+Signing in from the CLI or an MCP client also creates a key. `predev login` in the [CLI](/cli/commands) and `npx -y @predotdev/mcp setup` for the [MCP server](/architect-agent/mcp-setup) give that computer a key of its own and save it there, so there is nothing to copy.
+
+Use one key per app, server, or pipeline. Then you can rotate or revoke one without touching the others.
+
+## What the list shows
+
+The card lists every key in the account, never in full:
+
+- Its name.
+- Its first characters and last four, such as `pdk_Ab12…wxyz`: enough to recognize it, not enough to use it.
+- Where it came from: **Created here**, **CLI sign-in**, or **MCP sign-in**.
+- When it was created, and when it was last used.
+- In a team, the owner's email on other members' keys.
+
+## Lost a key
+
+pre.dev cannot show a key again. [Rotate it](#rotate-a-key) to get a new secret under the same name, or create a new key. Then update everything that used the old one.
+
+## Rotate a key
+
+Rotating, or regenerating, gives a key a new secret. Choose **Rotate** on the key, then pick when the old secret stops:
+
+| Old secret stops | Pick it when |
+| --- | --- |
+| Right away | Nothing should use the old secret any more |
+| In 15 minutes | You can update everything that uses the key in a few minutes |
+| In 1 hour | Deploys or several services need time to pick up the new secret |
+
+The new secret is shown once. The key keeps its name and its place in the list. Until the time you picked, both secrets work, and the row says **Previous secret works until** that time. To switch without downtime, put the new secret in your secret store, deploy, and confirm a request succeeds before the old secret stops.
+
+In the CLI, `predev keys rotate` rotates the key this computer signs in with and saves the new secret here. Add `--overlap <minutes>` (0 to 60) to keep the old secret working, and `--show` to print the new key once. Rotate a key you set as `PREDEV_API_KEY` on the web, then update the variable.
+
+## Revoke a key
+
+Choose **Revoke**, then **Yes, revoke**. The key stops working right away, and calls that send it get `401`.
+
+In the CLI, `predev keys revoke` and `predev logout` revoke the key this computer signs in with and sign it out.
+
+## Keys in a team
+
+A key you create in a team acts as you inside that team, and its calls use the team's credits. It stops working if you leave the team. There is no shared team key: each member uses keys of their own.
+
+- **Every member sees every key.** Your keys come first, then **Other members' keys**, each with its owner's email.
+- **Any member can rotate or revoke any key.** Only the key's owner or a team admin can rename it.
+- **Rotating a teammate's key makes it yours.** The button reads **Rotate and take over**, and a line before you confirm says what happens, for example "The new key will be yours; sam@example.com's copy stops in 15 minutes." The key keeps its name. Its new secret is shown once, to you, and acts as you. The old secret keeps acting as the previous owner until the time you picked, then stops.
+- **The owner gets an email.** When a teammate rotates or revokes your key, pre.dev emails you who did it, which key, and when your copy stops.
+
+A team admin may still see a **Shared team key** in the list. It no longer works. Revoke it to clear it.
+
+### Keys for shared automations
+
+A key that the whole team relies on, such as one in a Zapier zap, a CI pipeline, or a shared server, still belongs to one member. When that member leaves the team, their keys are deleted and stop working. To keep the automation running:
+
+- Before they leave, a teammate chooses **Rotate and take over** on each key the automation uses and puts the new secret in the automation.
+- Or create those keys while signed in to a shared team login that no single person owns.
+
+## Keys pre.dev uses for your projects
+
+The **AI** card at the top of **Integrations → Built-in** lists the keys pre.dev puts in your projects. pre.dev adds them to your sandboxes and published apps for you, as `PREDEV_API_KEY` and the variables in [built into every app](/coding-agent/built-in), so you never copy them. The card shows each one as its first characters and last four, with when it was last used, never in full.
+
+| Key | Starts with | Reaches |
+| --- | --- | --- |
+| Default key | `pdk_` | Everything an API key can call. pre.dev uses it for your projects' sandboxes, apps, and agents |
+| AI Gateway key | `pdk_gw_` | AI Gateway inference only |
+| Managed Sandboxes key | `pdk_sbx_` | Managed Sandboxes only |
+| Managed Storage key | `pdk_stg_` | Managed Storage only |
+
+- **Rotate.** Choose **Rotate**, then **Yes, rotate**. The old key keeps working for 15 more minutes, so running sandboxes pick up the new one.
+- **The new value.** Rotating the default key never shows its new value. Rotating the AI Gateway, Managed Sandboxes, or Managed Storage key shows the new value once, to paste into a self-hosted [Sovereign](/sovereign/overview) install.
+- **In a team,** admins see and rotate the team's AI Gateway, Managed Sandboxes, and Managed Storage keys, which the team's projects use. Other members see keys of their own.
+- A copy of one of these keys you already have keeps working until that key is rotated.
+
+For your own code and scripts, [create a key](#create-a-key) instead.
+
+## pre.dev's own pages use your sign-in
+
+The playground, Browser Agents, and **Models & prices** on Integrations call pre.dev with your sign-in, so you never paste a key into them. Their code samples show `pdk_YOUR_API_KEY` where your key goes. The playground and Browser Agents also offer **Create API key**, which creates a key and shows it once.
+
+## What is not a key
+
+An account ID, a team ID, or a user ID is not an API key. Use a `pdk_` key you created.

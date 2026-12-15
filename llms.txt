@@ -20,11 +20,11 @@
 - [Coding Agent quickstart](https://docs.pre.dev/coding-agent/quickstart.md): Create a project, make a change, and review the result.
 - [Start a project](https://docs.pre.dev/coding-agent/projects/creating-a-project.md): From a prompt, a GitHub repository, or a local folder; GitHub accounts.
 - [How pre.dev works](https://docs.pre.dev/coding-agent/how-it-works.md): Plan, effort, task graph, graph memory, proof before done, local or cloud.
-- [Projects, sessions and sandboxes](https://docs.pre.dev/coding-agent/building/sessions-and-parallel-agents.md): Sessions, sandbox lifecycle, merge, promote, archive.
+- [Projects, sessions and sandboxes](https://docs.pre.dev/coding-agent/building/sessions-and-parallel-agents.md): Sessions, sandboxes, merge, promote, archive.
 - [Modes, sprints and effort](https://docs.pre.dev/coding-agent/building/build-modes.md): Auto/plan mode, sprints, effort, models, /goal, /loop, /schedule.
 - [Memory](https://docs.pre.dev/coding-agent/memory.md): Saved memory and project graph: recall, auto-learning, tools, import.
 - [Verification](https://docs.pre.dev/coding-agent/building/acceptance-criteria.md): Judge, QA, Verify card, and continuous checks.
-- [Plan and roadmap](https://docs.pre.dev/coding-agent/building/progress-tracking.md): Plan tabs, feature statuses, Build next, Autopilot, Linear/Jira sync.
+- [Plan and roadmap](https://docs.pre.dev/coding-agent/building/progress-tracking.md): Plan tabs, statuses, Build next, Autopilot, Linear/Jira sync.
 - [The project dashboard](https://docs.pre.dev/coding-agent/project-dashboard.md): A project on the web: chat, plan, code, preview, and settings.
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
@@ -36,7 +36,7 @@
 - [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Account keys, project variables, import, and /env.
 - [Built into every app](https://docs.pre.dev/coding-agent/built-in.md): AI, Stripe payments, and sign-in wired into apps built on pre.dev.
 - [Payments](https://docs.pre.dev/payments/overview.md): Built-in Stripe payments, webhooks relayed to your app, and going live.
-- [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, credit usage, AI Gateway pricing, limits, and plan features.
+- [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, credit usage, AI Gateway pricing, limits.
 - [Slash commands](https://docs.pre.dev/coding-agent/slash-commands.md): Every slash command and whether it works on the web, in the CLI, or both.
 - [Changelog](https://docs.pre.dev/changelog.md): Releases, newest first.
 
@@ -54,12 +54,13 @@
 ## API
 
 - [API overview](https://docs.pre.dev/api-reference/overview.md): Base URLs, the key, and every REST endpoint.
-- [Authentication](https://docs.pre.dev/api-reference/authentication.md): Where the API key is, how to send it, and which accounts each interface accepts.
+- [Authentication](https://docs.pre.dev/api-reference/authentication.md): How to send the key, and which accounts each interface accepts.
+- [Managing API keys](https://docs.pre.dev/api-reference/api-keys.md): Create (shown once), rotate, revoke, team keys.
 - [API quickstart](https://docs.pre.dev/api-reference/quickstart.md): Create a project, stream events and build, in curl, TypeScript and Python.
 - [SDK overview](https://docs.pre.dev/architect-agent/sdks/overview.md): The TypeScript and Python SDKs.
-- [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): Add pre.dev tools and Chrome to local coding agents, or use the hosted server.
+- [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): pre.dev tools and Chrome in local coding agents, or the hosted server.
 - [MCP tool reference](https://docs.pre.dev/mcp/tools.md): Twenty primary tools (coding agent, specs, browser tasks, memory), inputs, results, aliases.
-- [Errors and retries](https://docs.pre.dev/api-reference/errors.md): HTTP failures, browser outcomes, AI Gateway errors, stream errors, safe retries.
+- [Errors and retries](https://docs.pre.dev/api-reference/errors.md): HTTP, browser, AI Gateway and stream errors; safe retries.
 - [Agent API](https://docs.pre.dev/agent-api/overview.md): Drive the coding agent over REST.
 - [Create a project via API](https://docs.pre.dev/agent-api/create-project.md): POST /agent/projects.
 - [Send a message](https://docs.pre.dev/agent-api/send-message.md): Start a turn with optional per-request mode/model.
@@ -74,10 +75,10 @@
 - [Outbound webhooks](https://docs.pre.dev/agent-api/webhooks.md): Register webhooks, HMAC verification, events, 3x retry.
 - [Specs API](https://docs.pre.dev/architect-agent/overview.md): Fast and Deep specs, and a quickstart: submit, poll, read the result.
 - [Spec inputs and outputs](https://docs.pre.dev/architect-agent/inputs-and-outputs.md): Context and files in; specs, graphs, and doc archives out.
-- [Generate a Fast Spec](https://docs.pre.dev/architect-agent/api/fast-spec.md): POST /fast-spec: architecture, milestones, user stories, and acceptance criteria.
+- [Generate a Fast Spec](https://docs.pre.dev/architect-agent/api/fast-spec.md): POST /fast-spec: architecture, milestones, stories, acceptance criteria.
 - [Generate a Deep Spec](https://docs.pre.dev/architect-agent/api/deep-spec.md): POST /deep-spec: a detailed specification with subtasks.
 - [Get specification status](https://docs.pre.dev/architect-agent/api/spec-status.md): Progress, failures, or the finished specification.
-- [Get a project's plan](https://docs.pre.dev/architect-agent/api/get-plan.md): GET /get-plan: what is built, what works, what is left, and where it lives in the code.
+- [Get a project's plan](https://docs.pre.dev/architect-agent/api/get-plan.md): GET /get-plan: what is built, what works, what is left, and where.
 - [List specifications](https://docs.pre.dev/architect-agent/api/list-specs.md): Specification summaries with filters and pagination.
 - [Search specifications](https://docs.pre.dev/architect-agent/api/find-specs.md): Search specification inputs.
 - [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Browser workflows and structured extraction via REST, SDKs, or MCP.

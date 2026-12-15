@@ -8,6 +8,17 @@ What's new in pre.dev — the agent, CLI, web app, API, and SDKs. Subscribe via
 the [GitHub releases page](https://github.com/predotdev/predev-api/releases)
 to get notified on every SDK bump.
 
+## 2026-12-15
+
+### API keys are shown once, and any teammate can rotate them
+
+- **A key is shown once.** A pre.dev API key is shown in full only when you create or rotate it; pre.dev keeps a hash. The list on **Integrations → Built-in** shows each key's name, its first characters and last four, when it was created, and when it was last used. Lost a key? Rotate it or create a new one. See [managing API keys](/api-reference/api-keys).
+- **Rotate without downtime.** Rotating gives a key a new secret, shown once, and you pick when the old one stops: right away, in 15 minutes, or in 1 hour. Revoking stops a key at once.
+- **Keys in a team.** Every member sees every key in the team, with its owner's email, and any member can rotate or revoke any of them. Rotating a teammate's key makes it yours: it keeps its name, the new secret acts as you, their copy stops at the time you picked, and they get an email. Only the owner or a team admin can rename a key. See [keys in a team](/api-reference/api-keys#keys-in-a-team).
+- **Keys pre.dev uses for your projects.** The default key and the AI Gateway, Managed Sandboxes, and Managed Storage keys on the **AI** card show only their last four. pre.dev puts them in your sandboxes and published apps for you, and copies you already have keep working until the key is rotated. Rotating a scoped key shows its new value once, for a self-hosted Sovereign install. For your own code, create a key. See [keys pre.dev uses for your projects](/api-reference/api-keys#keys-pre-dev-uses-for-your-projects).
+- **pre.dev's own pages use your sign-in.** The playground, Browser Agents, and **Models & prices** no longer need a key. Their code samples show `pdk_YOUR_API_KEY`, and **API keys** in the profile menu opens Integrations.
+- **API.** `GET /api/workspace-key` returns a key's prefix, last four, and dates, never its value. `POST /api/workspace-key/rotate` returns a rotated AI Gateway, Managed Sandboxes, or Managed Storage key once, and never returns the default key.
+
 ## 2026-12-10
 
 ### Bring your own model endpoints

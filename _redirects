@@ -68,7 +68,7 @@
 /architect-agent/api/get-vetted-proposal /architect-agent/overview 301!
 /ai-gateway /ai-gateway/overview 301!
 /cli /cli/overview 301!
-/ai-gateway/api-key /api-reference/authentication 301!
+/ai-gateway/api-key /api-reference/api-keys 301!
 /ai-gateway/api/errors /api-reference/errors 301!
 /ai-gateway/pricing /coding-agent/plans-and-credits 301!
 /ai-gateway/from-a-predev-app /coding-agent/built-in 301!

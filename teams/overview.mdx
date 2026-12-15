@@ -31,12 +31,12 @@ To bring an existing project in, its owner moves it from Personal to the team. I
 
 | Role | Can do |
 | --- | --- |
-| **Member** | Open and work on every project in the team, invite people, and add connections, keys, skills, and MCP servers |
-| **Admin** | Everything a member can, plus: change roles, remove members, change auto-recharge, edit team memory and its policy, see and rotate the team API key, and delete the team |
+| **Member** | Open and work on every project in the team, invite people, add connections, keys, skills, and MCP servers, and create, rotate, or revoke the team's API keys |
+| **Admin** | Everything a member can, plus: change roles, remove members, change auto-recharge, edit team memory and its policy, rename any member's API key, rotate the keys pre.dev uses for the team's projects, and delete the team |
 
 - **Seats are unlimited.** Any member can invite someone by email, including someone who has no pre.dev account yet. They join as a member.
 - A team always keeps at least one admin: the last admin cannot be demoted or removed.
-- Removing a member revokes their API key for the team and deletes the personal memory they had limited to the team's projects.
+- Removing a member deletes their API keys for the team, so those keys stop working, and deletes the personal memory they had limited to the team's projects.
 
 ## Projects in a team
 
@@ -44,14 +44,15 @@ Every member has full access to every team project: they can send messages, publ
 
 ## API keys
 
-A team has one team key, and each member has their own member key for the team.
+Each member creates their own keys in the team. There is no shared team key.
 
-| Key | Who sees it | Notes |
-| --- | --- | --- |
-| Team key | Admins | Acts as the team. Use it for servers and CI. It cannot use the memory tools |
-| Member key | That member | What the CLI and MCP sign-in issue. It stops working when the member leaves |
+- A key acts as its owner inside the team, and its calls use the team's credits.
+- Every member sees every key in the team, with its owner's email.
+- Any member can rotate or revoke any key. Rotating a teammate's key makes it yours, and they get an email.
+- Only a key's owner or an admin can rename it.
+- A key stops working when its owner leaves the team.
 
-Rotating a key keeps the old one valid for 15 minutes. See [authentication](/api-reference/authentication).
+See [keys in a team](/api-reference/api-keys#keys-in-a-team), including how to keep a shared automation running.
 
 ## Enterprise Sovereign Deployment
 
