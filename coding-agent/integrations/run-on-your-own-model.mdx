@@ -15,7 +15,7 @@ The pre.dev [harness](https://pre.dev/harness) is not tied to one model. This gu
 | A model served with tool calling turned on | The agent reads files, edits code and runs commands through tool calls |
 | The model ID your server expects | It is sent to your server unchanged |
 
-Requests to your own endpoint cost 0 pre.dev model credits. If the endpoint is down or rejects the request, you see the error. The agent does not fall back to a hosted model.
+LLM tokens are billed directly by your model provider (`$0` token charge from pre.dev). On hosted `pre.dev` (Web, CLI, TUI, or SDK), agent orchestration meters **`0.01 credits per model step`** (`$0.001/step` — covering brain orchestration, memory ranking, and state sync); self-hosted [Sovereign Mode](/sovereign/overview) (`PREDEV_SOVEREIGN=1`) incurs **`0`** pre.dev orchestration credits. See [Plans, credits, and pricing](/coding-agent/plans-and-credits#byo-custom-models). If the endpoint is down or rejects the request, you see the error. The agent does not fall back to a hosted model.
 
 ## Pick where the model runs
 

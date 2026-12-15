@@ -1,7 +1,7 @@
 ---
 title: "Plans, credits, and pricing"
 sidebarTitle: "Plans, credits, and pricing"
-description: "Plan prices and allowances, what uses credits, how AI Gateway calls are priced, limits, and which plans unlock each feature."
+description: "Plan prices and allowances, what uses credits (including cloud sandbox compute and BYO model orchestration), how AI Gateway calls are priced, limits, and which plans unlock each feature."
 ---
 
 import CreditValue from "/snippets/credit-value.mdx";
@@ -20,9 +20,9 @@ Check your balance with `/balance` on the web or in the CLI.
 | Premium | $49 | $499 | 500 a month | Higher monthly credit allowance |
 | Pro | $199 | $1,999 | 2,500 a month | Higher monthly credit allowance |
 | [Team](/teams/overview) | $499 | $4,990 | 5,000 a month, pooled | Unlimited team seats, shared account, team memory & integrations |
-| [Sovereign VPC](/sovereign/overview) | $5,000 | $54,000 | 0 model credits (BYO) | Self-serve in your VPC (20–50 seats, +$199/extra seat/mo; $179/mo billed annually, ~10% off) |
-| [Sovereign Enterprise VPC](/sovereign/overview) | Contact sales | Contact sales | 0 model credits (BYO) | 50+ seats, annual contracts, volume pricing, SLA, SSO/SCIM, security-review support |
-| [Air-Gap & Enclaves](/sovereign/overview) | Contact sales | Contact sales | 0 model credits (BYO) | Offline bundle, annual license, Confidential Compute enclaves, dedicated SLA |
+| [Sovereign VPC](/sovereign/overview) | $5,000 | $54,000 | 0 credits (BYO, self-hosted) | Self-serve in your VPC (20–50 seats, +$199/extra seat/mo; $179/mo billed annually, ~10% off) |
+| [Sovereign Enterprise VPC](/sovereign/overview) | Contact sales | Contact sales | 0 credits (BYO, self-hosted) | 50+ seats, annual contracts, volume pricing, SLA, SSO/SCIM, security-review support |
+| [Air-Gap & Enclaves](/sovereign/overview) | Contact sales | Contact sales | 0 credits (BYO, self-hosted) | Offline bundle, annual license, Confidential Compute enclaves, dedicated SLA |
 
 pre.dev is paid only: building with the agent starts with Plus. Each plan includes everything in the plans above it. See [pricing](https://pre.dev/pricing) for current offers, and manage your plan, top-ups, and auto-recharge in **Billing**. For a team, see [team billing](/teams/billing).
 
@@ -31,6 +31,8 @@ pre.dev is paid only: building with the agent starts with Plus. Each plan includ
 | Work | How it is charged |
 | --- | --- |
 | Coding and planning | Measured model work; model choice and effort affect usage |
+| [Cloud sandbox compute](#cloud-sandbox-compute) | `0.05 credits/minute` (`$0.005/min` = `$0.30/hr`) while active, after a 15-second boot grace period; paused sandboxes, failed boots, and local CLI workspaces cost `0 credits` |
+| [BYO custom model orchestration](#byo-custom-models) | `$0` token charge from pre.dev (billed by your provider); `0.01 credits per model step` (`$0.001/step`) on hosted pre.dev (`0` credits in self-hosted Sovereign Mode) |
 | Verification | Each judge call is charged like a turn |
 | Images, video, and audio the agent generates | Charged per generation |
 | Fast and Deep specs | Variable; see the [Specs API overview](/architect-agent/overview) for estimates |
@@ -41,6 +43,25 @@ pre.dev is paid only: building with the agent starts with Plus. Each plan includ
 <BrowserCreditFloor />
 
 A browser submission can be rejected because of an account limit even when the overall balance is positive. Browser trial limits and in-flight caps are separate from your credit allowance.
+
+## Cloud sandbox compute
+
+Hosted cloud workspace sandboxes run your project's dev server, tools, and preview environment in an isolated cloud machine.
+
+- **Active compute rate:** active cloud sandboxes meter **`0.05 credits/minute`** (`$0.005/min` = `$0.30/hr`), billed proportionally for fractional minutes after a **15-second boot grace period**.
+- **Zero charge when not running:** failed boots and paused sandboxes cost **`0 credits`**.
+- **Auto-pause protection:** sandboxes automatically pause when idle, if continuous awake runtime exceeds **2 hours** without activity, or if your credit balance reaches **`0`**. Auto-pausing preserves your workspace snapshot — zero lost work.
+- **Per-account concurrency limits:** up to **3** concurrent running cloud sandboxes on personal plans, and up to **10** on enterprise plans. Opening another cloud sandbox gracefully auto-pauses the oldest running sandbox.
+- **Local CLI/TUI workspaces:** running `predev` on your own machine uses your [local workspace](/cli/local-workspace) and incurs **`0`** cloud sandbox compute credits.
+- **Transparent ledger:** sandbox usage appears as **`Sandbox compute`** in your project credit log (**Credits on this project** on the web and `/usage` in the CLI).
+
+## BYO custom models
+
+When you connect a [Bring-Your-Own (BYO) custom model](/coding-agent/integrations/custom-models) endpoint on hosted `pre.dev` (Web, CLI, TUI, or SDK / Agent API):
+
+- **LLM tokens:** billed directly by your model provider (`$0` token charge from pre.dev).
+- **Hosted agent orchestration:** meters **`0.01 credits per model step`** (`$0.001/step`), covering brain orchestration, memory ranking, and state sync.
+- **Self-hosted Sovereign Mode (`PREDEV_SOVEREIGN=1`):** incurs **`0`** pre.dev orchestration credits. See [Enterprise Sovereign Deployment](/sovereign/overview).
 
 ## AI Gateway calls
 
@@ -67,11 +88,11 @@ Non-streaming responses report the charge in `x-predev-credits-charged` and the 
 ## Check usage and recover
 
 - `/balance` shows the account balance.
-- The credits pill next to the composer shows what the current project has used. Select it for **Credits on this project**: a newest-first ledger of turns with the phase, model, tokens, and credits for each.
+- The credits pill next to the composer shows what the current project has used. Select it for **Credits on this project**: a newest-first ledger of turns and **`Sandbox compute`** entries with the phase, model, tokens, and credits for each.
 - `/usage` in the CLI shows the same breakdown in the terminal.
 - In the CLI, `/topup` and `/upgrade` open billing.
 
-A run paused for insufficient credits can pick up where it stopped after you add credits; check its current status before launching duplicate work.
+A run paused for insufficient credits can pick up where it stopped after you add credits; check its current status before launching duplicate work. Running cloud sandboxes also auto-pause when your balance reaches `0` (preserving your workspace snapshot with zero lost work) and wake automatically once credits are added.
 
 For integrations, [GET /credits-balance](/architect-agent/api/credits-balance) returns the effective balance, and [GET /browser-agent-status](/browser-agents/api/queue-status) reports the current browser in-flight cap.
 

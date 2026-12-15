@@ -29,7 +29,7 @@
 - [Preview and hosting](https://docs.pre.dev/coding-agent/building/preview-and-hosting.md): The running app, mobile builds, and where the app is served.
 - [Publish](https://docs.pre.dev/coding-agent/building/publish.md): A permanent address, who can open it, plans, and custom domains.
 - [Integrations](https://docs.pre.dev/coding-agent/integrations/overview.md): Tabs, provider connections, and what applies to an account, project, or team.
-- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): BYO endpoints, 0 credits.
+- [Custom models](https://docs.pre.dev/coding-agent/integrations/custom-models.md): BYO models, 0.01 cr/step.
 - [Own model how-to](https://docs.pre.dev/coding-agent/integrations/run-on-your-own-model.md): Ollama, vLLM.
 - [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add SKILL.md or .zip skills per person, project, or org.
 - [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Connect remote MCP servers to the Coding Agent.

@@ -60,9 +60,11 @@ Each session that runs in the cloud has its own sandbox: an isolated Linux machi
 | | |
 | --- | --- |
 | **Created** | Provisioned in the background when you start the session (showing **Sandbox is spinning up…** until ready), from its parent's snapshot when there is one so dependencies are already installed |
-| **Sleeps** | After 15 minutes with no activity, or 30 minutes while a run is in progress. Activity is agent work, the project open in a browser tab, or traffic to the preview |
-| **While asleep** | Files, installed dependencies, database rows, and running processes are frozen as they were |
+| **Sleeps / pauses** | Auto-pauses when idle (after 15 minutes with no activity, or 30 minutes while a run is in progress), if continuous awake runtime exceeds **2 hours** without activity, or if your credit balance reaches **`0`**. Activity is agent work, the project open in a browser tab, or traffic to the preview |
+| **While asleep** | Files, installed dependencies, database rows, and running processes are preserved in a workspace snapshot (zero lost work) and cost **`0 credits`** |
 | **Wakes** | When you send a message, open the preview, or publish |
+| **Concurrency** | Up to **3** concurrent running cloud sandboxes per account on personal plans (**10** on enterprise); opening another gracefully auto-pauses the oldest running sandbox |
+| **Compute metering** | Active cloud sandboxes meter **`0.05 credits/minute`** (`$0.005/min` = `$0.30/hr`) proportionally after a 15-second boot grace period, logged as **`Sandbox compute`**. Failed boots, paused sandboxes, and local CLI/TUI workspaces cost **`0 credits`**. See [Cloud sandbox compute](/coding-agent/plans-and-credits#cloud-sandbox-compute) |
 | **If it is lost** | pre.dev rebuilds it from the project's saved code. A lost sandbox costs a restart, not your work |
 
 The preview address is served by the sandbox, so it sleeps with it. When a cloud sandbox is starting or waking, every sandbox tool waits automatically (showing **Starting the cloud workspace…** once) instead of failing while the environment comes up. A [published](/coding-agent/building/publish) app is a separate built copy at a permanent address and does not depend on the sandbox.

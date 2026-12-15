@@ -1,5 +1,6 @@
 | Limit | Value |
 | --- | --- |
+| Concurrent running cloud sandboxes per account | Up to 3 on personal plans; up to 10 on enterprise (opening another gracefully auto-pauses the oldest running sandbox) |
 | Browser tasks per request | 1,000 |
 | Browser tasks running at once within a run (`concurrency`) | 1 to 20, default 5 |
 | Browser tasks in flight per account, queued or running | Set by your plan; read `cap` from [`GET /browser-agent-status`](/browser-agents/api/queue-status) |
