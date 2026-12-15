@@ -51,7 +51,7 @@ Hosted cloud workspace sandboxes run your project's dev server, tools, and previ
 - **Active compute rate:** active cloud sandboxes meter **`0.05 credits/minute`** (`$0.005/min` = `$0.30/hr`), billed proportionally for fractional minutes after a **15-second boot grace period**.
 - **Zero charge when not running:** failed boots and paused sandboxes cost **`0 credits`**.
 - **Auto-pause protection:** sandboxes automatically pause when idle, if continuous awake runtime exceeds **2 hours** without activity, or if your credit balance reaches **`0`**. Auto-pausing preserves your workspace snapshot — zero lost work.
-- **Per-account concurrency limits:** up to **3** concurrent running cloud sandboxes on personal plans, and up to **10** on enterprise plans. Opening another cloud sandbox gracefully auto-pauses the oldest running sandbox.
+- **Per-account concurrency limits:** up to **10** concurrent running cloud sandboxes on personal plans, and up to **25** on enterprise plans. Opening another cloud sandbox gracefully auto-pauses the oldest running sandbox.
 - **Local CLI/TUI workspaces:** running `predev` on your own machine uses your [local workspace](/cli/local-workspace) and incurs **`0`** cloud sandbox compute credits.
 - **Transparent ledger:** sandbox usage appears as **`Sandbox compute`** in your project credit log (**Credits on this project** on the web and `/usage` in the CLI).
 
