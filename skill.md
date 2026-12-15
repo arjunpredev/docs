@@ -127,6 +127,8 @@ cd path/to/repo
 
 ## Costs
 
+- Cloud sandbox compute: active cloud sandboxes meter `0.05 credits/minute` (`$0.005/min` = `$0.30/hr`) proportionally after a 15-second boot grace period (logged as `Sandbox compute`). Paused sandboxes, failed boots, and local CLI/TUI workspaces cost `0` credits.
+- BYO custom models: `$0` token charge from pre.dev (billed by your provider); hosted agent orchestration meters `0.01 credits per model step` (`$0.001/step`), or `0` credits in self-hosted Sovereign Mode (`PREDEV_SOVEREIGN=1`).
 - Browser tasks: each task is charged a 0.1-credit floor at submission, and a failed task keeps it; successful tasks can cost more.
 - AI calls: charged per call from the model's metered cost. Credit prices per model are in `GET /v1/models`; catalog reads are free.
 - Specifications: variable, based on the work.

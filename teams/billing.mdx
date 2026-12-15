@@ -7,7 +7,7 @@ description: "Manage pre.dev Team billing: $499/month flat rate with unlimited s
 | Plan | Price | Credits & deployment |
 | --- | --- | --- |
 | [Team](/teams/overview) | $499 a month, or $4,990 a year | 5,000 a month, shared by the team. Unlimited seats |
-| [Sovereign VPC](/sovereign/overview) | $5,000/mo or $54,000/yr (~10% off) · 20–50 seats (+$199/extra seat/mo) | Self-serve in your VPC; 0 pre.dev model credits |
+| [Sovereign VPC](/sovereign/overview) | $5,000/mo or $54,000/yr (~10% off) · 20–50 seats (+$199/extra seat/mo) | Self-serve in your VPC; 0 pre.dev model or orchestration credits |
 | [Sovereign Enterprise VPC](/sovereign/overview) | Contact sales (50+ seats) | Annual contracts, volume pricing, SLA, SSO/SCIM, security-review support |
 | [Air-Gap & Enclaves](/sovereign/overview) | Contact sales | Disconnected offline bundle, annual license, Confidential Compute enclaves, dedicated SLA |
 
@@ -17,7 +17,9 @@ See [plans and credits](/coding-agent/plans-and-credits) for what uses credits.
 
 Every run in a team project draws from the team's credits, whoever sends the message, and whether it starts on the web, in the CLI, or through the API. There are no per-member limits.
 
-`/usage` in a project shows what its credits went on, turn by turn.
+The shared pool covers model runs, hosted **cloud sandbox compute** (`0.05 credits/minute` = `$0.005/min` or `$0.30/hr` while active after a 15-second boot grace period; `0 credits` for paused sandboxes, failed boots, and local CLI/TUI workspaces; logged as **`Sandbox compute`**), and hosted **BYO custom model orchestration** (`$0` token charge from pre.dev + `0.01 credits per model step` = `$0.001/step` for brain orchestration, memory ranking, and state sync). Enterprise plans support up to **10** concurrent running cloud sandboxes per account (vs. **3** on personal plans); starting another gracefully auto-pauses the oldest running sandbox. See [plans, credits, and pricing](/coding-agent/plans-and-credits#cloud-sandbox-compute) for full metering rules.
+
+`/usage` in a project shows what its credits went on, including **`Sandbox compute`** and turn-by-turn model or BYO orchestration charges.
 
 ## Auto-recharge
 
@@ -27,11 +29,11 @@ Auto-recharge tops the pool up when it runs low, so long runs, schedules, and li
 
 ## When credits run out
 
-Runs in the team's projects pause. Members see **This team's credits pay for this project. A team admin can add more**, and the team gets an email. A paused run picks up where it stopped once credits are added.
+Runs in the team's projects pause, and active cloud sandboxes auto-pause with their workspace snapshots preserved (zero lost work). Members see **This team's credits pay for this project. A team admin can add more**, and the team gets an email. A paused run and its sandbox pick up where they stopped once credits are added.
 
 ## Enterprise Sovereign Deployment
 
-Need to self-host inside your own VPC or air-gapped network? Activate **Sovereign VPC** self-serve (**$5,000/month** or **$54,000/year** at ~10% off, 20 seats included + **$199/extra seat/month**, capped at **50 seats**) from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1), contact sales for **Sovereign Enterprise VPC** (50+ seats with annual contracts, volume pricing, SLA, SSO/SCIM, and security-review support), or request **Air-Gap & Enclaves** — see [Enterprise Sovereign Deployment](/sovereign/overview).
+Need to self-host inside your own VPC or air-gapped network? Activate **Sovereign VPC** self-serve (**$5,000/month** or **$54,000/year** at ~10% off, 20 seats included + **$199/extra seat/month**, capped at **50 seats**) from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1), contact sales for **Sovereign Enterprise VPC** (50+ seats with annual contracts, volume pricing, SLA, SSO/SCIM, and security-review support), or request **Air-Gap & Enclaves** — see [Enterprise Sovereign Deployment](/sovereign/overview). Self-hosted **Sovereign Mode** (`PREDEV_SOVEREIGN=1`) incurs **`0`** pre.dev model or orchestration credits.
 
 <CallToAction
   title="Start your Team account or activate Sovereign VPC"

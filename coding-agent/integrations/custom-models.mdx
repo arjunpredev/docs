@@ -1,7 +1,7 @@
 ---
 title: "Custom models"
 seoTitle: "Custom Models (BYO LLM): vLLM, Ollama, Bedrock"
-description: "Bring your own OpenAI- or Anthropic-compatible model endpoints across the web app, CLI, AI Gateway, and Agent API with zero model credits billed."
+description: "Bring your own OpenAI- or Anthropic-compatible model endpoints across the web app, CLI, AI Gateway, and Agent API with $0 pre.dev token charges (0.01 credits/step hosted orchestration; 0 in Sovereign Mode)."
 ---
 
 Bring your own model (BYO) endpoints let you run the pre.dev Coding Agent, CLI, and AI Gateway against any OpenAI-compatible or Anthropic-compatible inference server — including self-hosted vLLM, Ollama, LM Studio, LiteLLM, corporate gateways, or third-party providers.
@@ -11,8 +11,8 @@ New to this? Start with the step-by-step guide: [Run the agent on your own model
 ## What is supported
 
 - **Protocols**: OpenAI-compatible (`/v1/chat/completions`) and Anthropic-compatible (`/v1/messages`).
-- **Zero pre.dev model credits**: turns, sprints, and AI Gateway requests routed to a custom endpoint charge `0` pre.dev model credits.
-- **No silent fallback**: if your endpoint is unreachable, times out, or rejects authentication, pre.dev surfaces the error directly and never silently falls back to a hosted model or bills credits.
+- **Zero pre.dev token charges (`0.01 credits/step` hosted orchestration)**: LLM tokens are billed directly by your model provider (`$0` token charge from pre.dev). When running the coding agent on hosted `pre.dev` (Web, CLI, TUI, or SDK), hosted agent orchestration meters **`0.01 credits per model step`** (`$0.001/step` — covering brain orchestration, memory ranking, and state sync). Self-hosted [Sovereign Mode](/sovereign/overview) (`PREDEV_SOVEREIGN=1`) incurs **`0`** pre.dev orchestration credits. Direct AI Gateway calls to `custom/<slug>` incur `0` pre.dev token credits.
+- **No silent fallback**: if your endpoint is unreachable, times out, or rejects authentication, pre.dev surfaces the error directly and never silently falls back to a hosted model or bills hosted model token credits.
 - **Encrypted secrets at rest**: API keys and custom headers are encrypted before storage and never returned in plaintext (only masked key hints and header names are displayed).
 - **SSRF-pinned HTTPS for cloud traffic**: cloud-routed endpoints require public `https://` URLs. Outbound requests pin DNS resolution to public IPs and block loopback, private/link-local ranges, cloud metadata hosts, and redirects.
 
@@ -21,7 +21,7 @@ New to this? Start with the step-by-step guide: [Run the agent on your own model
 | Protocols | `openai` (`/v1/chat/completions`), `anthropic` (`/v1/messages`) |
 | Slug format | Lowercase letters, digits, hyphens, or underscores (`2–48` chars), e.g. `deepseek-v3` |
 | Limit | Up to 25 saved endpoints per account |
-| Billing | `0` pre.dev model credits |
+| Billing | `$0` token charge from pre.dev; `0.01 credits per model step` (`$0.001/step`) hosted agent orchestration (`0` in Sovereign Mode). See [Plans, credits, and pricing](/coding-agent/plans-and-credits#byo-custom-models) |
 
 ## Web setup
 
@@ -34,7 +34,7 @@ New to this? Start with the step-by-step guide: [Run the agent on your own model
    - **Model ID** sent to the upstream server (e.g. `deepseek-ai/DeepSeek-V3`)
    - Optional **API Key** and **Custom headers** (encrypted at rest)
 4. Click **Test** on the saved card to verify reachability, latency, and model discovery.
-5. Open the model picker in chat and select your endpoint under **Custom Endpoints** (`BYO · 0 cr`).
+5. Open the model picker in chat and select your endpoint under **Custom Endpoints**.
 
 ## CLI and local models
 
@@ -78,7 +78,7 @@ For security, the agent never accepts raw API keys or secret headers in chat. Pa
 
 ## AI Gateway (`/v1`)
 
-Any enabled account endpoint can be called through the [AI Gateway](/ai-gateway/overview) using `model: "custom/<slug>"` on `/v1/chat/completions` (OpenAI-compatible) or `/v1/messages` (Anthropic-compatible). Requests incur `0` pre.dev credits and never fall back to hosted models.
+Any enabled account endpoint can be called through the [AI Gateway](/ai-gateway/overview) using `model: "custom/<slug>"` on `/v1/chat/completions` (OpenAI-compatible) or `/v1/messages` (Anthropic-compatible). Direct gateway requests incur `0` pre.dev token credits and never fall back to hosted models.
 
 ```bash
 curl --fail-with-body https://api.pre.dev/v1/chat/completions \
@@ -131,7 +131,7 @@ console.log(probe.ok, probe.latencyMs);
 const { models } = await client.agent.models.list();
 await client.agent.models.update(model.id, { enabled: true });
 
-// Run a build on the custom endpoint (0 model credits)
+// Run a build on the custom endpoint ($0 token charge; 0.01 credits/step hosted orchestration)
 await client.agent.buildNext(projectId, { model: `custom::${model.slug}` });
 
 // Remove when no longer needed
@@ -161,7 +161,7 @@ print(probe["ok"], probe["latencyMs"])
 endpoints = client.agent.models.list()["models"]
 client.agent.models.update(model["id"], enabled=True)
 
-# Run a build on the custom endpoint (0 model credits)
+# Run a build on the custom endpoint ($0 token charge; 0.01 credits/step hosted orchestration)
 client.agent.build_next(project_id, model=f"custom::{model['slug']}")
 
 # Remove when no longer needed
