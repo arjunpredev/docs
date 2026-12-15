@@ -54,7 +54,7 @@
 ## API
 
 - [API overview](https://docs.pre.dev/api-reference/overview.md): Base URLs, the key, and every REST endpoint.
-- [Authentication](https://docs.pre.dev/api-reference/authentication.md): Where the API key is, how to send it, and which accounts each interface accepts.
+- [Authentication](https://docs.pre.dev/api-reference/authentication.md): Create, send, rotate and revoke API keys, and which accounts each interface accepts.
 - [API quickstart](https://docs.pre.dev/api-reference/quickstart.md): Create a project, stream events and build, in curl, TypeScript and Python.
 - [SDK overview](https://docs.pre.dev/architect-agent/sdks/overview.md): The TypeScript and Python SDKs.
 - [Connect the MCP server](https://docs.pre.dev/architect-agent/mcp-setup.md): Add pre.dev tools and Chrome to local coding agents, or use the hosted server.

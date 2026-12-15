@@ -69,7 +69,7 @@ Errors from `https://api.pre.dev/v1` use the OpenAI error shape with an extra `p
 | `invalid_request` | `400` | A speech request without `model` and `input`, or with a model that does not produce audio | `available_models` for a wrong model | Fix the request |
 | `missing_id` | `400` | `GET /v1/generation` without `id` | | Send the generation id |
 | `missing_api_key` | `401` | No `Authorization` or `x-api-key` header | | Send the key; see [authentication](/api-reference/authentication) |
-| `invalid_api_key` | `401` | Key unknown, or rotated more than 15 minutes ago | | Copy the current key from **Integrations → Built-in** |
+| `invalid_api_key` | `401` | Key unknown or revoked, or an old secret after its rotation overlap ended | | Use a current key from **Integrations → Built-in** |
 | `insufficient_credits` | `402` | The balance cannot cover the call; nothing was sent to the model | `credits_remaining`, `estimated_credits`, `topup_url` | Add credits or enable auto-recharge |
 | `subscription_required` | `402` | An account without a plan used its 5-credit gateway allowance | `credits_remaining`, `trial_credits_used`, `topup_url` | Subscribe |
 | `not_found` | `404` | Unknown path, or a file, job, response, or generation that belongs to another account, including one a request refers to; nothing ran. On `GET /v1/generation`, also a call that recorded no stats (a failed call, for example) or a streamed call that is still running | | Check the path and id; look up a streamed call after its stream ends |

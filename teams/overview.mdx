@@ -32,11 +32,11 @@ To bring an existing project in, its owner moves it from Personal to the team. I
 | Role | Can do |
 | --- | --- |
 | **Member** | Open and work on every project in the team, invite people, and add connections, keys, skills, and MCP servers |
-| **Admin** | Everything a member can, plus: change roles, remove members, change auto-recharge, edit team memory and its policy, see and rotate the team API key, and delete the team |
+| **Admin** | Everything a member can, plus: change roles, remove members, change auto-recharge, edit team memory and its policy, rotate or revoke any member's API key for the team, and delete the team |
 
 - **Seats are unlimited.** Any member can invite someone by email, including someone who has no pre.dev account yet. They join as a member.
 - A team always keeps at least one admin: the last admin cannot be demoted or removed.
-- Removing a member revokes their API key for the team and deletes the personal memory they had limited to the team's projects.
+- Removing a member revokes their API keys for the team and deletes the personal memory they had limited to the team's projects.
 
 ## Projects in a team
 
@@ -44,14 +44,11 @@ Every member has full access to every team project: they can send messages, publ
 
 ## API keys
 
-A team has one team key, and each member has their own member key for the team.
+Keys are personal. Each member creates their own keys for the team on the team's Integrations page, and signing in to the CLI or an MCP client as the team issues one. A member's key acts as that member inside the team and stops working when the member leaves. For a server or CI, create a key named for it.
 
-| Key | Who sees it | Notes |
-| --- | --- | --- |
-| Team key | Admins | Acts as the team. Use it for servers and CI. It cannot use the memory tools |
-| Member key | That member | What the CLI and MCP sign-in issue. It stops working when the member leaves |
+Admins see every member's keys and can rotate or revoke them. Org-wide keys are no longer accepted. If the team still has an older team-wide key, it is listed for admins to revoke.
 
-Rotating a key keeps the old one valid for 15 minutes. See [authentication](/api-reference/authentication).
+See [rotating and revoking keys](/api-reference/authentication#rotating-and-revoking-keys).
 
 ## Enterprise Sovereign Deployment
 

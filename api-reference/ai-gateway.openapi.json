@@ -2707,7 +2707,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "pdk_ API key",
-        "description": "The account API key (`pdk_…`) from Integrations → Built-in in the pre.dev dashboard."
+        "description": "Your personal pre.dev API key (`pdk_…`), created on Integrations → Built-in in the pre.dev dashboard."
       },
       "xApiKey": {
         "type": "apiKey",

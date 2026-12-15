@@ -20,7 +20,7 @@ curl --fail-with-body "https://api.pre.dev/get-plan?projectId=$PROJECT_ID&format
   -H "Authorization: Bearer $PREDEV_API_KEY"
 ```
 
-An organization key reads its organization's projects; any other key reads only its own. Someone else's ID returns `404`, the same as an ID that does not exist.
+A key created in a team reads that team's projects; a key created in your personal account reads only your own. Someone else's ID returns `404`, the same as an ID that does not exist.
 
 ## What the plan says
 
