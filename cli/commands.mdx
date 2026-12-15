@@ -10,7 +10,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 
 | Command | Does |
 | --- | --- |
-| `predev ["<prompt>"]` | Opens the app in this folder, with an optional first message |
+| `predev ["<prompt>"]` | Opens the app in this folder, with an optional first message. Pass `--sandbox microvm` (`--sandbox-net outbound\|none`, `--sandbox-image <oci-image>`) to isolate local bash commands in an ephemeral `libkrun` microVM |
 | `predev open [<project link or id>]` | Runs a pre.dev project in this folder. With no argument, reopens the folder's project. `--here` uses this folder even if the project is open elsewhere; `--editor` then opens it in Cursor or VS Code |
 | `predev --new`, `-n` | A fresh project for this folder |
 | `predev run "<prompt>"` | One run without the app. See [Run it from a script](/cli/scripts) for flags, output, and exit codes |
@@ -19,6 +19,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `predev build [--effort auto\|low\|medium\|high] ["<task>"] [--all]` | Builds the next task, the task you name, or every remaining task |
 | `predev schedule [list\|add\|pause\|resume\|rm] [--json]` | Lists, adds, pauses, resumes, or removes scheduled cloud runs (`--project <id>` optional) |
 | `predev sessions [list\|fork\|merge] [--cloud] [--task "<prompt>"] [--json]` | Lists sessions, forks a local or cloud session, or merges a session (`--project <id>` optional) |
+| `predev sandbox doctor [--json]` | Checks OS/arch, Apple Silicon Hypervisor or Linux KVM readiness, detected `libkrun` runtime (`krunvm`, `muvm`, `krunkit`), and prints the install command if missing |
 | `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
 | `predev credits [--json]` | Credits left, used this period, and your plan |
 | `predev memory import [--dry-run]` | Imports what your other coding agents remember. See [Memory](/coding-agent/memory#import-and-export) |
@@ -53,6 +54,7 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `/undo`, `/redo` | Puts the files back to before your last message or sprint, and brings the change back |
 | `/rewind` **web** | Goes back to before an earlier message: the conversation, the files, or both |
 | `/diff` | Your uncommitted changes, or what each message's run changed |
+| `/trace [traceId \| list \| ascii [id] \| export [file]]` | Opens the interactive OpenTelemetry waterfall trace modal for the latest turn (or `<traceId>`), lists recent session traces, prints an ASCII waterfall to the feed, or exports OTLP/JSON v1 (`resourceSpans`) |
 | `/compact [what to keep]` **web** | Condenses the older conversation now |
 | `/context` **web** | What is filling the agent's context |
 | `/btw <question>` **web** | A side question that is not added to the session |
@@ -115,6 +117,7 @@ When pre.dev saves something from the chat, a line under the reply reads `Rememb
 | `/agents` | Your custom agents from `.claude/agents` and `.predev/agents`. `/agents trust` lets a repository's agent pick its model |
 | `/hooks` | Your hooks, in Claude Code's `settings.json` format: what runs and from which file |
 | `/permissions` | What pre.dev asks before doing, and your own allow, ask, and deny rules |
+| `/sandbox [doctor \| microvm \| host \| net outbound\|none \| image <oci-image>]` | Views or switches local shell isolation (`host` vs `libkrun` `microvm`), runs microVM readiness diagnostics inline, toggles offline mode (`net none`), or sets the guest OCI image |
 
 Your own slash commands and skills appear in the `/` menu with the built-in ones. Hooks and agents that come from a repository stay off until you trust them.
 
@@ -155,6 +158,10 @@ Your own slash commands and skills appear in the `/` menu with the built-in ones
 | --- | --- |
 | `PREDEV_API_KEY` | Signs in with your API key when the computer has no saved login |
 | `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/scripts#what-a-run-may-do-beyond-this-folder) |
+| `PREDEV_LOCAL_SANDBOX` | `microvm` runs local bash commands in an ephemeral `libkrun` microVM (`host` is the default) |
+| `PREDEV_LOCAL_SANDBOX_NET` | `outbound` (default) or `none` for offline microVM isolation with no network egress |
+| `PREDEV_LOCAL_SANDBOX_IMAGE` | Guest OCI rootfs image for `--sandbox microvm` (default `alpine:latest`) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Optional OTLP/HTTP collector base URL; pushes turn traces automatically (`POST /v1/traces`, non-blocking 3s timeout) |
 | `CI` | When set, a scripted run never pulls the session's files into the checkout |
 | `PREDEV_CLAUDE_MEMORY` | `1` uses Claude Code's memory in every folder without asking, `0` never |
 | `PREDEV_NO_AUTORUN` | `1` installs without starting the CLI |

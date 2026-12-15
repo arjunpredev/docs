@@ -30,6 +30,7 @@ predev run "fix the failing test"
 | `predev build [--effort auto\|low\|medium\|high] ["<task>"] [--all]` | Builds the next task in the plan, the task you name, or every remaining task, with an optional sprint effort level |
 | `predev schedule [list\|add\|pause\|resume\|rm] [--json]` | Lists, adds, pauses, resumes, or removes scheduled cloud runs for this project |
 | `predev sessions [list\|fork\|merge] [--cloud] [--task "<prompt>"] [--json]` | Lists sessions, forks a local or cloud session (with an optional first task), or merges a session |
+| `predev sandbox doctor [--json]` | Checks OS/arch, Hypervisor/KVM readiness, and detected `libkrun` runtime (`krunvm`, `muvm`, `krunkit`) |
 | `predev status [--json]` | The project, its sessions and where each runs, sprints, and credits |
 | `predev credits [--json]` | Credits left, used this period, and your plan |
 
@@ -49,6 +50,9 @@ predev build --max-credits 20
 | `--new` | A fresh project for this folder. Use it for parallel jobs that share one checkout path |
 | `--project <id or link>` | With `run`: work on that project in this folder |
 | `--allow <keys>` | What the run may do [beyond this folder](#what-a-run-may-do-beyond-this-folder) |
+| `--sandbox host\|microvm` | Isolates local bash commands inside an ephemeral `libkrun` microVM (`host` is the default). See [Local microVM isolation](/cli/local-workspace#local-microvm-isolation) |
+| `--sandbox-net outbound\|none` | With `--sandbox microvm`: `none` disables outbound network egress |
+| `--sandbox-image <oci-image>` | With `--sandbox microvm`: guest OCI rootfs image (default `alpine:latest`) |
 
 With no prompt argument, `run` reads the prompt from standard input. Errors go to standard error. Custom slash commands from `.claude/commands` or `.predev/commands` expand in headless runs (for example `predev run "/review"`), and `SessionStart` and `Notification` hooks run alongside tool hooks when trusted for the folder. `predev schedule`, `predev sessions`, and `predev plan --show` also accept `--project <id>` and `--json`.
 
