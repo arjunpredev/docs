@@ -12,7 +12,7 @@
   {"path":"/agents","kind":"page","expected":{"status":200,"type":"text/html"}},
   {"path":"/agents.md","kind":"markdown","expected":{"status":200,"type":"text/markdown"}},
   {"path":"/ai-gateway","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/ai-gateway/overview"}},
-  {"path":"/ai-gateway/api-key","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/api-reference/authentication"}},
+  {"path":"/ai-gateway/api-key","kind":"redirect","expected":{"status":308,"type":"text/html","location":"/api-reference/api-keys"}},
   {"path":"/ai-gateway/api/audio","kind":"negotiated","headers":{"Accept":"text/markdown"},"expected":{"status":200,"type":"text/markdown"}},
   {"path":"/ai-gateway/api/audio","kind":"page","expected":{"status":200,"type":"text/html"}},
   {"path":"/ai-gateway/api/audio.md","kind":"markdown","expected":{"status":200,"type":"text/markdown"}},
