@@ -63,7 +63,7 @@ Each session that runs in the cloud has its own sandbox: an isolated Linux machi
 | **Sleeps / pauses** | Auto-pauses when idle (after 15 minutes with no activity, or 30 minutes while a run is in progress), if continuous awake runtime exceeds **2 hours** without activity, or if your credit balance reaches **`0`**. Activity is agent work, the project open in a browser tab, or traffic to the preview |
 | **While asleep** | Files, installed dependencies, database rows, and running processes are preserved in a workspace snapshot (zero lost work) and cost **`0 credits`** |
 | **Wakes** | When you send a message, open the preview, or publish |
-| **Concurrency** | Up to **3** concurrent running cloud sandboxes per account on personal plans (**10** on enterprise); opening another gracefully auto-pauses the oldest running sandbox |
+| **Concurrency** | Up to **10** concurrent running cloud sandboxes per account on personal plans (**25** on enterprise); opening another gracefully auto-pauses the oldest running sandbox |
 | **Compute metering** | Active cloud sandboxes meter **`0.05 credits/minute`** (`$0.005/min` = `$0.30/hr`) proportionally after a 15-second boot grace period, logged as **`Sandbox compute`**. Failed boots, paused sandboxes, and local CLI/TUI workspaces cost **`0 credits`**. See [Cloud sandbox compute](/coding-agent/plans-and-credits#cloud-sandbox-compute) |
 | **If it is lost** | pre.dev rebuilds it from the project's saved code. A lost sandbox costs a restart, not your work |
 
