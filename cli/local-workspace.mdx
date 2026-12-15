@@ -1,6 +1,6 @@
 ---
 title: "The local workspace"
-description: "Your folder as the agent's workspace: what runs on your computer, what is synced, undo checkpoints, commits, and worktrees."
+description: "Your folder as the agent's workspace: what runs on your computer, opt-in libkrun microVM isolation, syncing, undo checkpoints, worktrees, and turn traces."
 ---
 
 In the CLI, the agent works in a **local workspace**: the folder you started `predev` in. Every command, edit, and test runs on your computer, with your toolchain, your network, and your credentials.
@@ -75,6 +75,59 @@ Folders holding several Git repositories, chat-only folders, and folders Git can
 - **Settles into `Worked for Xs`.** When the group finishes, it collapses into a single dim summary row (`▸ Worked for 12s · edited 2 files +18 -4 · verified  ·  ctrl-e open`).
 - **Inspect with `Ctrl+E` or click.** When the input box is empty, press `Ctrl+E` (or click the row) to expand the newest work summary: first its tool calls, then every full card (diffs, command output, file reads), then close again. While you are typing, `Ctrl+E` keeps its normal readline behavior and moves the cursor to the end of the line.
 - **Background jobs.** Tool calls and sub-agents running in the background stay visible with their `bg_` job ID without hijacking the live foreground step label, then update when they finish, pause, fail, or stop. See [background jobs](/coding-agent/building/build-modes#background-jobs).
+- **Turn traces (`/trace`).** Run `/trace` after any turn to open the interactive OpenTelemetry waterfall modal (`turn` → `setup.context`, `llm.generate`, `tool.execute_program`, and nested child tool spans). Use `↑` / `↓` to inspect span attributes and timing offsets, `a` / `l` / `t` / `e` to filter **All / LLM / Tools / Errors**, and `x` to export standard OTLP/JSON v1 (`resourceSpans`) compatible with Jaeger, Grafana Tempo, Honeycomb, and Datadog. Use `/trace list`, `/trace <traceId>`, `/trace ascii [id]`, or `/trace export [file]` for non-modal inspection and export (up to 50 recent turns are kept in memory per local session).
+
+## Local microVM isolation
+
+By default, local bash commands run on your host shell (`--sandbox host`) subject to your [permissions](/cli/permissions). When you want hardware-backed isolation without running Docker, opt into **`libkrun` microVM isolation** with `--sandbox microvm`.
+
+Each command runs inside an ephemeral `libkrun` microVM (`krunvm` on macOS Apple Silicon via `Hypervisor.framework`, or `krunvm` / `muvm` on Linux KVM).
+
+### Check readiness and install
+
+Run the fast-path (~30 ms) doctor check to inspect OS/architecture, Hypervisor or KVM readiness, any detected `libkrun` runtime (`krunvm`, `muvm`, `krunkit`), and the exact install command for your machine:
+
+```bash
+predev sandbox doctor        # add --json for machine-readable output
+```
+
+On macOS Apple Silicon:
+
+```bash
+brew tap slp/krun && brew install krunvm
+```
+
+### Launch flags and live controls
+
+```bash
+# Run local bash commands inside an ephemeral microVM (default guest: alpine:latest)
+predev --sandbox microvm
+
+# Offline isolation (no network egress from the microVM)
+predev --sandbox microvm --sandbox-net none
+
+# Custom guest OCI image
+predev --sandbox microvm --sandbox-image node:22-alpine
+```
+
+Environment equivalents: `PREDEV_LOCAL_SANDBOX=microvm`, `PREDEV_LOCAL_SANDBOX_NET=outbound|none`, and `PREDEV_LOCAL_SANDBOX_IMAGE=<oci-image>`.
+
+Inside the TUI, switch or inspect isolation live without restarting:
+
+| Command | Does |
+| --- | --- |
+| `/sandbox` | Shows the active isolation mode (`host` or `microvm`), network mode, and guest image |
+| `/sandbox doctor` | Runs microVM readiness diagnostics inline |
+| `/sandbox microvm`, `/sandbox host` | Switches local shell isolation mode live |
+| `/sandbox net none`, `/sandbox net outbound` | Toggles offline microVM mode (footer and status bar show `microvm` or `microvm·offline`) |
+| `/sandbox image <oci-image>` | Sets the guest OCI rootfs image |
+
+### Security guarantees
+
+- **Workspace-only mount.** Only your project folder is mounted inside the guest at `/workspace`. Other host directories and credentials are unreachable.
+- **Allowlist-only environment.** Host environment variables are stripped before entering the guest — host API keys, database URLs, cloud credentials, and Git/Doppler tokens are never passed through.
+- **Optional offline mode.** `--sandbox-net none` (or `/sandbox net none`) disables all outbound network egress from the microVM.
+- **Fail-closed.** If no `libkrun` runtime is installed or ready, `predev` stops with the install instructions instead of silently falling back to the host shell.
 
 ## Your app
 

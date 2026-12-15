@@ -21,6 +21,7 @@ curl --fail-with-body -N "https://api.pre.dev/agent/projects/$PROJECT_ID/events"
 | `ask_question` | `{ messageId, questionId, toolId, status, questions, content, completed }` | The agent asks a clarifying question; reply via [`POST .../questions/{qid}/answer`](/agent-api/workflow#answer-a-question) |
 | `sprint.phase` | `{ phase, messageId?, sprintId?, title?, content?, state?, runTitle? }` | A sprint enters a new phase (for example research, coding, or acceptance) |
 | `background_job` | `{ messageId, jobId, state, tool, toolId, text, completed }` | A background job (`bg_N`) starts, updates, finishes, fails, or stops |
+| `turn_trace` | `{ type: "turn_trace", messageId?, trace }` | A turn finishes and its OpenTelemetry waterfall trace (`TurnTrace`) is ready |
 | `done` | `{ state: "idle" }` | A running turn or build has been idle for 2.5 seconds |
 | `error` | `{ error, code, messageId?, subAgentId? }` | An agent error occurred, or the stream cannot start or continue |
 
@@ -35,3 +36,35 @@ Keep the last `cursor` you received. Reconnect with `?cursor=<cursor>` or a `Las
 The SDKs do this for you: `client.agent.stream(projectId)` reconnects from the last cursor and, by default, ends after `done`. Use `sessionId` to follow a session other than Main.
 
 Limit: 30 new streams per minute per account. `503 BUSY` means the server is full; retry after a few seconds.
+
+## Turn traces (OpenTelemetry)
+
+Every completed turn emits a `turn_trace` event carrying a structured `TurnTrace` (and `TurnResponse` includes optional `traceId` and `trace` fields). Spans cover the full turn tree (`turn` → `setup.context`, `llm.generate`, `tool.execute_program`, and nested child tool spans) with strict secret redaction on all span attributes.
+
+### Fetch or export via REST API
+
+Authenticated project members can fetch individual turn traces or list recent traces for a session:
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/projects/:projectId/traces/:traceId` | Single `TurnTrace` JSON object |
+| `GET /api/projects/:projectId/traces/:traceId?format=otlp` | Standard OTLP/JSON v1 (`resourceSpans`) attachment compatible with Jaeger, Grafana Tempo, Honeycomb, and Datadog |
+| `GET /api/projects/:projectId/sessions/:sessionId/traces` | Recent `TurnTrace` records for the session (newest first; optional `?limit=` up to 50) |
+
+```bash
+# Download a turn trace as OTLP/JSON v1
+curl --fail-with-body \
+  "https://pre.dev/api/projects/$PROJECT_ID/traces/$TRACE_ID?format=otlp" \
+  -H "Cookie: $PREDEV_SESSION_COOKIE" \
+  -o "trace-$TRACE_ID.otlp.json"
+```
+
+### Web 1-click Trace drawer & CLI `/trace`
+
+- **Web (`pre.dev`):** Every settled chat turn displays a **`Trace`** button next to `Worked for Xs`. Clicking it opens the slide-over **Turn Trace** waterfall drawer without toggling the work fold, showing an LLM vs. Tools duration split bar, `All / LLM / Tools / Errors` filters, span inspector, `?trace=<traceId>` URL deep-linking, and 1-click **Export OTel JSON**.
+- **CLI / TUI:** Run `/trace` to open the interactive waterfall modal, `/trace list`, `/trace <traceId>`, `/trace ascii [id]`, or `/trace export [file]`. See [The local workspace](/cli/local-workspace#watching-the-agent-work).
+
+### Retention and OTLP collector push
+
+- **Storage:** Persisted in MongoDB `turn_traces` with a 30-day TTL (plus a 50-turn in-memory ring buffer for local CLI/TUI sessions).
+- **Background OTLP export:** Set `OTEL_EXPORTER_OTLP_ENDPOINT` to push completed turn traces automatically via HTTP (`POST /v1/traces`, 3-second non-blocking timeout).
