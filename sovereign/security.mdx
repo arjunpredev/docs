@@ -43,7 +43,7 @@ PREDEV_SOVEREIGN_ALLOWED_HOSTS="vllm.internal.yourcompany.com:8000,ollama:11434,
 | **Encryption in transit** | **TLS 1.2+** between clients, your reverse proxy/load balancer, internal model gateways, and datastores (with private CA support via `NODE_EXTRA_CA_CERTS`). |
 | **Encryption at rest** | Saved model endpoint API keys, custom request headers, and integration secrets are encrypted with **AES-256-GCM** using your cluster-managed `PREDEV_ENCRYPTION_KEY` (64-character hex key). Plaintext secrets are never returned by the API or UI after creation. |
 | **Zero training on customer code** | pre.dev never receives, accesses, or trains on your repositories, prompts, project memory, or build artifacts — all data remains strictly in your own MongoDB, Redis, and S3/MinIO storage. |
-| **SIEM and audit logging** | Services emit structured JSON logs covering authentication events, RBAC changes, API key rotations, agent session lifecycles, and model routing decisions to stdout/stderr for ingestion into Splunk, Datadog, Elastic, Sentinel, or your internal SIEM. |
+| **SIEM and audit logging** | Services emit structured JSON logs covering authentication events, RBAC changes, API key creation, rotation, and revocation, agent session lifecycles, and model routing decisions to stdout/stderr for ingestion into Splunk, Datadog, Elastic, Sentinel, or your internal SIEM. |
 
 ## Confidential Compute enclaves
 

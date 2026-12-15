@@ -1,7 +1,7 @@
 ---
 title: "Authentication"
-seoTitle: "API authentication: one pre.dev API key"
-description: "One pre.dev API key for REST, the AI Gateway, the SDKs, and MCP: where to find it, how to send it, and which accounts each interface accepts."
+seoTitle: "API authentication: pre.dev API keys"
+description: "One kind of pre.dev API key for REST, the AI Gateway, the SDKs, and MCP: where to create it, how to send it, and which accounts each interface accepts."
 ---
 
 import ApiKeyLocation from "/snippets/api-key-location.mdx";
@@ -9,7 +9,7 @@ import AuthHeaders from "/snippets/auth-headers.mdx";
 import BaseUrls from "/snippets/base-urls.mdx";
 import McpUrl from "/snippets/mcp-url.mdx";
 
-Every pre.dev interface uses the same account API key: specifications and browser tasks over REST, the AI Gateway, the SDKs, the MCP server, and plain-words actions in [Browser Agents Local](/browser-agents/local).
+Every pre.dev interface takes the same kind of key, a pre.dev API key (`pdk_…`): specifications and browser tasks over REST, the AI Gateway, the SDKs, the MCP server, and plain-words actions in [Browser Agents Local](/browser-agents/local).
 
 <BaseUrls />
 
@@ -17,11 +17,11 @@ Every pre.dev interface uses the same account API key: specifications and browse
 
 <ApiKeyLocation />
 
-Each account, your personal account or a team, has one key. The Built-in tab shows it in full with its last-used time. Keep it in your application's secret configuration and call pre.dev from a server, a script, or local development. Never ship the key in browser or mobile code.
+An account can have many keys, and each one works only in the account it was created in. Keep keys in your application's secret configuration and call pre.dev from a server, a script, or local development. Never ship a key in browser or mobile code.
 
-Apps you build on pre.dev already have the key in their environment as `PREDEV_API_KEY`; see [built into every app](/coding-agent/built-in).
+Apps you build on pre.dev already have a key in their environment as `PREDEV_API_KEY`; see [built into every app](/coding-agent/built-in).
 
-Keys issued before account API keys existed keep working. Use the `pdk_` key for new integrations.
+An account ID, a team ID, or a user ID is not an API key.
 
 ## Send the key
 
@@ -34,9 +34,9 @@ curl --fail-with-body https://api.pre.dev/browser-agent-status \
 
 The OpenAI SDKs send `Authorization: Bearer` and the Anthropic SDK sends `x-api-key`. The AI Gateway accepts both, so those SDKs need only a base URL and the key.
 
-## Rotate the key
+## Rotate or revoke a key
 
-Choose **Rotate** on the key's card. The old key keeps working for 15 minutes, so running apps can switch without a gap. Update your secret store, then confirm a request with the new key succeeds before the window closes.
+**Rotate** gives a key a new secret, shown once. You choose when the old secret stops: right away, in 15 minutes, or in 1 hour, so running apps can switch without a gap. **Revoke** stops a key at once. Lost a key? Rotate it or create a new one. See [managing API keys](/api-reference/api-keys).
 
 ## Which accounts each interface accepts
 
@@ -52,7 +52,7 @@ An account without a plan can call Browser Agents, the AI Gateway, and the MCP m
 
 ## Account and team context
 
-A personal key acts in your personal account. A team key selects the team's context for specifications and credit usage. Browser history is scoped to the authenticated caller. Submit and retrieve work with the same key.
+A key created in your personal account acts as you there. A key created in a team acts as its owner inside that team, so specifications and credit usage go to the team; it stops working if its owner leaves the team. See [keys in a team](/api-reference/api-keys#keys-in-a-team). Browser history is scoped to the authenticated caller. Submit and retrieve work with the same key.
 
 ## SDK setup
 
@@ -72,7 +72,7 @@ client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
 
 ## MCP sign-in
 
-`npx -y @predotdev/mcp setup` signs you in to pre.dev in the browser and saves the account API key in `~/.predev/mcp/credentials.json`, readable only by you, for every local coding agent. See [Connect the MCP server](/architect-agent/mcp-setup).
+`npx -y @predotdev/mcp setup` signs you in to pre.dev in the browser, which gives this computer an API key of its own, and saves it in `~/.predev/mcp/credentials.json`, readable only by you, for every local coding agent. See [Connect the MCP server](/architect-agent/mcp-setup).
 
 <McpUrl />
 

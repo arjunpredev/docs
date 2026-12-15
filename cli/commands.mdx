@@ -23,7 +23,12 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `predev credits [--json]` | Credits left, used this period, and your plan |
 | `predev memory import [--dry-run]` | Imports what your other coding agents remember. See [Memory](/coding-agent/memory#import-and-export) |
 | `predev mcp setup` | Adds the [pre.dev MCP server](/architect-agent/mcp-setup) to Claude Code, Codex, Cursor, and others. Also `check`, `login`, `logout`, `uninstall`. Needs Node.js 22 or later |
-| `predev logout` | Forgets the saved login on this computer |
+| `predev login` | Signs in from the terminal, in the browser or with a code. This computer gets an API key of its own |
+| `predev keys [--json]` | This computer's API key: name, first characters and last four, when it was created and last used |
+| `predev keys list [--json]` | Your API keys in this account. `*` marks this computer's |
+| `predev keys rotate [--overlap <minutes>] [--show] [--json]` | Replaces this computer's key and saves the new one here. `--overlap` keeps the old one working up to 60 minutes; `--show` prints the new key once. See [rotate a key](/api-reference/api-keys#rotate-a-key) |
+| `predev keys revoke [--json]` | Revokes this computer's key and signs out here |
+| `predev logout` | Revokes this computer's API key and forgets the saved login |
 | `predev --version`, `predev --help` | The installed version, and launch help |
 
 ## Build
@@ -153,7 +158,7 @@ Your own slash commands and skills appear in the `/` menu with the built-in ones
 
 | Variable | Effect |
 | --- | --- |
-| `PREDEV_API_KEY` | Signs in with your API key when the computer has no saved login |
+| `PREDEV_API_KEY` | Signs in with an [API key](/api-reference/api-keys) when the computer has no saved login. Rotate or revoke such a key on the web |
 | `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/scripts#what-a-run-may-do-beyond-this-folder) |
 | `CI` | When set, a scripted run never pulls the session's files into the checkout |
 | `PREDEV_CLAUDE_MEMORY` | `1` uses Claude Code's memory in every folder without asking, `0` never |

@@ -33,7 +33,12 @@ Two more ways in: the **CLI**, `predev`, runs the coding agent in a local reposi
 
 <AuthHeaders />
 
-Projects built on pre.dev already have the key as `PREDEV_API_KEY`. It spends the account's credits, so keep it on a server.
+Projects built on pre.dev already have a key as `PREDEV_API_KEY`. A key spends the account's credits, so keep it on a server.
+
+- A key is shown once, when it is created or rotated, and pre.dev cannot show it again. If you need a key, ask the user to create one. A lost key is rotated or replaced, never read back.
+- A key created in a team acts as its owner inside that team and uses the team's credits.
+- An account ID, team ID, or user ID is not a key.
+- [Managing API keys](/api-reference/api-keys) covers creating, rotating, and revoking keys, and keys in a team.
 
 ## Plan access
 
@@ -226,7 +231,7 @@ cd path/to/repo
 ~/.predev/bin/predev run "add input validation to the signup form with a test"
 ```
 
-1. Set `PREDEV_API_KEY` in the environment, not in a `.env` file. Copy the key from **Integrations → Built-in** in the dashboard. On a machine where someone signed in with the browser, the saved login is used instead; run `predev logout` to use the key.
+1. Set `PREDEV_API_KEY` in the environment, not in a `.env` file. Use a key created for this job and kept in the CI secret store; see [create a key](/api-reference/api-keys#create-a-key). On a machine where someone signed in with the browser, the saved login is used instead; run `predev logout` to use the key.
 2. Read standard output: `[predev]` progress lines, then the agent's final message. Errors are on standard error.
 3. Check the exit code: `0` finished, `1` failed or stopped, `2` not signed in or key rejected. Do not retry a `2` with the same key.
 4. If the output ends with a question, answer it with another `predev run` in the same directory.

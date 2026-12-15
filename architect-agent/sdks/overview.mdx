@@ -40,7 +40,7 @@ client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
 ```
 </CodeGroup>
 
-The client takes the API key from [Integrations](/api-reference/authentication) and an optional base URL (default `https://api.pre.dev`). Both SDKs also accept optional client-wide transport settings:
+The client takes a pre.dev [API key](/api-reference/api-keys) and an optional base URL (default `https://api.pre.dev`). Both SDKs also accept optional client-wide transport settings:
 
 - `timeout` — request timeout (milliseconds in TypeScript, seconds in Python).
 - `retries` — automatic retry count with backoff for transient network errors, `429`, and `5xx` responses.

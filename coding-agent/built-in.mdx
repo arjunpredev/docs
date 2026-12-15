@@ -20,7 +20,7 @@ The app can call any model in the pre.dev catalog through the [AI Gateway](/ai-g
 
 | Variable | Value |
 | --- | --- |
-| `PREDEV_API_KEY` | The account API key, `pdk_…`. Server-side only. |
+| `PREDEV_API_KEY` | A pre.dev key that pre.dev puts in the project for you, `pdk_…`. Server-side only. You never copy it; see [keys pre.dev uses for your projects](/api-reference/api-keys#keys-pre-dev-uses-for-your-projects). |
 | `PREDEV_API_URL` | `https://api.pre.dev` |
 | `PREDEV_PROJECT_ID` | This project's id, for usage attribution |
 
@@ -93,7 +93,7 @@ def summarize(text: str) -> str:
 ```
 </CodeGroup>
 
-Only the account's own project ids count; other ids are ignored. [`GET /v1/usage`](/ai-gateway/api/usage) reports the attributed totals. Validate and rate-limit any route that spends credits. For local development outside the sandbox, set `PREDEV_API_KEY` to your key and `PREDEV_API_URL=https://api.pre.dev`; see [authentication](/api-reference/authentication).
+Only the account's own project ids count; other ids are ignored. [`GET /v1/usage`](/ai-gateway/api/usage) reports the attributed totals. Validate and rate-limit any route that spends credits. For local development outside the sandbox, set `PREDEV_API_KEY` to a key you [create](/api-reference/api-keys#create-a-key) and `PREDEV_API_URL=https://api.pre.dev`; see [authentication](/api-reference/authentication).
 
 ## Payments
 

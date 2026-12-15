@@ -14,7 +14,8 @@ pre.dev is a long-horizon optimized coding harness for any model, open or closed
 
 ## Authenticate
 
-- One API key per account, `pdk_…`. Copy it from Integrations → Built-in in the pre.dev dashboard. Projects built on pre.dev already have it as `PREDEV_API_KEY`.
+- A pre.dev API key, `pdk_…`. The user creates it on Integrations → Built-in (https://pre.dev/projects/integrations). It is shown once and pre.dev cannot show it again: if it is lost, rotate it or create a new one. See https://docs.pre.dev/api-reference/api-keys.md. Projects built on pre.dev already have a key as `PREDEV_API_KEY`.
+- A key created in a team acts as its owner inside that team and uses the team's credits. An account, team, or user ID is not a key.
 - Send it as `Authorization: Bearer $PREDEV_API_KEY`. `x-api-key` also works.
 - Keep it on a server. It spends the account's credits.
 
