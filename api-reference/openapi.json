@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "pre.dev API",
-    "description": "Public REST API for the coding agent, software specifications, browser automation, and credit balance. Base URL: https://api.pre.dev. MCP is documented separately at https://docs.pre.dev/mcp/tools.",
-    "version": "1.1.0",
+    "description": "Public REST API for projects, model endpoints, architecture, memory, specifications, browser automation, managed sandboxes, managed storage and credit balance. AI Gateway operations are in a separate OpenAPI document.",
+    "version": "1.2.0",
     "contact": {
       "name": "pre.dev Support",
       "url": "https://pre.dev",
@@ -2431,6 +2431,119 @@
             "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nproject = client.agent.create_project(\"A habit tracker with daily streaks\", mode=\"plan\")\nprint(project[\"projectId\"])"
           }
         ]
+      },
+      "get": {
+        "operationId": "listAgentProjects",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List projects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "reverseEngineered": {
+                            "type": "boolean"
+                          },
+                          "mainSessionId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "progressPercent": {
+                            "type": "number"
+                          },
+                          "created": {},
+                          "updated": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "total": 0,
+                  "offset": 0,
+                  "limit": 20,
+                  "projects": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
       }
     },
     "/agent/projects/{id}/messages": {
@@ -2610,6 +2723,133 @@
             "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nclient.agent.send(\"507f1f77bcf86cd799439011\", \"Use email reminders, not push.\")"
           }
         ]
+      },
+      "get": {
+        "operationId": "getAgentMessages",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Read chat history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read chat history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "created": {},
+                          "sessionId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "messageType": {
+                            "type": "string"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "subAgentId": {
+                            "type": "string"
+                          },
+                          "toolName": {
+                            "type": "string"
+                          },
+                          "tokenUsage": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "sessionId": "507f1f77bcf86cd799439012",
+                  "count": 0,
+                  "messages": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
       }
     },
     "/agent/projects/{id}/events": {
@@ -4990,6 +5230,3396 @@
           }
         }
       }
+    },
+    "/agent/projects/{id}": {
+      "get": {
+        "operationId": "getAgentProject",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Get project details",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get project details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedProjectDetail"
+                },
+                "example": {
+                  "id": "507f1f77bcf86cd799439011",
+                  "name": "Habit tracker",
+                  "kind": "project",
+                  "reverseEngineered": false,
+                  "mainSessionId": "507f1f77bcf86cd799439012",
+                  "progressPercent": 0,
+                  "chatMode": "plan",
+                  "published": false,
+                  "previewUrl": null,
+                  "publishedUrl": null
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAgentProject",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Change project name or chat mode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "chatMode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "plan"
+                    ]
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "chatMode"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change project name or chat mode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedProjectDetail"
+                },
+                "example": {
+                  "id": "507f1f77bcf86cd799439011",
+                  "name": "Habit tracker",
+                  "kind": "project",
+                  "reverseEngineered": false,
+                  "mainSessionId": "507f1f77bcf86cd799439012",
+                  "progressPercent": 0,
+                  "chatMode": "plan",
+                  "published": false,
+                  "previewUrl": null,
+                  "publishedUrl": null
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgentProject",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Delete a project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete a project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "deleted": true,
+                  "id": "507f1f77bcf86cd799439011"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/sessions": {
+      "get": {
+        "operationId": "listAgentSessions",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List project sessions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeArchived",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List project sessions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "mainSessionId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChatSession"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "mainSessionId": "507f1f77bcf86cd799439012",
+                  "sessions": [
+                    {
+                      "id": "507f1f77bcf86cd799439012",
+                      "name": "Main",
+                      "slug": "main",
+                      "isMain": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAgentSession",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Create or fork a session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "forkFromSessionId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create or fork a session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "session": {
+                      "$ref": "#/components/schemas/ChatSession"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "session": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "name": "Reports",
+                    "slug": "reports",
+                    "isMain": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/sessions/{sid}/merge": {
+      "post": {
+        "operationId": "mergeAgentSession",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Merge a session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetSessionId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "autoMerge": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Merge a session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "prUrl": {
+                      "type": "string"
+                    },
+                    "prNumber": {
+                      "type": "integer"
+                    },
+                    "merged": {
+                      "type": "boolean"
+                    },
+                    "mergeCommitSha": {
+                      "type": "string"
+                    },
+                    "conflict": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "merged": true,
+                  "message": "Merged"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/sessions/{sid}": {
+      "delete": {
+        "operationId": "archiveAgentSession",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Archive a session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deleteBranch",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archive a session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "archived": true,
+                  "sessionId": "507f1f77bcf86cd799439012",
+                  "message": "Archived"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/sprints": {
+      "get": {
+        "operationId": "listAgentSprints",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List sprints",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated sprint statuses"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List sprints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "activeBySession": {},
+                    "sprints": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "phase": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "sessionId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "activeBySession": {},
+                  "sprints": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/todos": {
+      "get": {
+        "operationId": "listAgentTodos",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Read workflow todos",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nodeId",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read workflow todos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "todos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "sessionId": "507f1f77bcf86cd799439012",
+                  "todos": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/questions/{qid}/answer": {
+      "post": {
+        "operationId": "answerAgentQuestion",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Submit answers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "qid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "answers"
+                ],
+                "properties": {
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "questionIndex"
+                      ],
+                      "properties": {
+                        "questionIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "selectedOptions": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "customText": {
+                          "type": "string",
+                          "maxLength": 10000
+                        }
+                      },
+                      "anyOf": [
+                        {
+                          "required": [
+                            "selectedOptions"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "customText"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Submit answers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "answered": {
+                      "type": "boolean"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "questionId": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "answered": true,
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "questionId": "507f1f77bcf86cd799439012"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/commands/{name}": {
+      "post": {
+        "operationId": "runAgentCommand",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Run or poll a slash command",
+        "description": "For btw, supply question. After a 202 response poll the same command with the returned token.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "context",
+                "btw",
+                "review",
+                "security-review"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "question": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "thread": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "focus": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Run or poll a slash command",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "result": {}
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "command": "context",
+                  "sessionId": "507f1f77bcf86cd799439012",
+                  "result": {}
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Command pending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "pending": {
+                      "type": "boolean"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": false,
+                  "command": "review",
+                  "pending": true,
+                  "token": "example-token"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/schedules": {
+      "get": {
+        "operationId": "listAgentSchedules",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List schedules",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List schedules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "schedules": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AgentSchedule"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "schedules": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAgentSchedule",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Schedule a run",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "when": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "sessionId": {
+                    "type": "string"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "when",
+                      "prompt"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Schedule a run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schedule": {
+                      "$ref": "#/components/schemas/AgentSchedule"
+                    }
+                  }
+                },
+                "example": {
+                  "schedule": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "prompt": "Review tests",
+                    "status": "active",
+                    "everyMinutes": 120,
+                    "timezone": "UTC"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/schedules/{scheduleId}": {
+      "patch": {
+        "operationId": "updateAgentSchedule",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Pause or resume a schedule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "pause",
+                      "resume"
+                    ]
+                  },
+                  "paused": {
+                    "type": "boolean"
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "paused"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pause or resume a schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "schedule": {
+                      "$ref": "#/components/schemas/AgentSchedule"
+                    }
+                  }
+                },
+                "example": {
+                  "schedule": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "prompt": "Review tests",
+                    "status": "paused",
+                    "everyMinutes": 120,
+                    "timezone": "UTC"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgentSchedule",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Remove a schedule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scheduleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remove a schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    },
+                    "scheduleId": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "removed": true,
+                  "scheduleId": "507f1f77bcf86cd799439012"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/webhooks": {
+      "get": {
+        "operationId": "listAgentWebhooks",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List webhooks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List webhooks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "webhooks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AgentWebhook"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "webhooks": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAgentWebhook",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Create a webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "url",
+                  "events"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "run.completed",
+                        "sprint.completed",
+                        "question.asked",
+                        "schedule.fired",
+                        "build.paused"
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create a webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhook": {
+                      "$ref": "#/components/schemas/AgentWebhook"
+                    }
+                  }
+                },
+                "example": {
+                  "webhook": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "projectId": "507f1f77bcf86cd799439011",
+                    "url": "https://example.com/hooks",
+                    "events": [
+                      "run.completed"
+                    ],
+                    "enabled": true,
+                    "secret": "whsec_example"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/webhooks/{webhookId}": {
+      "patch": {
+        "operationId": "updateAgentWebhook",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Update a webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "webhookId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "run.completed",
+                        "sprint.completed",
+                        "question.asked",
+                        "schedule.fired",
+                        "build.paused"
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
+                  }
+                },
+                "minProperties": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhook": {
+                      "$ref": "#/components/schemas/AgentWebhook"
+                    }
+                  }
+                },
+                "example": {
+                  "webhook": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "projectId": "507f1f77bcf86cd799439011",
+                    "url": "https://example.com/hooks",
+                    "events": [
+                      "run.completed"
+                    ],
+                    "enabled": true,
+                    "secret": "whsec_****mple"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgentWebhook",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Remove a webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "webhookId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remove a webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "webhookId": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "deleted": true,
+                  "webhookId": "507f1f77bcf86cd799439012"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/webhooks/{webhookId}/test": {
+      "post": {
+        "operationId": "testAgentWebhook",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Send a test delivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "webhookId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Send a test delivery",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhookId": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "delivered": {
+                      "type": "boolean"
+                    },
+                    "statusCode": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "latencyMs": {
+                      "type": "number"
+                    },
+                    "deliveryId": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "webhookId": "507f1f77bcf86cd799439012",
+                  "event": "webhook.test",
+                  "delivered": true,
+                  "statusCode": 200,
+                  "latencyMs": 120
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/models": {
+      "get": {
+        "operationId": "listCustomModels",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List visible model endpoints",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List visible model endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CustomModelEndpoint"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "models": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCustomModel",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Register a model endpoint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "slug",
+                  "protocol",
+                  "baseUrl",
+                  "modelId"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "org",
+                      "project"
+                    ]
+                  },
+                  "enterpriseOrganizationId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "projectId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-_]{1,47}$"
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "openai",
+                      "anthropic"
+                    ]
+                  },
+                  "baseUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "modelId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "capabilities": {
+                    "type": "object",
+                    "properties": {
+                      "contextWindow": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "maxOutputTokens": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "supportsTools": {
+                        "type": "boolean"
+                      },
+                      "supportsVision": {
+                        "type": "boolean"
+                      },
+                      "reasoningEfforts": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "apiKey": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 4096,
+                    "writeOnly": true
+                  },
+                  "headers": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Register a model endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "$ref": "#/components/schemas/CustomModelEndpoint"
+                    }
+                  }
+                },
+                "example": {
+                  "model": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "name": "Research",
+                    "slug": "research",
+                    "modelId": "research-v2",
+                    "baseUrl": "https://models.example.com/v1",
+                    "scope": "user",
+                    "protocol": "openai",
+                    "enabled": true,
+                    "hasApiKey": false,
+                    "headerNames": []
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/models/{id}": {
+      "patch": {
+        "operationId": "updateCustomModel",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Change model settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-_]{1,47}$"
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "openai",
+                      "anthropic"
+                    ]
+                  },
+                  "baseUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "modelId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "capabilities": {
+                    "type": "object",
+                    "properties": {
+                      "contextWindow": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "maxOutputTokens": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "supportsTools": {
+                        "type": "boolean"
+                      },
+                      "supportsVision": {
+                        "type": "boolean"
+                      },
+                      "reasoningEfforts": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "apiKey": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 4096,
+                    "writeOnly": true
+                  },
+                  "headers": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change model settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "$ref": "#/components/schemas/CustomModelEndpoint"
+                    }
+                  }
+                },
+                "example": {
+                  "model": {
+                    "id": "507f1f77bcf86cd799439012",
+                    "name": "Research",
+                    "slug": "research",
+                    "modelId": "research-v2",
+                    "baseUrl": "https://models.example.com/v1",
+                    "scope": "user",
+                    "protocol": "openai",
+                    "enabled": true,
+                    "hasApiKey": false,
+                    "headerNames": []
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCustomModel",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Delete a model endpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete a model endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "deleted": true,
+                  "id": "507f1f77bcf86cd799439012"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/models/{id}/test": {
+      "post": {
+        "operationId": "testCustomModel",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Probe a model endpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Probe a model endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "latencyMs": {
+                      "type": "number"
+                    },
+                    "discoveredModels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "errorCategory": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "507f1f77bcf86cd799439012",
+                  "ok": true,
+                  "latencyMs": 280
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/traces": {
+      "get": {
+        "operationId": "listAgentTraces",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List turn traces",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List turn traces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "traces": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AgentTurnTrace"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "count": 0,
+                  "traces": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/traces/{traceId}": {
+      "get": {
+        "operationId": "getAgentTrace",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Get a turn trace or download OTLP JSON",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "traceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9_-]{4,64}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "otlp"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get a turn trace or download OTLP JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AgentTurnTrace"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "resourceSpans"
+                      ],
+                      "properties": {
+                        "resourceSpans": {
+                          "type": "array",
+                          "items": {}
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "traceId": "example-trace",
+                  "startedAtMs": 1788739200000
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/files": {
+      "get": {
+        "operationId": "listAgentFiles",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List workspace files",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prefix",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List workspace files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer"
+                          },
+                          "updatedAt": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "count": 0,
+                  "truncated": false,
+                  "files": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/files/content": {
+      "get": {
+        "operationId": "getAgentFile",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Read a workspace text file",
+        "description": "Use a relative path. Files over 2 MiB return 413. Sensitive paths are restricted.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sessionId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read a workspace text file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "updatedAt": {},
+                    "content": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "path": "README.md",
+                  "size": 5,
+                  "content": "Hello"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/env": {
+      "get": {
+        "operationId": "listProjectEnvironment",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "List configured variable names without values",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List configured variable names without values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "variables": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "isSet": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "count": 1,
+                  "variables": [
+                    {
+                      "name": "APP_REGION",
+                      "isSet": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/env/{name}": {
+      "put": {
+        "operationId": "setProjectVariable",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Set a project variable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z_][A-Z0-9_]{0,127}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 32768,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Set a project variable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "isSet": {
+                      "type": "boolean"
+                    },
+                    "appliedToRunningPreview": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "name": "APP_REGION",
+                  "isSet": true,
+                  "appliedToRunningPreview": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProjectVariable",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Remove a saved variable",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z_][A-Z0-9_]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remove a saved variable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "name": "APP_REGION",
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/preview": {
+      "get": {
+        "operationId": "getProjectPreview",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Read preview and publication status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read preview and publication status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "previewUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sandboxStatus": {
+                      "type": "string"
+                    },
+                    "published": {
+                      "type": "boolean"
+                    },
+                    "publishedUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mobileFramework": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "previewUrl": null,
+                  "sandboxStatus": "unknown",
+                  "published": false,
+                  "publishedUrl": null
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/publish": {
+      "post": {
+        "operationId": "publishAgentProject",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Publish a project",
+        "description": "Check success and error even for a 200 response.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publish a project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPublishResult"
+                },
+                "example": {
+                  "success": true,
+                  "url": "https://example.com"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unpublishAgentProject",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "Unpublish a project",
+        "description": "Check success and error even for a 200 response.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unpublish a project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPublishResult"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/sandboxes/health": {
+      "get": {
+        "operationId": "getSandboxHealth",
+        "tags": [
+          "Managed Sandboxes"
+        ],
+        "summary": "Read sandbox capacity and rates",
+        "security": [
+          {
+            "managedSandboxKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read sandbox capacity and rates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "activeCount": {
+                      "type": "integer"
+                    },
+                    "maxConcurrent": {
+                      "type": "integer"
+                    },
+                    "ratePerMinuteCredits": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "provider": "predev_managed",
+                  "activeCount": 0,
+                  "maxConcurrent": 5,
+                  "ratePerMinuteCredits": 0.05
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/sandboxes": {
+      "post": {
+        "operationId": "createManagedSandbox",
+        "tags": [
+          "Managed Sandboxes"
+        ],
+        "summary": "Start a new sandbox",
+        "security": [
+          {
+            "managedSandboxKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "projectId"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._-]{1,128}$"
+                  },
+                  "template": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "timeoutMs": {
+                    "type": "integer",
+                    "default": 900000,
+                    "description": "Positive values are clamped to 60000–3600000 ms."
+                  },
+                  "env": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Start a new sandbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedSandbox"
+                },
+                "example": {
+                  "sandboxId": "sandbox-123",
+                  "status": "running",
+                  "provider": "predev_managed"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/sandboxes/{id}": {
+      "get": {
+        "operationId": "getManagedSandbox",
+        "tags": [
+          "Managed Sandboxes"
+        ],
+        "summary": "Inspect a sandbox",
+        "security": [
+          {
+            "managedSandboxKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inspect a sandbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedSandbox"
+                },
+                "example": {
+                  "sandboxId": "sandbox-123",
+                  "status": "running",
+                  "provider": "predev_managed"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteManagedSandbox",
+        "tags": [
+          "Managed Sandboxes"
+        ],
+        "summary": "Destroy a sandbox",
+        "security": [
+          {
+            "managedSandboxKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Destroy a sandbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sandboxId": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "billedMinutes": {
+                      "type": "number"
+                    },
+                    "creditsCharged": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "sandboxId": "sandbox-123",
+                  "deleted": true,
+                  "billedMinutes": 0,
+                  "creditsCharged": 0
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/sandboxes/{id}/start": {
+      "post": {
+        "operationId": "startManagedSandbox",
+        "tags": [
+          "Managed Sandboxes"
+        ],
+        "summary": "Start a stopped sandbox",
+        "security": [
+          {
+            "managedSandboxKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "timeoutMs": {
+                    "type": "integer",
+                    "default": 900000,
+                    "description": "Positive values are clamped to 60000–3600000 ms."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Start a stopped sandbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedSandbox"
+                },
+                "example": {
+                  "sandboxId": "sandbox-123",
+                  "status": "running",
+                  "provider": "predev_managed"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/sandboxes/{id}/stop": {
+      "post": {
+        "operationId": "stopManagedSandbox",
+        "tags": [
+          "Managed Sandboxes"
+        ],
+        "summary": "Stop a sandbox",
+        "security": [
+          {
+            "managedSandboxKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stop a sandbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedSandbox"
+                },
+                "example": {
+                  "sandboxId": "sandbox-123",
+                  "status": "stopped",
+                  "provider": "predev_managed",
+                  "billedMinutes": 2,
+                  "creditsCharged": 0.1
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/storage/health": {
+      "get": {
+        "operationId": "getStorageHealth",
+        "tags": [
+          "Managed Storage"
+        ],
+        "summary": "Read storage configuration and limits",
+        "security": [
+          {
+            "managedStorageKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read storage configuration and limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "prefix": {
+                      "type": "string"
+                    },
+                    "bucketConfigured": {
+                      "type": "boolean"
+                    },
+                    "maxObjectBytes": {
+                      "type": "integer"
+                    },
+                    "presignTtlSeconds": {
+                      "type": "integer"
+                    },
+                    "ratePerGbCredits": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "provider": "predev_managed",
+                  "prefix": "sovereign/example/",
+                  "bucketConfigured": true,
+                  "maxObjectBytes": 104857600,
+                  "presignTtlSeconds": 300,
+                  "ratePerGbCredits": 0.1
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/storage/presign": {
+      "post": {
+        "operationId": "presignManagedObject",
+        "tags": [
+          "Managed Storage"
+        ],
+        "summary": "Get a short-lived object URL",
+        "description": "Use the returned method and headers at the signed URL. Keep the service token on the original request only.",
+        "security": [
+          {
+            "managedStorageKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "get",
+                      "put",
+                      "delete"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "contentLength": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "expiresInSeconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 900,
+                    "default": 300
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Get a short-lived object URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "fullKey": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "headers": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "creditsCharged": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "url": "https://storage.example.com/signed-example",
+                  "method": "GET",
+                  "key": "report.json",
+                  "fullKey": "sovereign/example/report.json",
+                  "expiresAt": "2026-12-15T10:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/storage/objects": {
+      "get": {
+        "operationId": "listManagedObjects",
+        "tags": [
+          "Managed Storage"
+        ],
+        "summary": "List objects",
+        "security": [
+          {
+            "managedStorageKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "prefix",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List objects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "prefix": {
+                      "type": "string"
+                    },
+                    "objects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "prefix": "sovereign/example/",
+                  "objects": [],
+                  "nextCursor": null,
+                  "truncated": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteManagedObject",
+        "tags": [
+          "Managed Storage"
+        ],
+        "summary": "Delete an object",
+        "description": "Specify the relative object key. A JSON body with key is also accepted in place of this parameter.",
+        "security": [
+          {
+            "managedStorageKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete an object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "key": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "deleted": true,
+                  "key": "report.json"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
+    },
+    "/v1/storage/usage": {
+      "get": {
+        "operationId": "getStorageUsage",
+        "tags": [
+          "Managed Storage"
+        ],
+        "summary": "Read managed storage usage",
+        "security": [
+          {
+            "managedStorageKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read managed storage usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "prefix": {
+                      "type": "string"
+                    },
+                    "objectCount": {
+                      "type": "integer"
+                    },
+                    "bytesStored": {
+                      "type": "number"
+                    },
+                    "operationsCount": {
+                      "type": "number"
+                    },
+                    "creditsBilled": {
+                      "type": "number"
+                    },
+                    "updatedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "prefix": "sovereign/example/",
+                  "objectCount": 0,
+                  "bytesStored": 0,
+                  "operationsCount": 0,
+                  "creditsBilled": 0,
+                  "updatedAt": null
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5005,6 +8635,18 @@
         "in": "header",
         "name": "x-api-key",
         "description": "Alternative to Authorization: Bearer."
+      },
+      "managedSandboxKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "pdk_sbx_…",
+        "description": "Use a Managed Sandboxes service key from https://docs.pre.dev/api-reference/api-keys#set-up-sovereign"
+      },
+      "managedStorageKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "pdk_stg_…",
+        "description": "Use a Managed Storage service key from https://docs.pre.dev/api-reference/api-keys#set-up-sovereign"
       }
     },
     "schemas": {
@@ -8407,6 +12049,452 @@
               "edgeCount": {
                 "type": "integer"
               }
+            }
+          }
+        }
+      },
+      "ManagedProjectDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reverseEngineered": {
+            "type": "boolean"
+          },
+          "mainSessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "progressPercent": {
+            "type": "number"
+          },
+          "created": {},
+          "updated": {},
+          "chatMode": {
+            "type": "string"
+          },
+          "previewUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "publishedUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "githubRepo": {},
+          "githubRepos": {
+            "type": "array",
+            "items": {}
+          }
+        }
+      },
+      "ChatSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "isMain": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "parentSessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gitBranch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deploymentUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastActivityAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AgentSchedule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shortId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "cron": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "everyMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "nextRunAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastRunAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runs": {
+            "type": "integer"
+          },
+          "creditsUsed": {
+            "type": "number"
+          }
+        }
+      },
+      "AgentWebhook": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "run.completed",
+                "sprint.completed",
+                "question.asked",
+                "schedule.fired",
+                "build.paused"
+              ]
+            },
+            "minItems": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Only the creation response includes the complete signing secret."
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastDeliveredAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failureCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "CustomModelEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "user",
+              "org",
+              "project"
+            ]
+          },
+          "enterpriseOrganizationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-_]{1,47}$"
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic"
+            ]
+          },
+          "baseUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "modelId": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "contextWindow": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maxOutputTokens": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "supportsTools": {
+                "type": "boolean"
+              },
+              "supportsVision": {
+                "type": "boolean"
+              },
+              "reasoningEfforts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "hasApiKey": {
+            "type": "boolean"
+          },
+          "apiKeyHint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "headerNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastTestedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastTestOk": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "AgentTurnTrace": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "startedAtMs": {
+            "type": "number"
+          },
+          "sessionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ProjectPublishResult": {
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "deploymentUrl": {
+            "type": "string"
+          },
+          "version": {},
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ManagedSandbox": {
+        "type": "object",
+        "properties": {
+          "sandboxId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "grpcAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previewTarget": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "activeMinutes": {
+            "type": "number"
+          },
+          "billedMinutes": {
+            "type": "number"
+          },
+          "creditsCharged": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "responses": {
+      "RequestError": {
+        "description": "Request failed. Check the HTTP status and error message.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Invalid request"
             }
           }
         }

@@ -6,21 +6,29 @@ description: "Tenant-isolated presigned object storage and build artifact cache 
 
 The **Managed Storage API** (`/v1/storage`) provides tenant-isolated object storage via short-lived SigV4 presigned URLs for build artifacts, screenshots, attachments, and caches — metered from your pre.dev credit balance. It is designed for [Enterprise Sovereign](/sovereign/overview) deployments that prefer managed artifact storage over provisioning and operating their own S3 or MinIO bucket.
 
-## Authentication & isolation
+## Connect storage
 
-- **Dedicated key scope**: Requires a storage-scoped API key (`pdk_stg_…`) sent via `Authorization: Bearer <key>`. General workspace keys (`pdk_…`), gateway keys (`pdk_gw_…`), and sandbox keys (`pdk_sbx_…`) are rejected (`403`).
-- **Strict prefix isolation**: Every object key is confined to a server-derived tenant namespace; path traversal (`..`, leading `/`, backslashes, control characters) is rejected (`400`).
-- **Short-lived presigned URLs**: Single-object presigned URLs expire in 60–900 seconds (default 300s) and never expose underlying bucket credentials.
-- **Metering**: Credit-metered per operation and storage volume via your account's credit balance.
+Use the **Managed Storage key** (`pdk_stg_…`) from [Set up Sovereign](/api-reference/api-keys#set-up-sovereign). On a VPC install, paste it in **Sovereign Admin**. For direct API calls, send this key only to the storage API. A named API key or a key for another service returns `403`.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `POST` | `/v1/storage/presign-put` | Issue a short-lived presigned `PUT` URL for uploading an object (up to 100 MiB) |
-| `POST` | `/v1/storage/presign-get` | Issue a short-lived presigned `GET` URL for downloading an object |
-| `GET` | `/v1/storage/objects` | List objects within your tenant prefix (paginated) |
-| `HEAD` | `/v1/storage/objects` | Check object existence and metadata (`key` query parameter) |
-| `DELETE` | `/v1/storage/objects` | Delete an object (`key` query parameter) |
+| GET | `/v1/storage/health` | Check bucket configuration, maximum object size, URL lifetime and rate |
+| POST | `/v1/storage/presign` | Request a short-lived URL for `get`, `put` or `delete` |
+| GET | `/v1/storage/objects` | List objects by optional `prefix`, `cursor` and `limit` (default 100, maximum 200) |
+| DELETE | `/v1/storage/objects` | Delete an object by `key` in the query or JSON body |
+| GET | `/v1/storage/usage` | Read object count, bytes stored, operations and credits billed |
 
-Create and manage `pdk_stg_…` keys from **Integrations → Built-in → Sovereign managed keys** in the pre.dev dashboard. See [Sovereign setup](/sovereign/setup) for configuring `/v1/storage` in a self-hosted VPC deployment.
+## Download an object
+
+```bash
+curl --fail-with-body https://api.pre.dev/v1/storage/presign \
+  -H "Authorization: Bearer $PREDEV_STORAGE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"operation":"get","key":"builds/report.json"}'
+```
+
+Use the returned `method`, `url` and any returned `headers` for the second request. Keep the signed URL private. **Leave the pre.dev bearer token out of that request.** The URL expires at `expiresAt`. Set `expiresInSeconds` to request 60–900 seconds (default 300).
+
+Use a relative `key` within your workspace, up to 512 characters. For an upload, set `operation` to `put` and provide the corresponding `contentType` and `contentLength` in bytes. Check `maxObjectBytes` on the health endpoint for the limit (default 100 MiB). For a paginated listing, pass `nextCursor` back as `cursor` while `truncated` is true.

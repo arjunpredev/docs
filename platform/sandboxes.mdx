@@ -10,21 +10,28 @@ The **Managed Sandboxes API** (`/v1/sandboxes`) provides isolated cloud workspac
   Looking for local laptop isolation instead of cloud sandboxes? Use `predev --sandbox microvm` or `/sandbox` in the CLI — see [The local workspace](/cli/local-workspace).
 </Note>
 
-## Authentication & isolation
+## Connect a sandbox
 
-- **Dedicated key scope**: Requires a sandbox-scoped API key (`pdk_sbx_…`) sent via `Authorization: Bearer <key>`. General workspace keys (`pdk_…`), gateway keys (`pdk_gw_…`), and storage keys (`pdk_stg_…`) are rejected (`403`).
-- **Tenant isolation**: Every sandbox is bound to the authenticated caller's subject; accessing another tenant's sandbox ID returns `404`.
-- **Safe environment filtering**: Reserved platform environment variables are stripped before container start.
-- **Concurrency & billing**: Enforces a per-account concurrent running sandbox cap (`429` when reached) and settles runtime credits deterministically on stop or destroy (`0.05` credits/minute, 1-minute minimum per running interval; stopped sandboxes incur `0` credits).
+Use the **Managed Sandboxes key** (`pdk_sbx_…`) from [Set up Sovereign](/api-reference/api-keys#set-up-sovereign). On a VPC install, paste it in **Sovereign Admin**. For direct API calls, keep the key on your server and send it as a bearer token. A named API key or a key for another service returns `403`.
+
+```bash
+curl --fail-with-body https://api.pre.dev/v1/sandboxes/health \
+  -H "Authorization: Bearer $PREDEV_SANDBOX_KEY"
+```
+
+Check `activeCount`, `maxConcurrent` and `ratePerMinuteCredits` before creating a sandbox. When you reach the running limit, starting another sandbox returns `429`. Stop or destroy an unused sandbox to settle its runtime charges.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `POST` | `/v1/sandboxes` | Provision a new isolated workspace sandbox |
-| `GET` | `/v1/sandboxes/{id}` | Inspect sandbox status, endpoint URL, and runtime metadata |
-| `POST` | `/v1/sandboxes/{id}/exec` | Execute a command inside the sandbox |
-| `POST` | `/v1/sandboxes/{id}/stop` | Stop a running sandbox and settle elapsed runtime credits |
-| `DELETE` | `/v1/sandboxes/{id}` | Destroy a sandbox permanently and settle any remaining runtime |
+| GET | `/v1/sandboxes/health` | Check capacity and the current rate |
+| POST | `/v1/sandboxes` | Create and start a sandbox |
+| GET | `/v1/sandboxes/{id}` | Read its status and connection details |
+| POST | `/v1/sandboxes/{id}/start` | Start a stopped sandbox |
+| POST | `/v1/sandboxes/{id}/stop` | Pause the sandbox and settle runtime credits |
+| DELETE | `/v1/sandboxes/{id}` | Destroy the sandbox and settle remaining charges |
 
-Create and manage `pdk_sbx_…` keys from **Integrations → Built-in → Sovereign managed keys** in the pre.dev dashboard. See [Sovereign setup](/sovereign/setup) for wiring `/v1/sandboxes` into a self-hosted VPC deployment.
+Create with a JSON `projectId` of 1–128 letters, digits, dots, underscores or hyphens. You can also supply `template`, `env` and `timeoutMs`. The service filters reserved environment variables. The timeout defaults to 15 minutes. Positive values are limited to 1–60 minutes.
+
+A successful create returns `201`. Use the returned `sandboxId` as `{id}`. A sandbox outside your key’s workspace returns `404`. The HTTP API manages the sandbox lifecycle. Use the runner connection it returns to work inside the sandbox.

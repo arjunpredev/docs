@@ -22,13 +22,13 @@ curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/preview" \
 Returns:
 - `previewUrl`: live sandbox preview URL (or `null` before first deploy)
 - `sandboxStatus`: current sandbox state (`running`, `paused`, `unknown`)
-- `published`: `true` when a permanent published deployment is active
-- `publishedUrl`: permanent public URL when published (or `null`)
+- `published`: `true` when a published deployment is active
+- `publishedUrl`: public URL when published (or `null`)
 - `mobileFramework`: present for mobile builds (for example `expo`)
 
 ## Publish (`POST /agent/projects/{id}/publish`)
 
-Promotes the project's latest verified build to its permanent published URL.
+Publishes the project if it passes the [publish checks](/coding-agent/building/publish). You can supply a `note` of up to 500 characters. For both publish and unpublish, inspect `success` even after HTTP `200`. If it is `false`, read `error`.
 
 ```bash
 curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/publish" \

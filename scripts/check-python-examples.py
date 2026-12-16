@@ -19,6 +19,7 @@ BATCH = {
     "results": [{"status": "SUCCESS", "data": {"heading": "Example Domain"}, "creditsUsed": 0.1}],
     "totalCreditsUsed": 0.1,
 }
+private_calls = []
 calls = []
 uploads = []
 streams = []
@@ -44,13 +45,19 @@ def response(value):
     result = requests.Response()
     result.status_code = 200
     result._content = json.dumps(value).encode()
+    result._content_consumed = True  # A fully buffered fixture has no raw socket to close.
     result.headers["Content-Type"] = "application/json"
     return result
 
 
 def send(method, url, **kwargs):
     parsed = urlparse(url)
-    assert parsed.scheme == "https" and parsed.netloc == "api.pre.dev"
+    assert parsed.scheme == "https"
+    if parsed.netloc == "predev.internal.yourcompany.com":
+        assert method == "POST" and parsed.path == "/agent/projects"
+        private_calls.append(parsed.path)
+    else:
+        assert parsed.netloc == "api.pre.dev"
     assert kwargs["headers"]["Authorization"] == "Bearer docs-test-key"
     calls.append((method, parsed.path))
     if parsed.path.startswith("/agent/projects"):
@@ -112,7 +119,6 @@ def agent(method, route, kwargs):
     if route == "/agent/projects/:id/events":
         assert kwargs.get("stream") is True
         result = response({})
-        result._content_consumed = True
         lines = [": ping", ""]
         for event, data in AGENT_EVENTS:
             lines += ["event: " + event, "data: " + json.dumps(data), ""]
@@ -133,7 +139,7 @@ def reject_network(*args, **kwargs):
     raise AssertionError("Unmocked network access is forbidden in documentation tests")
 
 
-guides = ["architect-agent/sdks/overview", "browser-agents/quickstart", "api-reference/quickstart"]
+guides = ["architect-agent/sdks/overview", "browser-agents/quickstart", "api-reference/quickstart", "sovereign/setup"]
 with tempfile.TemporaryDirectory(prefix="predev-docs-python-") as directory:
     pdf = Path(directory) / "requirements.pdf"
     pdf.write_bytes(b"%PDF-1.4\nExample fixture\n")
@@ -158,6 +164,7 @@ with tempfile.TemporaryDirectory(prefix="predev-docs-python-") as directory:
                         exec(compile(sample["source"], f"openapi {method} {url}", "exec"), {})
                     endpoint_samples += 1
 assert endpoint_samples >= 16, endpoint_samples
+assert private_calls == ["/agent/projects"]
 assert len(uploads) == 1
 assert len(streams) == 1
 for call in ("POST /agent/projects", "GET /agent/projects/:id/events", "POST /agent/projects/:id/build",

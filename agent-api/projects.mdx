@@ -52,7 +52,7 @@ curl --fail-with-body -X PATCH "https://api.pre.dev/agent/projects/$PROJECT_ID" 
 
 ## Delete project (`DELETE /agent/projects/{id}`)
 
-Permanently deletes the project, stops any running agent, and tears down associated sandboxes and routes. Requires project owner or organization admin role.
+Requires owner access. On success the response includes `deleted: true` and the project `id`.
 
 ```bash
 curl --fail-with-body -X DELETE "https://api.pre.dev/agent/projects/$PROJECT_ID" \

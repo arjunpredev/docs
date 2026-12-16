@@ -583,6 +583,7 @@
               "agent-api/schedules",
               "agent-api/commands",
               "agent-api/webhooks",
+              "agent-api/models",
               "agent-api/files-and-env",
               "agent-api/preview-and-publish"
             ]

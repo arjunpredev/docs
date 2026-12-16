@@ -6,7 +6,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 
-const guides = ['architect-agent/sdks/overview', 'browser-agents/quickstart', 'api-reference/quickstart'];
+const guides = ['architect-agent/sdks/overview', 'browser-agents/quickstart', 'api-reference/quickstart', 'sovereign/setup'];
 const sources = new Map();
 for (const guide of guides) {
   const text = await fs.readFile(`${guide}.mdx`, 'utf8');
@@ -44,6 +44,7 @@ let calls = 0;
 let uploads = 0;
 let streams = 0;
 const agentCalls = [];
+const privateCalls = [];
 const agentProject = {projectId:id,sessionId:'507f1f77bcf86cd799439012'};
 const agentEvents = [
   ['cursor', {cursor:'c1'}],
@@ -58,7 +59,13 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, options = {}) => {
   calls++;
   const parsed = new URL(url);
-  assert.equal(parsed.origin, 'https://api.pre.dev');
+  if (parsed.origin === 'https://predev.internal.yourcompany.com') {
+    assert.equal(options.method, 'POST');
+    assert.equal(parsed.pathname, '/agent/projects');
+    privateCalls.push(parsed.pathname);
+  } else {
+    assert.equal(parsed.origin, 'https://api.pre.dev');
+  }
   assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer docs-test-key');
   if (parsed.pathname.startsWith('/agent/projects')) {
     const route = parsed.pathname.replace(id, ':id');
@@ -120,6 +127,7 @@ try {
   }
   assert.equal(uploads, 1);
   assert.equal(streams, 1);
+  assert.deepEqual(privateCalls, ['/agent/projects']);
   // The agent walkthrough: create, two streams, build next, status, send, stop, and the error example's build.
   for (const call of ['POST /agent/projects', 'GET /agent/projects/:id/events', 'POST /agent/projects/:id/build', 'GET /agent/projects/:id/status', 'POST /agent/projects/:id/messages', 'POST /agent/projects/:id/stop']) {
     assert.ok(agentCalls.includes(call), `agent example never called ${call}`);

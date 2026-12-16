@@ -38,6 +38,7 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 | Method | Path | Reference |
 | --- | --- | --- |
 | GET, PATCH, DELETE | `/agent/projects`, `/agent/projects/{id}` | [Manage projects](/agent-api/projects) |
+| GET, POST, PATCH, DELETE | `/agent/models` and `/agent/models/{id}` | [Custom model endpoints](/agent-api/models) |
 | POST | `/agent/projects` | [Create a project](/agent-api/create-project) |
 | GET, POST | `/agent/projects/{id}/search` | [Search project](/agent-api/search) |
 | POST | `/agent/projects/{id}/messages` | [Send a message](/agent-api/send-message) |
@@ -51,7 +52,7 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 | GET, POST, PATCH, DELETE | `/agent/projects/{id}/schedules` | [Schedules](/agent-api/schedules) |
 | POST | `/agent/projects/{id}/commands/{name}` | [Slash commands](/agent-api/commands) |
 | GET, POST, PATCH, DELETE | `/agent/projects/{id}/webhooks` (+ `/test`) | [Outbound webhooks](/agent-api/webhooks) |
-| GET, PUT, DELETE | `/agent/projects/{id}/files`, `/files/content`, `/env` | [Files & environment variables](/agent-api/files-and-env) |
+| GET, PUT, DELETE | `/agent/projects/{id}/files`, `/files/content`, `/env`, `/env/{name}` | [Files & environment variables](/agent-api/files-and-env) |
 | GET, POST, DELETE | `/agent/projects/{id}/preview`, `/publish` | [Preview & publish](/agent-api/preview-and-publish) |
 
 See the [Agent API overview](/agent-api/overview) for the flow, access, and limits.

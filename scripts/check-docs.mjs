@@ -81,6 +81,21 @@ for (const [slug, text] of pages) {
     check(!seen.has(operation), `Duplicate reference for ${specFile} ${operation}`);
     seen.set(operation, slug);
   }
+  // Grouped reference pages use one explicit method/path row per operation.
+  if (/^(agent-api|platform)\//.test(slug) && !slug.endsWith('/overview') && !binding) {
+    const rows = [...text.matchAll(/^\| `?(GET|POST|PUT|PATCH|DELETE)`? \| `(\/[^`]+)` \|/gm)];
+    check(rows.length > 0, `Missing endpoint table: ${slug}`);
+    for (const [, method, url] of rows) {
+      const operation = `${method} ${url}`;
+      check(operations.has(operation), `Unknown endpoint on ${slug}: ${operation}`);
+      check(!referenced.has(operation), `Duplicate reference for ${operation}`);
+      referenced.set(operation, slug);
+    }
+  }
+  if (slug !== 'changelog') {
+    check(!/Integrations\s*→\s*(API Keys|Built-in\s*→\s*Sovereign managed keys)/i.test(text),
+      `Outdated key location on ${slug}. Link to /api-reference/api-keys.`);
+  }
   for (const match of text.matchAll(/```json[^\n]*\n([\s\S]*?)\n\s*```/g)) {
     try { JSON.parse(match[1]); jsonExamples++; }
     catch (error) { failures.push(`Invalid JSON example on ${slug}: ${error.message}`); }
@@ -154,6 +169,15 @@ for (const [name, bySlug] of diagramUse) {
 
 // Validate examples consumed by Mintlify's generated request/response panels.
 // Every JSON response, errors included, carries at least one example.
+// Each managed service requires its own bearer token even on its health route.
+for (const [url, methods] of Object.entries(api.paths)) {
+  const scheme = url.startsWith('/v1/storage/') ? 'managedStorageKey'
+    : url.startsWith('/v1/sandboxes') ? 'managedSandboxKey' : null;
+  if (!scheme) continue;
+  for (const [method, operation] of Object.entries(methods)) {
+    assert.deepEqual(operation.security, [{ [scheme]: [] }], `Wrong credential for ${method} ${url}`);
+  }
+}
 let openapiExamples = 0;
 for (const [spec, specDefs, file] of [[api, defs, 'api-reference/openapi.json'], [gateway, gatewayDefs, gatewaySpecPath]]) {
   const resolve = response => (response?.$ref ? spec.components.responses[response.$ref.split('/').pop()] : response);
@@ -195,10 +219,43 @@ for (const omitted of ['codingAgentSpecJson','humanSpecJson','codingAgentSpecMar
 const sourceIndex = process.argv.indexOf('--source-root');
 if (sourceIndex !== -1) {
   const sourceRoot = path.resolve(process.argv[sourceIndex+1] || '..');
-  const sources = await Promise.all(['api_endpoints.ts','browser_agents.ts','agent_api.ts'].map(f => fs.readFile(path.join(sourceRoot,'predev-app/backend/src/routes',f),'utf8')));
-  const routes = new Set(sources.flatMap(source => [...source.matchAll(/router\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)/g)].map(([,method,url]) => `${method.toUpperCase()} ${url.replace(/:([\w]+)/g, '{$1}')}`)));
-  // Internal agent media uploads (screenshots, browser-flow recordings) are
-  // implementation endpoints, not public REST.
+  const routeDir = path.join(sourceRoot, 'predev-app/backend/src/routes');
+  const routes = new Set();
+  const scanned = new Set();
+  // Follow mounted registration functions, including nested agent_api extensions.
+  // Scanning every .ts file would also count test fixtures and unmounted routers.
+  async function collectRoutes(file, prefix = '') {
+    if (scanned.has(file)) return;
+    scanned.add(file);
+    const source = await fs.readFile(path.join(routeDir, file), 'utf8');
+    for (const [, method, pattern] of source.matchAll(/router\.(get|post|put|patch|delete|head|options)\(\s*['"]([^'"]+)/g)) {
+      const url = (prefix + pattern).replace(/\/$/, '').replace(/:(\w+)/g, '{$1}');
+      routes.add(`${method.toUpperCase()} ${url}`);
+    }
+    if (file === 'agent_api.ts' || file.startsWith('agent_api/')) {
+      for (const [, name, module] of source.matchAll(/import\s*{\s*(register\w+Routes)\s*}\s*from\s*['"](\.\/[\w/]+)['"]/g)) {
+        if (new RegExp(`\\b${name}\\(\\s*router\\b`).test(source)) {
+          await collectRoutes(path.posix.join(path.posix.dirname(file), module + '.ts'));
+        }
+      }
+    }
+    // This link is issued as part of a run result. If its contract changes,
+    // review it instead of silently excluding a public API operation.
+    if (file === 'browser_agents.ts') {
+      const redirect = source.match(/router\.get\('\/browser-agent-screenshot',([\s\S]*?)\n}\);/)?.[1];
+      if (redirect?.includes('verifyScreenshotLink(') && redirect.includes('res.redirect(302,')) {
+        routes.delete('GET /browser-agent-screenshot');
+      }
+    }
+  }
+  for (const file of ['api_endpoints.ts', 'browser_agents.ts', 'agent_api.ts']) await collectRoutes(file);
+  const entry = await fs.readFile(path.join(routeDir, '../index.ts'), 'utf8');
+  for (const [file, router] of [['managed_sandboxes.ts', 'managedSandboxesRouter'], ['managed_storage.ts', 'managedStorageRouter']]) {
+    const prefix = entry.match(new RegExp(`app\\.use\\(\\s*['"]([^'"]+)['"],\\s*${router}\\s*\\)`))?.[1];
+    check(prefix, `Missing router mount for ${router}`);
+    if (prefix) await collectRoutes(file, prefix);
+  }
+  // Internal agent media uploads.
   routes.delete('POST /api/upload-agent-screenshot');
   routes.delete('POST /api/agent-flow-recording');
   // Product directive: the proposal-vetting suite stays out of the public docs.
@@ -212,6 +269,7 @@ if (sourceIndex !== -1) {
   const toolList = registry.match(/MCP_TOOLS[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1] ?? '';
   const names = [...new Set([
     ...[...toolList.matchAll(/\bname:\s*['"]([^'"]+)['"]/g)].map(m => m[1]),
+    ...[...registry.matchAll(/tools\.splice\([^)]*?{\s*name:\s*['"]([^'"]+)['"]/g)].map(m => m[1]),
     ...[...registry.matchAll(/(?:registerTool|register)\(\s*['"]([^'"]+)/g)].map(m => m[1])
   ])];
   check(names.length > 0, 'Found no MCP tool registrations in services/MCP/server.ts; update the parser');

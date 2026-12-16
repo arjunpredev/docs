@@ -7,8 +7,8 @@
 
 - [Guide for agents](https://docs.pre.dev/agents.md): Interfaces, API key, plans, recipes, polling, errors, limits.
 - [skill.md](https://docs.pre.dev/skill.md): Capability summary (`npx skills add https://docs.pre.dev`).
-- [REST API OpenAPI](https://docs.pre.dev/api-reference/openapi.json): Agent, specs, architecture, memory, browser, credits (`https://api.pre.dev`).
-- [AI Gateway OpenAPI](https://docs.pre.dev/api-reference/ai-gateway.openapi.json): Every `/v1` operation and error examples.
+- [REST API OpenAPI](https://docs.pre.dev/api-reference/openapi.json): Agent, specs, architecture, memory, browser, credits, managed services (`https://api.pre.dev`).
+- [AI Gateway OpenAPI](https://docs.pre.dev/api-reference/ai-gateway.openapi.json): AI Gateway operations and error examples.
 - Product MCP: `npx -y @predotdev/mcp setup` (local + Chrome; headless with `PREDEV_API_KEY`). Hosted: `https://api.pre.dev/mcp`.
 - CLI CI: `PREDEV_API_KEY=pdk_… predev run "<task>"` (`0` done, `1` failed, `2` auth).
 - Docs MCP: `https://docs.pre.dev/mcp`. Full text: `https://docs.pre.dev/llms-full.txt` (add `.md` to any page).
@@ -78,6 +78,7 @@
 - [Sprints, todos, and questions](https://docs.pre.dev/agent-api/workflow.md): Sprints, todos, answer questions.
 - [Agent schedules](https://docs.pre.dev/agent-api/schedules.md): Cloud cron schedules CRUD.
 - [Agent slash commands](https://docs.pre.dev/agent-api/commands.md): compact, context, btw, review.
+- [Custom model API](https://docs.pre.dev/agent-api/models.md): Configure and test model endpoints.
 - [Outbound webhooks](https://docs.pre.dev/agent-api/webhooks.md): Signed webhooks CRUD and test.
 - [Files & environment variables](https://docs.pre.dev/agent-api/files-and-env.md): Workspace files and encrypted project env vars.
 - [Preview & publish](https://docs.pre.dev/agent-api/preview-and-publish.md): Preview URL, publish, unpublish.

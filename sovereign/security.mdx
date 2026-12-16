@@ -9,20 +9,25 @@ description: "Zero-egress air-gap enforcement, offline Ed25519 licensing, SSRF a
 
 ## Zero-egress air-gap behavior
 
-Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by default across every service in the stack:
+The app and agent enable Sovereign mode (`PREDEV_SOVEREIGN=1`). For an air-gapped deployment, stage the required images, CLI binaries and dependencies internally, configure local services, and enforce isolation with your network policy. The signed air-gap license blocks pre.dev managed services.
 
-- **Zero telemetry and no phone-home**: product analytics, error reporting, update checks, and hosted billing callbacks are disabled at startup.
-- **No cloud model routers**: external hosted model catalogs and third-party routing proxies are disabled; inference traffic goes exclusively to endpoints you explicitly configure and allowlist (see [Connecting models](/sovereign/setup#connecting-models) and [Custom models](/coding-agent/integrations/custom-models)).
-- **Local identity and enterprise SSO**: integrate directly with your internal **SAML 2.0** or **OIDC** identity provider, or run built-in **local authentication** in fully disconnected environments with no external IdP dependency.
-- **Self-hosted developer distribution**: the CLI installer (`GET /install-cli.sh`) is served directly from your internal gateway so developer onboarding never touches public endpoints.
+On a connected VPC, each optional [managed service](/sovereign/setup#optional-managed-services) changes what crosses your network boundary.
+
+| Service | Data sent outside your network |
+| --- | --- |
+| AI Gateway | Inference requests, including the prompts and context you send |
+| Managed Sandboxes | Workspace files and execution inputs for hosted builds |
+| Managed Storage | Objects you upload, such as build artifacts and caches |
+
+Review external model endpoints, integrations, identity providers and package downloads separately.
 
 ## Offline Ed25519 licensing
 
 Every Sovereign deployment activates with a cryptographically signed **Ed25519 license file** (`pdl_v1…`) verified completely offline against a public key bundled in the runtime image.
 
 - **Fail-closed verification**: if the license file is missing, tampered with, malformed, or past its expiration timestamp, the gateway refuses to start Sovereign endpoints rather than degrading silently.
-- **Zero phone-home**: license verification never issues a network request, allowing indefinite disconnected operation in air-gapped networks.
-- **Signed entitlements**: the payload encodes your organization identifier, deployment tier (`sovereign-vpc` or `sovereign-airgap`), seat allowance, and expiration timestamp.
+- **Zero phone-home**: license verification never issues a network request, so the signed license works offline until it expires.
+- **Signed entitlements**: the payload encodes your organization identifier, deployment tier, seat allowance, and expiration timestamp.
 - **Predictable rotation**: Sovereign VPC uses 35-day rolling offline licenses refreshed from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1), while Sovereign Air-Gap issues annual offline licenses. See [License renewal](/sovereign/troubleshooting#license-renewal-workflow).
 
 ## Private-host allowlisting and SSRF protection
@@ -40,9 +45,9 @@ PREDEV_SOVEREIGN_ALLOWED_HOSTS="vllm.internal.yourcompany.com:8000,ollama:11434,
 
 | Control | Implementation |
 | --- | --- |
-| **Encryption in transit** | **TLS 1.2+** between clients, your reverse proxy/load balancer, internal model gateways, and datastores (with private CA support via `NODE_EXTRA_CA_CERTS`). |
-| **Encryption at rest** | Saved model endpoint API keys, custom request headers, and integration secrets are encrypted with **AES-256-GCM** using your cluster-managed `PREDEV_ENCRYPTION_KEY` (64-character hex key). Plaintext secrets are never returned by the API or UI after creation. |
-| **Zero training on customer code** | pre.dev never receives, accesses, or trains on your repositories, prompts, project memory, or build artifacts — all data remains strictly in your own MongoDB, Redis, and S3/MinIO storage. |
+| **Encryption in transit** | Configure **TLS 1.2+** between clients, your reverse proxy/load balancer, internal model gateways, and datastores (with private CA support via `NODE_EXTRA_CA_CERTS`). |
+| **Encryption at rest** | Saved model endpoint API keys, custom request headers, and integration secrets are encrypted with **AES-256-GCM** using your cluster-managed `ENV_ENCRYPTION_KEY`. Protect the installer’s `.env` and any deployment secrets separately. |
+| **Data location** | With internal services, your data stays in your deployment. Review the optional managed services above before enabling them. |
 | **SIEM and audit logging** | Services emit structured JSON logs covering authentication events, RBAC changes, API key creation, rotation, and revocation, agent session lifecycles, and model routing decisions to stdout/stderr for ingestion into Splunk, Datadog, Elastic, Sentinel, or your internal SIEM. |
 
 ## Confidential Compute enclaves
