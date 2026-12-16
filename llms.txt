@@ -67,6 +67,7 @@
 - [Agent API](https://docs.pre.dev/agent-api/overview.md): Drive the coding agent over REST.
 - [Manage projects](https://docs.pre.dev/agent-api/projects.md): GET/PATCH/DELETE /agent/projects.
 - [Create a project via API](https://docs.pre.dev/agent-api/create-project.md): POST /agent/projects.
+- [Search project](https://docs.pre.dev/agent-api/search.md): GET/POST /agent/projects/{id}/search.
 - [Send a message](https://docs.pre.dev/agent-api/send-message.md): Start a turn with optional mode/model.
 - [Messages & OTel traces](https://docs.pre.dev/agent-api/history-and-traces.md): GET chat history and OTel traces.
 - [Stream agent events](https://docs.pre.dev/agent-api/events.md): SSE events, cursor resume.
@@ -95,7 +96,7 @@
 - [Search architecture](https://docs.pre.dev/architecture-api/search.md): Ranked C1-C4 node and symbol search.
 - [Memory API](https://docs.pre.dev/memory-api/overview.md): Master Memory REST API and injection guards.
 - [List memories](https://docs.pre.dev/memory-api/list.md): GET /memories.
-- [Search memories](https://docs.pre.dev/memory-api/search.md): GET /memories/search (hybrid BM25 + vector).
+- [Search memories](https://docs.pre.dev/memory-api/search.md): GET /memories/search.
 - [Create a memory](https://docs.pre.dev/memory-api/create.md): POST /memories.
 - [Update a memory](https://docs.pre.dev/memory-api/update.md): PATCH /memories/{id}.
 - [Archive or delete a memory](https://docs.pre.dev/memory-api/delete.md): DELETE /memories/{id}.

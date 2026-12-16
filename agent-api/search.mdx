@@ -1,0 +1,49 @@
+---
+title: "Search project"
+seoTitle: "Agent API: semantic and graph search across a project"
+description: "Search across a project's architecture, source files, code symbols, plan stories, commits, and agent memory."
+---
+
+Query across a project's full context — architecture nodes, C4 files and symbols, milestones/stories/subtasks, commits, and project memory — or traverse relationships between nodes.
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| `GET` | `/agent/projects/{id}/search` | Viewer | 60 |
+| `POST` | `/agent/projects/{id}/search` | Viewer | 60 |
+
+## Semantic search (`GET`)
+
+```bash
+curl --fail-with-body \
+  "https://api.pre.dev/agent/projects/$PROJECT_ID/search?q=authentication+login&filters=code_level,stories&limit=15" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `q` | *required for `semantic`* | Natural-language search query (1–500 characters) |
+| `mode` | `semantic` | `semantic`, `traverse`, `neighborhood`, `path`, `fuzzy`, `filter`, or `stats` |
+| `filters` | all | Comma-separated scopes: `user_flow`, `system_level`, `container_level`, `component_level`, `code_level`, `milestones`, `stories`, `subtasks`, `memory_nodes`, `commits` |
+| `limit` | `20` | Maximum results (`1`–`50`) |
+| `nodeId` | — | Starting node ID for `traverse` or `neighborhood` |
+| `depth` | `2` | Maximum hop depth for `traverse` or `neighborhood` (`1`–`4`) |
+| `fromId`, `toId` | — | Source and target node IDs for `path` |
+
+## Structured search & graph traversal (`POST`)
+
+Use `POST` when combining structured filters, graph traversal, or collection queries:
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/search" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mode": "neighborhood",
+    "nodeId": "mod_auth",
+    "depth": 2
+  }'
+```
+
+Returns `{ projectId, mode, resultCount, nodes, sowItems, edges }` with matching nodes, plan items, and connecting relationships.

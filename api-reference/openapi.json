@@ -4375,7 +4375,7 @@
           "Memory"
         ],
         "summary": "Search memories",
-        "description": "Hybrid BM25 + vector search across a project or workspace.",
+        "description": "Search memories across a project or workspace.",
         "security": [
           {
             "apiKeyAuth": []
