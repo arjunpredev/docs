@@ -12,7 +12,7 @@ Apps you build on pre.dev come with three services already set up. Their keys ar
 | [Payments](#payments) | "Add a $9/month plan", "sell this as a one-time purchase" | `STRIPE_*`, listed below |
 | [Sign-in](#sign-in) | "Users sign in with Google and see only their own orders" | `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` |
 
-Everything the agent adds is ordinary code you can read and change. A [published](/coding-agent/building/publish) app serves its built front end and the AI route; server code, including payment and webhook routes, keeps running in the project's sandbox, which Preview and the Draft link reach.
+Your [published site](/coding-agent/building/publish) serves its built frontend and AI route. For same-site sign-in or checkout APIs, enable **Connect this site to the cloud server** in Publish. The server follows your main cloud preview.
 
 ## AI
 
@@ -205,4 +205,6 @@ Change how people sign in from the **Auth** card on **Integrations → Built-in*
 
 Keep at least one sign-in method on. The preview picks up a change on its next page load.
 
-Each Clerk app is managed by pre.dev until you claim it. **Claim in Clerk** moves the app into your own Clerk account; manage sign-in from Clerk's dashboard after that. To use a Clerk app you already run, put its keys in the project's [Environment variables](/coding-agent/integrations/env-vars) tab instead.
+**Claim in Clerk** transfers dashboard access. If the email link expires after 24 hours, get a fresh one in **Project settings → Built-in → Auth**. Check the dashboard if pre.dev cannot locate the app. Preserve the existing connection while you check.
+
+Before inviting customers, configure your [production Clerk instance](https://clerk.com/docs/guides/development/deployment/production), domain, sign-in methods and social credentials. Plan any migration of preview users. Update the matching keys in [Environment variables](/coding-agent/integrations/env-vars), restart the server, republish and test sign-in, sign-out and account recovery at the public URL.
