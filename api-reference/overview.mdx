@@ -39,6 +39,7 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 | --- | --- | --- |
 | GET, PATCH, DELETE | `/agent/projects`, `/agent/projects/{id}` | [Manage projects](/agent-api/projects) |
 | POST | `/agent/projects` | [Create a project](/agent-api/create-project) |
+| GET, POST | `/agent/projects/{id}/search` | [Search project](/agent-api/search) |
 | POST | `/agent/projects/{id}/messages` | [Send a message](/agent-api/send-message) |
 | GET | `/agent/projects/{id}/messages`, `/traces`, `/traces/{traceId}` | [Messages & OTel traces](/agent-api/history-and-traces) |
 | GET | `/agent/projects/{id}/events` | [Stream agent events (SSE)](/agent-api/events) |
@@ -60,7 +61,7 @@ See the [Agent API overview](/agent-api/overview) for the flow, access, and limi
 | Method | Path | Reference |
 | --- | --- | --- |
 | GET | `/memories` | [List personal, project, or team memories](/memory-api/list) |
-| GET | `/memories/search` | [Hybrid BM25 + vector memory search](/memory-api/search) |
+| GET | `/memories/search` | [Search memories](/memory-api/search) |
 | GET | `/memories/graph` | [Unified Memory Graph](/memory-api/graph) |
 | POST | `/memories` | [Create a memory](/memory-api/create) |
 | PATCH | `/memories/{id}` | [Update a memory](/memory-api/update) |

@@ -571,6 +571,7 @@
               "agent-api/overview",
               "agent-api/projects",
               "agent-api/create-project",
+              "agent-api/search",
               "agent-api/send-message",
               "agent-api/history-and-traces",
               "agent-api/events",
