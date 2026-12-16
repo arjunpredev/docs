@@ -543,7 +543,7 @@
             ]
           },
           {
-            "group": "Planning & Architecture",
+            "group": "Planning",
             "pages": [
               "architect-agent/overview",
               "architect-agent/inputs-and-outputs",
@@ -555,7 +555,7 @@
               "architect-agent/api/list-specs",
               "architect-agent/api/find-specs",
               {
-                "group": "Architecture graphs (C1-C4)",
+                "group": "Architecture",
                 "pages": [
                   "architecture-api/overview",
                   "architecture-api/get-architecture",
@@ -616,7 +616,7 @@
             ]
           },
           {
-            "group": "Platform Infrastructure (/v1)",
+            "group": "Platform",
             "pages": [
               "platform/sandboxes",
               "platform/storage",
