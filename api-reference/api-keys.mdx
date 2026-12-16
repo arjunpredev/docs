@@ -10,18 +10,18 @@ A pre.dev API key (`pdk_…`) lets your code, scripts, CI, MCP clients, and the 
 ## Create a key
 
 <Steps>
-  <Step title="Open Integrations for the right account">
-    Pick your personal account or a team in the account switcher, then open **Integrations → Built-in**. For your personal account that is [pre.dev/projects/integrations](https://pre.dev/projects/integrations?tab=built-in). A key works only in the account you create it in.
+  <Step title="Choose your workspace">
+    Choose Personal or a team in the workspace switcher, then open **Developer tools → API keys**. You can also open **API keys** from the profile menu. Check the workspace name before you create a key. [Open personal API keys](https://pre.dev/projects/key).
   </Step>
   <Step title="Create the key">
-    In the **pre.dev API keys** card, choose **Create key**, give it a name such as "CI deploys", and choose **Create**.
+    Choose **Create key**, enter a name such as "CI deploys", and choose **Create**.
   </Step>
   <Step title="Copy it now">
     Copy the key into your secret store, then choose **Done**. The key is shown once. pre.dev keeps only a hash of it and can never show it again.
   </Step>
 </Steps>
 
-**API keys** in the profile menu opens the same card.
+For a third-party service such as Resend, save its key in [Environment variables](/coding-agent/integrations/env-vars). For a hosted app using built-in AI, pre.dev supplies the key automatically.
 
 Signing in from the CLI or an MCP client also creates a key. `predev login` in the [CLI](/cli/commands) and `npx -y @predotdev/mcp setup` for the [MCP server](/architect-agent/mcp-setup) give that computer a key of its own and save it there, so there is nothing to copy.
 
@@ -29,7 +29,7 @@ Use one key per app, server, or pipeline. Then you can rotate or revoke one with
 
 ## What the list shows
 
-The card lists every key in the account, never in full:
+The page shows these details for each named key.
 
 - Its name.
 - Its first characters and last four, such as `pdk_Ab12…wxyz`: enough to recognize it, not enough to use it.
@@ -81,25 +81,27 @@ A key that the whole team relies on, such as one in a Zapier zap, a CI pipeline,
 
 ## Keys pre.dev uses for your projects
 
-The **AI** card at the top of **Integrations → Built-in** lists the keys pre.dev puts in your projects. pre.dev adds them to your sandboxes and published apps for you, as `PREDEV_API_KEY` and the variables in [built into every app](/coding-agent/built-in), so you never copy them. The card shows each one as its first characters and last four, with when it was last used, never in full.
+Hosted projects receive their own `PREDEV_API_KEY` automatically. Check **Integrations → Built-in** for [AI, payments, and sign-in](/coding-agent/built-in). You can use these services without creating or copying an account key.
 
-| Key | Starts with | Reaches |
+**Advanced key settings** shows the default account key managed by pre.dev. Rotating it never reveals a new value. The previous value works for 15 minutes. Rotation also changes any active gateway key tied to it. If an install uses that gateway key, issue a new gateway key and update the install before the old one expires. Named API keys and hosted project keys stay the same.
+
+## Set up Sovereign
+
+On hosted pre.dev, open **API keys → Advanced key settings → Set up Sovereign**. Choose only the service your [self-hosted install](/sovereign/setup) uses.
+
+| Service | Prefix | Where to use it |
 | --- | --- | --- |
-| Default key | `pdk_` | Everything an API key can call. pre.dev uses it for your projects' sandboxes, apps, and agents |
-| AI Gateway key | `pdk_gw_` | AI Gateway inference only |
-| Managed Sandboxes key | `pdk_sbx_` | Managed Sandboxes only |
-| Managed Storage key | `pdk_stg_` | Managed Storage only |
+| AI Gateway | `pdk_gw_` | Connect a model through pre.dev. This key also works with the Payments gateway. |
+| Managed Sandboxes | `pdk_sbx_` | Run code in pre.dev managed sandboxes. |
+| Managed Storage | `pdk_stg_` | Store build artifacts and cache files. |
 
-- **Rotate.** Choose **Rotate**, then **Yes, rotate**. The old key keeps working for 15 more minutes, so running sandboxes pick up the new one.
-- **The new value.** Rotating the default key never shows its new value. Rotating the AI Gateway, Managed Sandboxes, or Managed Storage key shows the new value once, to paste into a self-hosted [Sovereign](/sovereign/overview) install.
-- **In a team,** admins see and rotate the team's AI Gateway, Managed Sandboxes, and Managed Storage keys, which the team's projects use. Other members see keys of their own.
-- A copy of one of these keys you already have keeps working until that key is rotated.
+Choose **Create** for a new gateway key or **Rotate** to replace an existing key. Confirm, copy the new value once, and paste it in Sovereign Admin on your install. When you rotate, update every install using the old value within 15 minutes. In a team, admins manage the team's service keys. Other members manage their own.
 
-For your own code and scripts, [create a key](#create-a-key) instead.
+For scripts that call your install directly, create a named API key on that install.
 
 ## pre.dev's own pages use your sign-in
 
-The playground, Browser Agents, and **Models & prices** on Integrations call pre.dev with your sign-in, so you never paste a key into them. Their code samples show `pdk_YOUR_API_KEY` where your key goes. The playground and Browser Agents also offer **Create API key**, which creates a key and shows it once.
+Playground, Browser agents, and **Models & prices** use your sign-in. When you want to run a sample outside pre.dev, open **Get code** to create or manage a key. Code samples contain a placeholder even after you create a key.
 
 ## What is not a key
 

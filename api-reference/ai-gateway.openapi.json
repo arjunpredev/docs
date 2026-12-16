@@ -3,7 +3,7 @@
   "info": {
     "title": "pre.dev AI Gateway API",
     "version": "1.0.0",
-    "description": "One OpenAI-compatible API for hundreds of models from every major lab, paid for in pre.dev credits.\n\n- **Base URL:** `https://api.pre.dev/v1` for the OpenAI SDKs. The Anthropic SDKs take `https://api.pre.dev` and add `/v1/messages` themselves.\n- **Auth:** a pre.dev API key (`pdk_…`) you create on Integrations → Built-in in the pre.dev dashboard, shown once, as `Authorization: Bearer <key>` or `x-api-key`. Keep it on a server: it spends the account's credits.\n- **Models:** send ids exactly as `GET /v1/models` lists them, such as `anthropic/claude-sonnet-5`.\n- **Public directory:** `GET /v1/models/public` lists every model with no key and no prices.\n- **Charges:** each call is charged in credits from its metered cost. Non-streaming responses report the charge in `x-predev-credits-charged`; `GET /v1/generation` reports it for any call. A request is refused with `402` before it runs when the balance cannot cover it. Catalog, usage, generation and file reads are free.\n- **Limits:** 600 requests per minute per account, 30 on the free trial. A free account can spend 5 credits on AI calls in total, then gets `402 subscription_required`. Reads other than `GET /v1/files` do not count toward the per-minute limit.\n- **Errors:** errors raised by pre.dev use the OpenAI error shape with a `predev` object (`GatewayError`). Errors from the model keep their HTTP status and message (`ModelError`). Every inference response carries `x-predev-request-id`.\n- **Streaming:** `stream: true` returns server-sent events in the native format of each endpoint. Lines that start with `:` are keep-alives.\n\nExample values are illustrative.",
+    "description": "One OpenAI-compatible API for hundreds of models from every major lab, paid for in pre.dev credits.\n\n- **Base URL:** `https://api.pre.dev/v1` for the OpenAI SDKs. The Anthropic SDKs take `https://api.pre.dev` and add `/v1/messages` themselves.\n- **Auth:** a pre.dev API key (`pdk_…`) you create under Developer tools → API keys in the pre.dev dashboard, shown once, as `Authorization: Bearer <key>` or `x-api-key`. Keep it on a server: it spends the account's credits.\n- **Models:** send ids exactly as `GET /v1/models` lists them, such as `anthropic/claude-sonnet-5`.\n- **Public directory:** `GET /v1/models/public` lists every model with no key and no prices.\n- **Charges:** each call is charged in credits from its metered cost. Non-streaming responses report the charge in `x-predev-credits-charged`; `GET /v1/generation` reports it for any call. A request is refused with `402` before it runs when the balance cannot cover it. Catalog, usage, generation and file reads are free.\n- **Limits:** 600 requests per minute per account, 30 on the free trial. A free account can spend 5 credits on AI calls in total, then gets `402 subscription_required`. Reads other than `GET /v1/files` do not count toward the per-minute limit.\n- **Errors:** errors raised by pre.dev use the OpenAI error shape with a `predev` object (`GatewayError`). Errors from the model keep their HTTP status and message (`ModelError`). Every inference response carries `x-predev-request-id`.\n- **Streaming:** `stream: true` returns server-sent events in the native format of each endpoint. Lines that start with `:` are keep-alives.\n\nExample values are illustrative.",
     "contact": {
       "name": "pre.dev Support",
       "url": "https://pre.dev",
@@ -2707,7 +2707,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "pdk_ API key",
-        "description": "A pre.dev API key (`pdk_…`) you create on Integrations → Built-in in the pre.dev dashboard. It is shown once, when it is created or rotated. See https://docs.pre.dev/api-reference/api-keys"
+        "description": "A pre.dev API key (`pdk_…`) you create under Developer tools → API keys in the pre.dev dashboard. It is shown once, when it is created or rotated. See https://docs.pre.dev/api-reference/api-keys"
       },
       "xApiKey": {
         "type": "apiKey",
@@ -2818,7 +2818,7 @@
                 "summary": "No key sent",
                 "value": {
                   "error": {
-                    "message": "Send your pre.dev API key as `Authorization: Bearer <key>` or `x-api-key`. Copy it from Integrations → Built-in: https://pre.dev/projects/integrations",
+                    "message": "Send your pre.dev API key as `Authorization: Bearer <key>` or `x-api-key`. Create a key at https://pre.dev/projects/key",
                     "type": "authentication_error",
                     "code": "missing_api_key",
                     "param": null,

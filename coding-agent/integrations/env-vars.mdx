@@ -1,5 +1,5 @@
 ---
-title: "Keys and environment variables"
+title: "Environment variables"
 description: "Store third-party keys once for your account and set each project's environment variables."
 ---
 
@@ -7,17 +7,19 @@ Apps read third-party keys, such as email, storage, or database credentials, fro
 
 | Where | What it holds |
 | --- | --- |
-| [Integrations → API Keys](https://pre.dev/projects/integrations?tab=api-keys) | Keys your account reuses across projects |
-| **Project setup → API Keys** (`/integrations` in a project) | One project's environment variables: those pre.dev detected in the code, plus any you add |
+| [Integrations → Environment variables](https://pre.dev/projects/integrations?tab=environment) | Keys your account reuses across projects |
+| **Project settings → Environment variables** (`/integrations` in a project) | One project's environment variables: those pre.dev detected in the code, plus any you add |
 
-pre.dev API keys are not among these. You create them on **Integrations → Built-in**; see [managing API keys](/api-reference/api-keys). Every app receives a pre.dev key automatically as `PREDEV_API_KEY`, with `PREDEV_API_URL` and `PREDEV_PROJECT_ID`; see [built into every app](/coding-agent/built-in).
+Use this tab for values like `RESEND_API_KEY` and `DATABASE_URL`. To call pre.dev from a script, [create a pre.dev API key](/api-reference/api-keys). Hosted apps already receive `PREDEV_API_KEY` automatically for [built-in services](/coding-agent/built-in).
 
 ## Set a project's variables
 
-1. Open `/integrations` in the project and choose **API Keys**.
+1. Open `/integrations` in the project and choose **Environment variables**.
 2. Fill the variables pre.dev detected in the code. Required ones are marked, with instructions for where to get each value.
-3. Add your own with **Add key**, and remove any the app no longer uses.
+3. Add your own with **Add variable**, and remove any the app no longer uses.
 4. Save.
+
+**Shared default** means the value comes from the workspace. Changing it here creates a **Project override** for this project only.
 
 Saving applies the values to the running project. A service that reads its variables only at startup needs a restart. When a build stops on a missing variable, pre.dev notifies you with a link back to this tab.
 
@@ -25,9 +27,9 @@ Saving applies the values to the running project. A service that reads its varia
 
 **Import** takes pasted `.env` text, a `.env`, `.txt`, or `.json` file, or a screenshot. Check the detected names and values before you save.
 
-## Account keys
+## Shared variables
 
-A key saved in **Integrations → API Keys** supplies the same variable to your projects. When projects are missing a saved value, Integrations lists them so you can update one or all. An updated project shows **Saved · on next start**: a project running now keeps its current value until it next starts.
+A variable saved in **Integrations → Environment variables** supplies the same variable to your projects. When projects are missing a saved value, Integrations lists them so you can update one or all. An updated project shows **Saved · on next start**: a project running now keeps its current value until it next starts.
 
 ## In the CLI
 

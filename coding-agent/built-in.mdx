@@ -20,7 +20,7 @@ The app can call any model in the pre.dev catalog through the [AI Gateway](/ai-g
 
 | Variable | Value |
 | --- | --- |
-| `PREDEV_API_KEY` | A pre.dev key that pre.dev puts in the project for you, `pdk_…`. Server-side only. You never copy it; see [keys pre.dev uses for your projects](/api-reference/api-keys#keys-pre-dev-uses-for-your-projects). |
+| `PREDEV_API_KEY` | A server-side key pre.dev supplies for this project. See [keys pre.dev uses for your projects](/api-reference/api-keys#keys-pre-dev-uses-for-your-projects). |
 | `PREDEV_API_URL` | `https://api.pre.dev` |
 | `PREDEV_PROJECT_ID` | This project's id, for usage attribution |
 
@@ -205,4 +205,4 @@ Change how people sign in from the **Auth** card on **Integrations → Built-in*
 
 Keep at least one sign-in method on. The preview picks up a change on its next page load.
 
-Each Clerk app is managed by pre.dev until you claim it. **Claim in Clerk** moves the app into your own Clerk account; manage sign-in from Clerk's dashboard after that. To use a Clerk app you already run, put its keys in the project's [API Keys](/coding-agent/integrations/env-vars) tab instead.
+Each Clerk app is managed by pre.dev until you claim it. **Claim in Clerk** moves the app into your own Clerk account; manage sign-in from Clerk's dashboard after that. To use a Clerk app you already run, put its keys in the project's [Environment variables](/coding-agent/integrations/env-vars) tab instead.

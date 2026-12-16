@@ -10,7 +10,7 @@ A team account has its own [Integrations](/coding-agent/integrations/overview) p
 | | Comes from |
 | --- | --- |
 | Connections (GitHub, Slack, Linear, and others) | The team only |
-| Keys and environment variables | The team only. A member's personal keys are never used |
+| Environment variables | The team only. A member's personal keys are never used |
 | Skills and MCP servers | The project's, then the team's, then the personal ones of whoever sent the message. On a name clash the earlier one wins |
 
 ## Who can change what
@@ -18,7 +18,7 @@ A team account has its own [Integrations](/coding-agent/integrations/overview) p
 | | Add | Change or remove |
 | --- | --- | --- |
 | Connections | Any member | The member who connected it, or an admin |
-| Keys and environment variables | Any member | Any member |
+| Environment variables | Any member | Any member |
 | Skills | Any member | Any member |
 | MCP servers | Any member | Any member. Changing a server's URL, command, or secret names needs the member who added it, or an admin |
 
@@ -28,4 +28,4 @@ The keys above are third-party keys for your apps. The team's pre.dev API keys w
 
 ## Accounts per project
 
-A team can connect several accounts for one provider, such as two GitHub organizations. Each project uses the team's default or the account pinned in **Project setup → Connections**.
+A team can connect several accounts for one provider, such as two GitHub organizations. Each project uses the team's default or the account pinned in **Project settings → Connections**.

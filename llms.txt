@@ -33,7 +33,7 @@
 - [Own model how-to](https://docs.pre.dev/coding-agent/integrations/run-on-your-own-model.md): Ollama, vLLM.
 - [Agent skills](https://docs.pre.dev/coding-agent/integrations/skills.md): Add SKILL.md or .zip skills per person, project, or org.
 - [External MCP servers](https://docs.pre.dev/coding-agent/integrations/mcp-servers.md): Connect remote MCP servers to the Coding Agent.
-- [Keys and environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Account keys, project variables, import, and /env.
+- [Environment variables](https://docs.pre.dev/coding-agent/integrations/env-vars.md): Shared defaults, project overrides, import, and /env.
 - [Built into every app](https://docs.pre.dev/coding-agent/built-in.md): AI, Stripe payments, and sign-in wired into apps built on pre.dev.
 - [Payments](https://docs.pre.dev/payments/overview.md): Built-in Stripe payments, webhooks relayed to your app, and going live.
 - [Plans, credits, and pricing](https://docs.pre.dev/coding-agent/plans-and-credits.md): Plan allowances, credit usage, AI Gateway pricing, limits.
