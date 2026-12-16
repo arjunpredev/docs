@@ -1,0 +1,60 @@
+---
+title: "Manage projects"
+seoTitle: "Agent API: list, inspect, rename, and delete projects"
+description: "List projects you own or collaborate on, read project metadata, rename or change chat mode, and delete projects over REST."
+---
+
+Use these endpoints alongside [Create a project](/agent-api/create-project) (`POST /agent/projects`) to manage the full lifecycle of projects programmatically.
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| `GET` | `/agent/projects` | Caller | 120 |
+| `GET` | `/agent/projects/{id}` | Viewer | 120 |
+| `PATCH` | `/agent/projects/{id}` | Editor / Admin | 30 |
+| `DELETE` | `/agent/projects/{id}` | Owner / Org Admin | 30 |
+
+## List projects (`GET /agent/projects`)
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects?limit=20&offset=0&q=billing" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `limit` | `20` | Page size (`1`–`100`) |
+| `offset` | `0` | Pagination offset (`0`–`10000`, alias `skip`) |
+| `q` | — | Optional search query across project names (up to 200 characters) |
+
+Returns `{ total, offset, limit, projects }` with each project's `id`, `name`, `kind`, `reverseEngineered`, `mainSessionId`, `progressPercent`, `created`, and `updated`.
+
+## Get project details (`GET /agent/projects/{id}`)
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Returns project metadata including `chatMode`, `previewUrl`, `published`, `publishedUrl`, `githubRepo` / `githubRepos`, `mainSessionId`, and `progressPercent`.
+
+## Update project (`PATCH /agent/projects/{id}`)
+
+Rename the project or switch its default `chatMode` (`auto` or `plan`).
+
+```bash
+curl --fail-with-body -X PATCH "https://api.pre.dev/agent/projects/$PROJECT_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Billing Portal", "chatMode": "auto"}'
+```
+
+## Delete project (`DELETE /agent/projects/{id}`)
+
+Permanently deletes the project, stops any running agent, and tears down associated sandboxes and routes. Requires project owner or organization admin role.
+
+```bash
+curl --fail-with-body -X DELETE "https://api.pre.dev/agent/projects/$PROJECT_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```

@@ -65,8 +65,10 @@
 - [MCP tool reference](https://docs.pre.dev/mcp/tools.md): Primary MCP tools and schemas.
 - [Errors and retries](https://docs.pre.dev/api-reference/errors.md): Error shapes and safe retries.
 - [Agent API](https://docs.pre.dev/agent-api/overview.md): Drive the coding agent over REST.
+- [Manage projects](https://docs.pre.dev/agent-api/projects.md): GET/PATCH/DELETE /agent/projects.
 - [Create a project via API](https://docs.pre.dev/agent-api/create-project.md): POST /agent/projects.
 - [Send a message](https://docs.pre.dev/agent-api/send-message.md): Start a turn with optional mode/model.
+- [Messages & OTel traces](https://docs.pre.dev/agent-api/history-and-traces.md): GET chat history and OTel traces.
 - [Stream agent events](https://docs.pre.dev/agent-api/events.md): SSE events, cursor resume.
 - [Build the plan](https://docs.pre.dev/agent-api/build.md): Build next, task, or all, with maxCredits.
 - [Get project status](https://docs.pre.dev/agent-api/status.md): Progress, state, credits.
@@ -76,6 +78,8 @@
 - [Agent schedules](https://docs.pre.dev/agent-api/schedules.md): Cloud cron schedules CRUD.
 - [Agent slash commands](https://docs.pre.dev/agent-api/commands.md): compact, context, btw, review.
 - [Outbound webhooks](https://docs.pre.dev/agent-api/webhooks.md): Signed webhooks CRUD and test.
+- [Files & environment variables](https://docs.pre.dev/agent-api/files-and-env.md): Workspace files and encrypted project env vars.
+- [Preview & publish](https://docs.pre.dev/agent-api/preview-and-publish.md): Preview URL, publish, unpublish.
 - [Specs API](https://docs.pre.dev/architect-agent/overview.md): Fast/Deep specs and reverse engineering.
 - [Spec inputs and outputs](https://docs.pre.dev/architect-agent/inputs-and-outputs.md): Inputs, graphs, doc archives.
 - [Generate a Fast Spec](https://docs.pre.dev/architect-agent/api/fast-spec.md): POST /fast-spec.
@@ -108,6 +112,8 @@
 - [List browser runs](https://docs.pre.dev/browser-agents/api/list-tasks.md): GET /list-browser-agents.
 - [Get your queue status](https://docs.pre.dev/browser-agents/api/queue-status.md): GET /browser-agent-status.
 - [Get service capacity](https://docs.pre.dev/browser-agents/api/capacity.md): GET /browser-agent-capacity.
+- [Managed Sandboxes](https://docs.pre.dev/platform/sandboxes.md): Isolated cloud sandboxes via /v1/sandboxes (pdk_sbx_).
+- [Managed Storage](https://docs.pre.dev/platform/storage.md): Presigned tenant object storage via /v1/storage (pdk_stg_).
 - [AI Gateway overview](https://docs.pre.dev/ai-gateway/overview.md): Hundreds of models via api.pre.dev/v1.
 - [AI Gateway quickstart](https://docs.pre.dev/ai-gateway/quickstart.md): Call api.pre.dev/v1 with curl or SDK.
 - [Choose a model](https://docs.pre.dev/ai-gateway/models.md): Model catalog and prices.

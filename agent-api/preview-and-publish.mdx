@@ -1,0 +1,47 @@
+---
+title: "Preview & publish"
+seoTitle: "Agent API: preview URL and publish controls"
+description: "Check a project's live preview URL and sandbox status, or publish and unpublish the app over REST."
+---
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| `GET` | `/agent/projects/{id}/preview` | Viewer | 120 |
+| `POST` | `/agent/projects/{id}/publish` | Editor / Admin | 20 |
+| `DELETE` | `/agent/projects/{id}/publish` | Editor / Admin | 20 |
+
+## Get preview & publish status (`GET /agent/projects/{id}/preview`)
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/preview" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Returns:
+- `previewUrl`: live sandbox preview URL (or `null` before first deploy)
+- `sandboxStatus`: current sandbox state (`running`, `paused`, `unknown`)
+- `published`: `true` when a permanent published deployment is active
+- `publishedUrl`: permanent public URL when published (or `null`)
+- `mobileFramework`: present for mobile builds (for example `expo`)
+
+## Publish (`POST /agent/projects/{id}/publish`)
+
+Promotes the project's latest verified build to its permanent published URL.
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/publish" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"note": "Release v1.0"}'
+```
+
+## Unpublish (`DELETE /agent/projects/{id}/publish`)
+
+Takes down the published deployment without deleting the project or its development preview.
+
+```bash
+curl --fail-with-body -X DELETE "https://api.pre.dev/agent/projects/$PROJECT_ID/publish" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```

@@ -1,0 +1,72 @@
+---
+title: "Files & environment variables"
+seoTitle: "Agent API: workspace files and encrypted project env vars"
+description: "List and read workspace source files, and manage encrypted project environment variables over REST."
+---
+
+Inspect generated or imported workspace files and configure encrypted project environment variables programmatically.
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| `GET` | `/agent/projects/{id}/files` | Viewer | 120 |
+| `GET` | `/agent/projects/{id}/files/content` | Viewer | 120 |
+| `GET` | `/agent/projects/{id}/env` | Editor / Admin | 120 |
+| `PUT` | `/agent/projects/{id}/env/{name}` | Editor / Admin | 30 |
+| `DELETE` | `/agent/projects/{id}/env/{name}` | Editor / Admin | 30 |
+
+## List workspace files (`GET /agent/projects/{id}/files`)
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/files?prefix=src/&limit=200" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `sessionId` | Main session | Optional session ID |
+| `prefix` | — | Optional relative path prefix filter (for example `src/`) |
+| `limit` | `500` | Maximum files (`1`–`1000`) |
+| `offset` | `0` | Pagination offset (`0`–`50000`) |
+
+## Read file content (`GET /agent/projects/{id}/files/content`)
+
+```bash
+curl --fail-with-body \
+  "https://api.pre.dev/agent/projects/$PROJECT_ID/files/content?path=src/App.tsx" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Returns `{ projectId, path, size, updatedAt, content }` (up to 2 MB per file).
+
+<Note>
+  For security, the Files API rejects path traversal (`..`, leading `/`, control characters) and blocks sensitive files (`.env*`, private keys such as `.pem`/`.key`/`id_rsa`, `.npmrc`, `.netrc`, and `.git/` internals).
+</Note>
+
+## List environment variable names (`GET /agent/projects/{id}/env`)
+
+Returns the names of configured project variables (`isSet: true`). **Plaintext secret values are never returned over REST.**
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/env" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+## Set or update an environment variable (`PUT /agent/projects/{id}/env/{name}`)
+
+Values are encrypted at rest with AES-256-GCM and applied to running previews (or deferred until next wake when paused). Reserved platform variable names are rejected (`400`).
+
+```bash
+curl --fail-with-body -X PUT "https://api.pre.dev/agent/projects/$PROJECT_ID/env/PUBLIC_API_URL" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"value": "https://api.example.com"}'
+```
+
+## Delete an environment variable (`DELETE /agent/projects/{id}/env/{name}`)
+
+```bash
+curl --fail-with-body -X DELETE "https://api.pre.dev/agent/projects/$PROJECT_ID/env/PUBLIC_API_URL" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```

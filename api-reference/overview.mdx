@@ -1,7 +1,7 @@
 ---
 title: "API overview"
 seoTitle: "pre.dev REST API overview"
-description: "The public REST API for the coding agent, specifications, browser automation, AI model calls, and credit balances."
+description: "The public REST API organized across Planning & Architecture, Coding Agent, Memory, Browser Agents, and Platform Infrastructure (/v1)."
 ---
 
 import ApiKeyLocation from "/snippets/api-key-location.mdx";
@@ -10,7 +10,7 @@ import BaseUrls from "/snippets/base-urls.mdx";
 
 <BaseUrls />
 
-REST paths are mounted at the root: use `/browser-agent`, not `/api/v1/browser-agents`. The AI Gateway is the one API under a prefix, `/v1`.
+Product endpoints are mounted at the root (`https://api.pre.dev/...`), while Platform Infrastructure APIs — AI Gateway, Managed Sandboxes, and Managed Storage — live under `/v1`.
 
 <ApiKeyLocation />
 
@@ -18,7 +18,7 @@ REST paths are mounted at the root: use `/browser-agent`, not `/api/v1/browser-a
 
 Read [authentication](/api-reference/authentication) and [errors](/api-reference/errors) before building an integration.
 
-## Specifications
+## 1. Planning & Architecture API
 
 | Method | Path | Reference |
 | --- | --- | --- |
@@ -29,14 +29,18 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 | GET | `/get-plan` | [A project's verified plan](/architect-agent/api/get-plan) |
 | GET | `/list-specs` | [List specifications](/architect-agent/api/list-specs) |
 | GET | `/find-specs` | [Search specifications](/architect-agent/api/find-specs) |
-| GET | `/credits-balance` | [Credit balance](/architect-agent/api/credits-balance) |
+| GET | `/agent/projects/{id}/architecture` | [Get C1–C4 architecture graph (JSON or Mermaid)](/architecture-api/get-architecture) |
+| GET | `/agent/projects/{id}/architecture/nodes/{nodeId}/children` | [Drill down node children](/architecture-api/node-children) |
+| GET | `/agent/projects/{id}/architecture/search` | [Search architecture nodes and symbols](/architecture-api/search) |
 
-## Agent API
+## 2. Coding Agent API
 
 | Method | Path | Reference |
 | --- | --- | --- |
+| GET, PATCH, DELETE | `/agent/projects`, `/agent/projects/{id}` | [Manage projects](/agent-api/projects) |
 | POST | `/agent/projects` | [Create a project](/agent-api/create-project) |
 | POST | `/agent/projects/{id}/messages` | [Send a message](/agent-api/send-message) |
+| GET | `/agent/projects/{id}/messages`, `/traces`, `/traces/{traceId}` | [Messages & OTel traces](/agent-api/history-and-traces) |
 | GET | `/agent/projects/{id}/events` | [Stream agent events (SSE)](/agent-api/events) |
 | POST | `/agent/projects/{id}/build` | [Build the plan](/agent-api/build) |
 | GET | `/agent/projects/{id}/status` | [Project status](/agent-api/status) |
@@ -46,20 +50,12 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 | GET, POST, PATCH, DELETE | `/agent/projects/{id}/schedules` | [Schedules](/agent-api/schedules) |
 | POST | `/agent/projects/{id}/commands/{name}` | [Slash commands](/agent-api/commands) |
 | GET, POST, PATCH, DELETE | `/agent/projects/{id}/webhooks` (+ `/test`) | [Outbound webhooks](/agent-api/webhooks) |
+| GET, PUT, DELETE | `/agent/projects/{id}/files`, `/files/content`, `/env` | [Files & environment variables](/agent-api/files-and-env) |
+| GET, POST, DELETE | `/agent/projects/{id}/preview`, `/publish` | [Preview & publish](/agent-api/preview-and-publish) |
 
 See the [Agent API overview](/agent-api/overview) for the flow, access, and limits.
 
-## Architecture API
-
-| Method | Path | Reference |
-| --- | --- | --- |
-| GET | `/agent/projects/{id}/architecture` | [Get architecture graph (C1–C4 JSON or Mermaid)](/architecture-api/get-architecture) |
-| GET | `/agent/projects/{id}/architecture/nodes/{nodeId}/children` | [Drill down node children](/architecture-api/node-children) |
-| GET | `/agent/projects/{id}/architecture/search` | [Search architecture nodes and symbols](/architecture-api/search) |
-
-See the [Architecture API overview](/architecture-api/overview) for C1–C4 levels and reverse-engineering workflows.
-
-## Memory API
+## 3. Memory API
 
 | Method | Path | Reference |
 | --- | --- | --- |
@@ -72,7 +68,7 @@ See the [Architecture API overview](/architecture-api/overview) for C1–C4 leve
 
 See the [Memory API overview](/memory-api/overview) for scopes, personal API key rules, and built-in secret and prompt-injection protection.
 
-## Browser Agents
+## 4. Browser Agents API
 
 | Method | Path | Reference |
 | --- | --- | --- |
@@ -84,27 +80,30 @@ See the [Memory API overview](/memory-api/overview) for scopes, personal API key
 | GET | `/browser-agent-status` | [Your queue and in-flight limit](/browser-agents/api/queue-status) |
 | GET | `/browser-agent-capacity` | [Service capacity](/browser-agents/api/capacity) |
 
-## AI Gateway
+## 5. Platform Infrastructure (`/v1`) & Account
 
-The [AI Gateway](/ai-gateway/overview) is an OpenAI-compatible API for hundreds of models from every major lab, with the same key and credits. It covers chat completions, the Anthropic Messages shape, embeddings, images, video, audio, files, and a model catalog with credit prices. Point the stock OpenAI, Vercel AI, or Anthropic SDK at that base URL; see the [quickstart](/ai-gateway/quickstart) and [pricing](/coding-agent/plans-and-credits#ai-gateway-calls).
+| Layer | Base path | Reference |
+| --- | --- | --- |
+| **AI Gateway** | `/v1/chat/completions`, `/v1/messages`, `/v1/images`, `/v1/videos`, `/v1/audio`, `/v1/files`, `/v1/models` | [AI Gateway overview](/ai-gateway/overview) |
+| **Managed Sandboxes** | `/v1/sandboxes` (`pdk_sbx_` scoped key) | [Managed Sandboxes](/platform/sandboxes) |
+| **Managed Storage** | `/v1/storage` (`pdk_stg_` scoped key) | [Managed Storage](/platform/storage) |
+| **Account Credits** | `GET /credits-balance` | [Credit balance](/architect-agent/api/credits-balance) |
 
 ## Long-running jobs
 
-Specifications, browser runs, and video generation run as jobs. All three follow one pattern: submit the job, save the ID it returns, poll or stream that ID, and read the result once the status is terminal.
+Specifications, reverse engineering, browser runs, and video generation run as jobs. Submit the job, save the ID, poll or stream until terminal, and read the result.
 
 <img className="block dark:hidden" src="/images/diagrams/async-jobs-light.svg" alt="The async job pattern in four steps for specs, browser runs, and video jobs: submit the job, save the ID it returns, poll or stream it, and stop at a terminal status to read the result." />
 <img className="hidden dark:block" src="/images/diagrams/async-jobs-dark.svg" alt="The async job pattern in four steps for specs, browser runs, and video jobs: submit the job, save the ID it returns, poll or stream it, and stop at a terminal status to read the result." />
 
 | Job | Submit | Save | Poll or stream | Terminal status |
 | --- | --- | --- | --- | --- |
-| Specification / Reverse engineering | `POST /fast-spec`, `/deep-spec`, or `/reverse-engineer` with `async: true` | `specId` | `GET /spec-status/{specId}` | `completed` returns the Markdown, JSON, and available graphs; `failed` returns `errorMessage` |
-| Browser run | `POST /browser-agent` with `async: true` | `id` | `GET /browser-agent/{id}`, or stream `GET /browser-agent/{id}/stream` | `completed` or `failed`; read each task's `status` before its data |
+| Specification / Reverse engineering | `POST /fast-spec`, `/deep-spec`, or `/reverse-engineer` with `async: true` | `specId` | `GET /spec-status/{specId}` | `completed` returns Markdown, JSON, and graphs; `failed` returns `errorMessage` |
+| Browser run | `POST /browser-agent` with `async: true` | `id` | `GET /browser-agent/{id}`, or SSE `/browser-agent/{id}/stream` | `completed` or `failed`; read each task's `status` before its data |
 | Video | `POST /v1/videos` | `id` | `GET /v1/videos/{jobId}` | `completed`, then download `GET /v1/videos/{jobId}/content`; or `failed` |
 
 ## SDKs and MCP
 
-The TypeScript and Python [SDKs](/architect-agent/sdks/overview) wrap the Agent API, specification, and browser operations. Use direct HTTP for endpoints or headers without a wrapper, including live browser URLs, existing-run SSE, and browser idempotency keys.
+The TypeScript and Python [SDKs](/architect-agent/sdks/overview) wrap the Agent API, specification, and browser operations. The [MCP server](/architect-agent/mcp-setup) exposes primary tools for the coding agent, specs, browser tasks, and memory — see the [tool reference](/mcp/tools).
 
-The [MCP server](/architect-agent/mcp-setup) exposes twenty primary tools (coding agent, specs, browser tasks, and memory) and three deprecated browser aliases. MCP uses JSON-RPC over HTTP; its parameter names and result envelopes differ from REST. See the [tool reference](/mcp/tools).
-
-Two OpenAPI 3.1 files describe the public API, for code generation or agent ingestion: [openapi.json](/api-reference/openapi.json) covers the Agent API, specs, browser tasks, and the credit balance, and [ai-gateway.openapi.json](/api-reference/ai-gateway.openapi.json) covers every AI Gateway `/v1` operation.
+Two OpenAPI 3.1 specs describe the public API: [openapi.json](/api-reference/openapi.json) and [ai-gateway.openapi.json](/api-reference/ai-gateway.openapi.json).

@@ -1,0 +1,56 @@
+---
+title: "Messages & OTel traces"
+seoTitle: "Agent API: chat history and OpenTelemetry turn traces"
+description: "Read paginated chat history for any project session and inspect or export OpenTelemetry waterfall traces."
+---
+
+Read persisted conversation transcripts alongside live SSE streaming ([Stream agent events](/agent-api/events)), and pull OpenTelemetry turn traces for latency and tool-chain observability.
+
+## Endpoints
+
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| `GET` | `/agent/projects/{id}/messages` | Viewer | 120 |
+| `GET` | `/agent/projects/{id}/traces` | Viewer | 120 |
+| `GET` | `/agent/projects/{id}/traces/{traceId}` | Viewer | 120 |
+
+## Read chat history (`GET /agent/projects/{id}/messages`)
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/messages?limit=50" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `sessionId` | Main session | Optional session ID belonging to the project |
+| `limit` | `50` | Maximum messages (`1`–`200`) |
+| `before` | — | ISO-8601 cursor timestamp to page backward through older messages |
+| `skip` | `-limit` | Signed offset (`-10000` to `10000`); negative values read the latest tail |
+
+Returns `{ projectId, sessionId, count, messages }`, where each message carries `id`, `role`, `content`, `created`, `sessionId`, and optional `model`, `subAgentId`, `toolName`, `isFinalTurnMessage`, and `tokenUsage`.
+
+## List turn traces (`GET /agent/projects/{id}/traces`)
+
+```bash
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/traces?limit=20" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `sessionId` | all sessions | Optional session filter |
+| `limit` | `20` | Maximum traces returned (`1`–`50`, newest first) |
+
+## Get or export a single trace (`GET /agent/projects/{id}/traces/{traceId}`)
+
+```bash
+# Native JSON waterfall
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/traces/$TRACE_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+
+# Standard OTLP/JSON v1 export (compatible with Jaeger, Grafana Tempo, Honeycomb, Datadog)
+curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/traces/$TRACE_ID?format=otlp" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -o trace.otlp.json
+```

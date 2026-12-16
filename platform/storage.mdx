@@ -1,0 +1,26 @@
+---
+title: "Managed Storage"
+seoTitle: "pre.dev Managed Storage API (/v1/storage)"
+description: "Tenant-isolated presigned object storage and build artifact cache via /v1/storage with dedicated pdk_stg_ keys."
+---
+
+The **Managed Storage API** (`/v1/storage`) provides tenant-isolated object storage via short-lived SigV4 presigned URLs for build artifacts, screenshots, attachments, and caches — metered from your pre.dev credit balance. It is designed for [Enterprise Sovereign](/sovereign/overview) deployments that prefer managed artifact storage over provisioning and operating their own S3 or MinIO bucket.
+
+## Authentication & isolation
+
+- **Dedicated key scope**: Requires a storage-scoped API key (`pdk_stg_…`) sent via `Authorization: Bearer <key>`. General workspace keys (`pdk_…`), gateway keys (`pdk_gw_…`), and sandbox keys (`pdk_sbx_…`) are rejected (`403`).
+- **Strict prefix isolation**: Every object key is confined to a server-derived tenant namespace; path traversal (`..`, leading `/`, backslashes, control characters) is rejected (`400`).
+- **Short-lived presigned URLs**: Single-object presigned URLs expire in 60–900 seconds (default 300s) and never expose underlying bucket credentials.
+- **Metering**: Credit-metered per operation and storage volume via your account's credit balance.
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/v1/storage/presign-put` | Issue a short-lived presigned `PUT` URL for uploading an object (up to 100 MiB) |
+| `POST` | `/v1/storage/presign-get` | Issue a short-lived presigned `GET` URL for downloading an object |
+| `GET` | `/v1/storage/objects` | List objects within your tenant prefix (paginated) |
+| `HEAD` | `/v1/storage/objects` | Check object existence and metadata (`key` query parameter) |
+| `DELETE` | `/v1/storage/objects` | Delete an object (`key` query parameter) |
+
+Create and manage `pdk_stg_…` keys from **Integrations → Built-in → Sovereign managed keys** in the pre.dev dashboard. See [Sovereign setup](/sovereign/setup) for configuring `/v1/storage` in a self-hosted VPC deployment.
