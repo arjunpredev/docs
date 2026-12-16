@@ -1,0 +1,28 @@
+---
+title: "Get memory graph"
+seoTitle: "Memory API: unified memory graph"
+openapi: "/api-reference/openapi.json GET /memories/graph"
+description: "Fetch the unified Memory Graph connecting memories, project architecture nodes, user flows, stories, and features."
+---
+
+```bash
+# Project Memory Graph (memories + architecture + stories + features)
+curl --fail-with-body "https://api.pre.dev/memories/graph?projectId=$PROJECT_ID" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+
+# Workspace Memory Universe (all projects you have access to)
+curl --fail-with-body "https://api.pre.dev/memories/graph" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+## Query parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `projectId` | — | When provided, returns the project-mode graph (`mode: "project"`); when omitted, returns your workspace-wide graph (`mode: "workspace"`) |
+| `orgId` | — | Optional organization scope in workspace mode |
+| `includeArchived` | `false` | Include archived memory entries |
+
+<Note>
+  The Memory Graph intentionally summarizes architecture at `C1`–`C3` to keep graph visualization compact. To inspect `C4` source files and code symbols, use the [Architecture API](/architecture-api/overview).
+</Note>

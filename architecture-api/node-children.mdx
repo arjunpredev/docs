@@ -1,0 +1,28 @@
+---
+title: "Get node children"
+seoTitle: "Architecture API: drill down node children"
+openapi: "/api-reference/openapi.json GET /agent/projects/{id}/architecture/nodes/{nodeId}/children"
+description: "Lazy drill-down one hierarchy level from a C2 container to C3 components, C3 to C4 files, or a C4 file to its code symbols."
+---
+
+```bash
+curl --fail-with-body \
+  "https://api.pre.dev/agent/projects/$PROJECT_ID/architecture/nodes/$NODE_ID/children" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+## Drill-down hierarchy
+
+- **C2 container** → returns its **C3** components/modules
+- **C3 component** → returns its **C4** source files (paginated, default 60 per page)
+- **C4 file** → returns the **C4** symbols declared in that file (functions, classes, components, types, hooks)
+
+## Query parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `side` | `system` | Graph perspective (`system`, `user_flow`, `database`, `frontend`, `backend`) |
+| `offset` | `0` | Pagination offset (`0`–`100000`) |
+| `limit` | `60` (C3) / `400` | Page size (`1`–`400`) |
+
+When more children exist, `nextOffset` is a number you can pass back as `offset` on the next call (`null` on the final page).

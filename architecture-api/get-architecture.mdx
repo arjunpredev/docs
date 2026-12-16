@@ -1,0 +1,32 @@
+---
+title: "Get architecture graph"
+seoTitle: "Architecture API: get C1-C4 graph"
+openapi: "/api-reference/openapi.json GET /agent/projects/{id}/architecture"
+description: "Fetch a project's architecture graph as structured JSON (C1-C4 nodes and edges) or raw Mermaid diagram text."
+---
+
+```bash
+curl --fail-with-body \
+  "https://api.pre.dev/agent/projects/$PROJECT_ID/architecture?side=system&level=C1,C2,C3" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+Request raw Mermaid text instead of JSON:
+
+```bash
+curl --fail-with-body \
+  "https://api.pre.dev/agent/projects/$PROJECT_ID/architecture?side=system&format=mermaid" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+## Query parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `side` | `system` | Graph perspective: `system`, `user_flow`, `database`, `frontend`, or `backend` |
+| `level` | all levels | Comma-separated C4 levels to include: `C1`, `C2`, `C3`, `C4` |
+| `format` | `json` | `json` for structured nodes/edges or `mermaid` for `text/plain` diagram markup |
+| `limit` | `500` | Maximum nodes returned (`1`–`2000`) |
+| `offset` | `0` | Pagination offset (`0`–`100000`) |
+
+On the `system` graph, each node includes `hasChildren: true` when deeper levels exist — call [Get node children](/architecture-api/node-children) to drill down lazily without loading thousands of C4 symbols at once.

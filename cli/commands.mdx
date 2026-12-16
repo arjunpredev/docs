@@ -1,10 +1,26 @@
 ---
 title: "CLI reference"
-seoTitle: "predev CLI reference: commands, keys, env vars"
-description: "Every predev command, slash command, key, and environment variable, in one reference page."
+sidebarTitle: "Shell commands"
+seoTitle: "predev CLI reference: shell commands"
+description: "Top-level predev shell commands and links to slash commands grouped by domain."
 ---
 
-Type `/` in the app for the command menu and `/help` for this list in the terminal. Built-in slash commands always run in the tab where you typed them, and unrecognized text after a built-in command shows usage instead of being sent to the agent. Commands marked **web** also work in the web composer; [slash commands](/coding-agent/slash-commands) lists all of them side by side.
+Type `/` in the app for the command menu and `/help` in the terminal. Built-in slash commands always run in the tab where you typed them, and unrecognized text after a built-in command shows usage instead of being sent to the agent. Commands marked **web** also work in the web composer; [slash commands](/coding-agent/slash-commands) lists all of them side by side.
+
+<CardGroup cols={2}>
+  <Card title="Agent, build & sessions" icon="terminal" href="/cli/commands/agent">
+    Modes, sprints, models, schedules, sessions, rewind, diff, and OTel turn traces.
+  </Card>
+  <Card title="Project, laptop & cloud" icon="cloud" href="/cli/commands/workspace">
+    Reverse engineering, architecture, publish, `/cloud`, `/local`, preview, database, and `.env`.
+  </Card>
+  <Card title="Memory" icon="brain" href="/cli/commands/memory">
+    Save, search, forget, import, export, and undo memories from the terminal.
+  </Card>
+  <Card title="Customize, keys & account" icon="sliders" href="/cli/commands/customize">
+    Skills, MCP, Chrome, `/sandbox` isolation, billing, keyboard shortcuts, and CI env vars.
+  </Card>
+</CardGroup>
 
 ## Shell commands
 
@@ -31,143 +47,3 @@ Type `/` in the app for the command menu and `/help` for this list in the termin
 | `predev keys revoke [--json]` | Revokes this computer's key and signs out here |
 | `predev logout` | Revokes this computer's API key and forgets the saved login |
 | `predev --version`, `predev --help` | The installed version, and launch help |
-
-## Build
-
-| Command | Does |
-| --- | --- |
-| `/plan` **web** | Plan mode: messages change the plan and no code runs |
-| `/auto` **web** | Auto mode, the default: the agent answers, builds, or plans first |
-| `/sprint <feature>` **web** | Starts a sprint for a feature in a new session |
-| `/fork <prompt>` | Opens a new session and sends the prompt as a regular chat message (not a sprint). `/fork cloud <prompt>` starts it in the cloud while this computer keeps going. A message starting with `>>` forks as a chat message too |
-| `/model` **web** | Opens the model picker (one model for every phase, one per phase, automatic, or custom endpoints). In the CLI, also accepts `list`, `add <slug> --url <url> --model <id>`, `test <slug>`, `use <slug\|default>`, and `remove <slug>` — see [Custom models](/coding-agent/integrations/custom-models) |
-| `/effort [auto\|low\|medium\|high]` **web** | Sets sprint effort directly, or opens the picker with no argument |
-| `/goal <condition>` | Keeps the agent working until the condition is met |
-| `/loop [interval\|cron] <prompt>` | Runs a prompt repeatedly while `predev` is open: an interval (such as `5m`), a 5-field cron expression (such as `*/15 * * * *`), or no schedule for the agent to pick each next run |
-| `/schedule add <when> <prompt>` **web** | Runs a prompt in the cloud at set times |
-| `/review [base]` **web**, `/security-review [base]` **web** | Reviews your changes for bugs or security holes |
-
-[Modes, sprints and effort](/coding-agent/building/build-modes) explains each of these.
-
-## Session
-
-| Command | Does |
-| --- | --- |
-| `/resume [name]` | Switches to another of the project's sessions |
-| `/rename <name>` | Renames the current session tab (including `main`, updating the tab bar and `/resume`) |
-| `/clear` | Clears the visible chat in the current tab and keeps it cleared. History is kept |
-| `/undo`, `/redo` | Puts the files back to before your last message or sprint, and brings the change back |
-| `/rewind` **web** | Goes back to before an earlier message: the conversation, the files, or both |
-| `/diff` | Your uncommitted changes, or what each message's run changed |
-| `/trace [traceId \| list \| ascii [id] \| export [file]]` | Opens the interactive OpenTelemetry waterfall trace modal for the latest turn (or `<traceId>`), lists recent session traces, prints an ASCII waterfall to the feed, or exports OTLP/JSON v1 (`resourceSpans`) |
-| `/compact [what to keep]` **web** | Condenses the older conversation now |
-| `/context` **web** | What is filling the agent's context |
-| `/btw <question>` **web** | A side question that is not added to the session |
-| `/export [file]` **web**, `/copy [N]` **web** | The conversation as text, or one reply to the clipboard |
-| `/monitor` | Processes the agent is watching. `/monitor stop <id\|all>` |
-| `/notify on\|off` | Desktop notifications (macOS and Linux; not yet supported on Windows) when a run, sprint, Autopilot run, `/reverse` scan, monitor, or background job completes, or when the agent asks you something |
-
-## Laptop and cloud
-
-| Command | Does |
-| --- | --- |
-| `/status` | Where the session runs and which local processes are up |
-| `/cloud` | Syncs this folder up and runs the session in the cloud |
-| `/local` | Pulls the session's latest files and runs it here |
-| `/push` | Sends files you edited here to the session in the cloud, while the cloud is idle |
-| `/merge review\|accept\|keep` | Handles a merge that a cloud copy brought back |
-| `/requests [run\|cloud\|dismiss] [n]` | Teammates' messages for a session this computer runs |
-| `/preview share [minutes]`, `/preview stop` | Shares the app running on this computer with the project's members |
-| `/app` | Starts your app on this computer again after it stopped |
-| `/db` | Your app's database follows the session. `/db pull` brings the cloud's, `/db undo` puts back what was here |
-| `/env` | Compares the project's keys with this folder's `.env`. `/env pull`, `/env push`, `/env show NAME` |
-
-See [sessions](/cli/laptop-and-cloud).
-
-## Project
-
-| Command | Does |
-| --- | --- |
-| `/reverse [repo \| stop]` | Maps an existing codebase into the project's architecture. In a multi-repo folder, `/reverse <repo>` registers and syncs that repository; `/reverse stop` stops an in-progress run (both the local scan and its cloud phase) |
-| `/init` | Writes or refreshes `CLAUDE.md` for the repository |
-| `/kanban`, `/roadmap`, `/arch` **web** | Opens the board, the roadmap, or the architecture graph. Esc returns to the chat |
-| `/publish [what changed]`, `/unpublish` | [Publishes](/coding-agent/building/publish) the app, or takes it down |
-| `/share` **web** | Opens sharing |
-| `/project` | In a [chat-only folder](/cli/local-workspace#a-folder-is-a-project): says how to start a project in a folder of its own |
-
-## Memory
-
-| Command | Does |
-| --- | --- |
-| `/memory` | The list: this project's memory, yours, and your team's. Enter on an entry edits, moves, or forgets it |
-| `/remember <text>`, `/memory add <text>` | Saves an entry for this project. `/remember --me <text>` saves it for all your projects |
-| `/forget <words>` | Finds an entry by its words and forgets it. `/memory undo` brings it back |
-| `/memory search <words>` | Searches this project's memory. `--all` searches your other projects too |
-| `/memory import [file]` | Reviews and imports what your other coding agents remember, or one file |
-| `/memory export [--me]` | Writes the project's memory into `AGENTS.md` at the repository root |
-| `/memory claude on\|off` | Uses [Claude Code's memory](/coding-agent/memory#import-and-export) in this folder, or stops |
-| `/memory pause`, `/memory resume` | Turns learning from your chats off or on, for all your chats |
-| `/memory undo` | Takes back the newest memory change from this chat |
-
-When pre.dev saves something from the chat, a line under the reply reads `Remembered · <text> · /memory undo`. See [Memory](/coding-agent/memory).
-
-## Customize
-
-| Command | Does |
-| --- | --- |
-| `/integrations` **web** | Your connected accounts, MCP servers, and skills |
-| `/skills` | Lists, toggles, or removes your [skills](/coding-agent/integrations/skills). `/skills add <name> <instructions>` |
-| `/mcp` | Lists, toggles, or removes your [MCP servers](/coding-agent/integrations/mcp-servers). `/mcp add <name> <url or command>`, `/mcp import` from Claude Code |
-| `/chrome`, `/chrome off` | Lets the agent use your own Chrome, with your tabs and logins. See [Browser Agents Local](/browser-agents/local#use-it-in-the-cli) |
-| `/agents` | Your custom agents from `.claude/agents` and `.predev/agents`. `/agents trust` lets a repository's agent pick its model |
-| `/hooks` | Your hooks, in Claude Code's `settings.json` format: what runs and from which file |
-| `/permissions` | What pre.dev asks before doing, and your own allow, ask, and deny rules |
-| `/sandbox [doctor \| microvm \| host \| net outbound\|none \| image <oci-image>]` | Views or switches local shell isolation (`host` vs `libkrun` `microvm`), runs microVM readiness diagnostics inline, toggles offline mode (`net none`), or sets the guest OCI image |
-
-Your own slash commands and skills appear in the `/` menu with the built-in ones. Hooks and agents that come from a repository stay off until you trust them.
-
-## Account
-
-| Command | Does |
-| --- | --- |
-| `/balance` **web**, `/usage` **web** | Credits left, and what this project spent them on, turn by turn, with plain labels (the session counter stays in sync with the project total) |
-| `/topup`, `/upgrade`, `/autopay` | Opens credits, plans, or auto-recharge in the browser |
-| `/login`, `/logout` | Signs in or switches accounts, or signs this computer out |
-| `/doctor` | Checks the install: version, sign-in, connection, Git, and editor |
-| `/feedback <note>`, `/release-notes` | Sends the team a note, or shows what is new |
-
-`/goal`, `/loop`, `/schedule`, and the Monitor tool start runs on their own, so they need a plan with auto-recharge on.
-
-## Keys
-
-| Key | Does |
-| --- | --- |
-| `/` | Opens the command menu |
-| Enter | Sends your message. While the agent works, it reads the message at its next step |
-| `\` + Enter, Ctrl+J | New line |
-| `!command` | Runs a shell command here. Its output goes with your next message |
-| `@path` | Attaches a file to your message |
-| Ctrl+R | Searches earlier prompts |
-| Ctrl+E | When the input is empty, opens the newest work summary (its tool calls, then every full card with diffs and output, then closes). While typing, moves the cursor to the end of the line |
-| Ctrl+G | Writes the message in your `$EDITOR` |
-| Ctrl+V | Pastes an image |
-| Esc | Stops the running agent, an in-flight session move (`/local`, `/cloud`) and its app data transfer, a followed `/publish`, or a `/reverse` scan (or its cloud phase when its progress row is at the bottom of an empty prompt). When a cloud run is in flight at launch, requests a step-boundary takeover (press again to cancel) |
-| Ctrl+T, Ctrl+X | New empty session tab (next message runs as chat, not a sprint), close a session tab (merge or discard) |
-| Ctrl+N, Ctrl+P | Next or previous session tab |
-| Shift+Tab | Cycles views: chat, board, roadmap, architecture |
-| Ctrl+C | During a run or session move, stops it; press again within 2 seconds to quit. Otherwise clears what you typed, or quits when nothing is typed |
-
-## Environment variables
-
-| Variable | Effect |
-| --- | --- |
-| `PREDEV_API_KEY` | Signs in with an [API key](/api-reference/api-keys) when the computer has no saved login. Rotate or revoke such a key on the web |
-| `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/scripts#what-a-run-may-do-beyond-this-folder) |
-| `PREDEV_LOCAL_SANDBOX` | `microvm` runs local bash commands in an ephemeral `libkrun` microVM (`host` is the default) |
-| `PREDEV_LOCAL_SANDBOX_NET` | `outbound` (default) or `none` for offline microVM isolation with no network egress |
-| `PREDEV_LOCAL_SANDBOX_IMAGE` | Guest OCI rootfs image for `--sandbox microvm` (default `alpine:latest`) |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Optional OTLP/HTTP collector base URL; pushes turn traces automatically (`POST /v1/traces`, non-blocking 3s timeout) |
-| `CI` | When set, a scripted run never pulls the session's files into the checkout |
-| `PREDEV_CLAUDE_MEMORY` | `1` uses Claude Code's memory in every folder without asking, `0` never |
-| `PREDEV_NO_AUTORUN` | `1` installs without starting the CLI |
-| `PREDEV_NO_TELEMETRY` | `1` turns off usage telemetry |

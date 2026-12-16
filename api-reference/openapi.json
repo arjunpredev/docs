@@ -3437,6 +3437,1559 @@
           }
         ]
       }
+    },
+    "/agent/projects/{id}/architecture": {
+      "get": {
+        "operationId": "getProjectArchitecture",
+        "tags": [
+          "Architecture"
+        ],
+        "summary": "Get architecture graph",
+        "description": "Read a project's C1-C4 architecture graph as JSON or Mermaid text.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "description": "24-character project ID."
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user_flow",
+                "database",
+                "frontend",
+                "backend"
+              ],
+              "default": "system"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated levels: C1,C2,C3,C4"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "mermaid"
+              ],
+              "default": "json"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000,
+              "default": 500
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Architecture graph JSON or Mermaid text.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchitectureGraphResponse"
+                },
+                "example": {
+                  "projectId": "6b222a31c28a1383c28e6ec8",
+                  "graphId": "6b222a31c28a1383c28e6ece",
+                  "side": "system",
+                  "version": 3,
+                  "reverseEngineered": true,
+                  "totalNodes": 2,
+                  "returnedNodes": 2,
+                  "truncated": false,
+                  "levels": {
+                    "C2": 1,
+                    "C3": 1
+                  },
+                  "nodes": [
+                    {
+                      "id": "container_web",
+                      "label": "Web App",
+                      "level": "C2",
+                      "type": "container",
+                      "hasChildren": true
+                    },
+                    {
+                      "id": "mod_auth",
+                      "label": "Auth Module",
+                      "level": "C3",
+                      "type": "component",
+                      "parentContainerId": "container_web",
+                      "hasChildren": true
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "source": "container_web",
+                      "target": "mod_auth",
+                      "edgeType": "container_to_component"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/architecture/nodes/{nodeId}/children": {
+      "get": {
+        "operationId": "getArchitectureNodeChildren",
+        "tags": [
+          "Architecture"
+        ],
+        "summary": "Get node children",
+        "description": "Lazy drill-down from C2 -> C3 -> C4 files -> C4 symbols.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "description": "24-character project ID."
+            }
+          },
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user_flow",
+                "database",
+                "frontend",
+                "backend"
+              ],
+              "default": "system"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Direct children of the node.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchitectureChildrenResponse"
+                },
+                "example": {
+                  "projectId": "6b222a31c28a1383c28e6ec8",
+                  "graphId": "6b222a31c28a1383c28e6ece",
+                  "parentId": "file_app",
+                  "nodes": [
+                    {
+                      "id": "fn_loadNotes",
+                      "label": "loadNotes",
+                      "level": "C4",
+                      "type": "function_declaration",
+                      "filePath": "src/App.tsx",
+                      "hasChildren": false
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "source": "file_app",
+                      "target": "fn_loadNotes",
+                      "edgeType": "component_to_code"
+                    }
+                  ],
+                  "nextOffset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/projects/{id}/architecture/search": {
+      "get": {
+        "operationId": "searchProjectArchitecture",
+        "tags": [
+          "Architecture"
+        ],
+        "summary": "Search architecture",
+        "description": "Ranked multi-token search across C1-C4 architecture nodes, file paths, and code symbols.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "description": "24-character project ID."
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user_flow",
+                "database",
+                "frontend",
+                "backend",
+                "all"
+              ],
+              "default": "system"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated levels: C1,C2,C3,C4"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked architecture node matches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchitectureSearchResponse"
+                },
+                "example": {
+                  "projectId": "6b222a31c28a1383c28e6ec8",
+                  "query": "loadNotes",
+                  "totalMatches": 1,
+                  "nodes": [
+                    {
+                      "id": "fn_loadNotes",
+                      "label": "loadNotes",
+                      "level": "C4",
+                      "type": "function_declaration",
+                      "filePath": "src/App.tsx",
+                      "side": "system"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memories": {
+      "get": {
+        "operationId": "listMemories",
+        "tags": [
+          "Memory"
+        ],
+        "summary": "List memories",
+        "description": "List personal, project, or team memories.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "personal",
+                "project",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "preference",
+                "decision",
+                "fact",
+                "howto",
+                "correction"
+              ]
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Memories list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryListResponse"
+                },
+                "example": {
+                  "scope": "personal",
+                  "count": 1,
+                  "memories": [
+                    {
+                      "_id": "6b222a31c28a1383c28e6ed0",
+                      "scope": "personal",
+                      "kind": "preference",
+                      "body": "Always use bun in this repo.",
+                      "status": "active",
+                      "version": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createMemory",
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Create a memory",
+        "description": "Create a personal, project, or team memory (blocks secrets and prompt-injection payloads).",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "personal",
+                      "project",
+                      "team"
+                    ],
+                    "default": "personal"
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{24}$"
+                  },
+                  "orgId": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "preference",
+                      "decision",
+                      "fact",
+                      "howto",
+                      "correction"
+                    ]
+                  },
+                  "alwaysUse": {
+                    "type": "boolean"
+                  },
+                  "required": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "scope": "project",
+                "projectId": "6b222a31c28a1383c28e6ec8",
+                "title": "Package manager",
+                "body": "Always use bun instead of npm in this repo.",
+                "kind": "preference",
+                "alwaysUse": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing identical memory returned (deduplicated).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryWriteResponse"
+                },
+                "example": {
+                  "memory": {
+                    "_id": "6b222a31c28a1383c28e6ed0",
+                    "scope": "project",
+                    "body": "Always use bun instead of npm in this repo.",
+                    "status": "active",
+                    "version": 1
+                  },
+                  "eventId": null,
+                  "deduplicated": true,
+                  "notice": "Already in memory."
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Memory created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryWriteResponse"
+                },
+                "example": {
+                  "memory": {
+                    "_id": "6b222a31c28a1383c28e6ed0",
+                    "scope": "project",
+                    "projectId": "6b222a31c28a1383c28e6ec8",
+                    "title": "Package manager",
+                    "body": "Always use bun instead of npm in this repo.",
+                    "kind": "preference",
+                    "alwaysUse": true,
+                    "status": "active",
+                    "version": 1
+                  },
+                  "eventId": "6b222a31c28a1383c28e6ed1",
+                  "deduplicated": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memories/search": {
+      "get": {
+        "operationId": "searchMemories",
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Search memories",
+        "description": "Hybrid BM25 + vector search across a project or workspace.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "where",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "here",
+                "other_projects"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "personal",
+                "project",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "preference",
+                "decision",
+                "fact",
+                "howto",
+                "correction"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "recall",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching memories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemorySearchResponse"
+                },
+                "example": {
+                  "query": "bun",
+                  "count": 1,
+                  "memories": [
+                    {
+                      "_id": "6b222a31c28a1383c28e6ed0",
+                      "scope": "personal",
+                      "kind": "preference",
+                      "body": "Always use bun in this repo.",
+                      "status": "active",
+                      "version": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memories/graph": {
+      "get": {
+        "operationId": "getMemoryGraph",
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Get memory graph",
+        "description": "Unified Memory Graph for a project or your entire workspace.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unified Memory Graph.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryGraphResponse"
+                },
+                "example": {
+                  "mode": "project",
+                  "nodes": [
+                    {
+                      "id": "mem:6b222a31c28a1383c28e6ed0",
+                      "label": "Package manager",
+                      "kind": "memory"
+                    }
+                  ],
+                  "edges": [],
+                  "stats": {
+                    "nodeCount": 1,
+                    "edgeCount": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memories/{id}": {
+      "patch": {
+        "operationId": "updateMemory",
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Update a memory",
+        "description": "Edit a memory's title, body, kind, alwaysUse, or required flag.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "preference",
+                      "decision",
+                      "fact",
+                      "howto",
+                      "correction"
+                    ]
+                  },
+                  "alwaysUse": {
+                    "type": "boolean"
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "example": {
+                "body": "Use bun for scripts and tests.",
+                "expectedVersion": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated memory.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryWriteResponse"
+                },
+                "example": {
+                  "memory": {
+                    "_id": "6b222a31c28a1383c28e6ed0",
+                    "scope": "personal",
+                    "body": "Use bun for scripts and tests.",
+                    "status": "active",
+                    "version": 2
+                  },
+                  "eventId": "6b222a31c28a1383c28e6ed2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or request body, secret detected, or prompt-injection payload rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid request parameters",
+                  "code": "BAD_USER_INPUT"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMemory",
+        "tags": [
+          "Memory"
+        ],
+        "summary": "Archive or delete a memory",
+        "description": "Archives a memory (undoable) or permanently deletes it when permanent=true.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "xApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "permanent",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Memory archived or permanently deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryDeleteResponse"
+                },
+                "example": {
+                  "archived": true,
+                  "memory": {
+                    "_id": "6b222a31c28a1383c28e6ed0",
+                    "scope": "personal",
+                    "body": "Use bun for scripts and tests.",
+                    "status": "archived",
+                    "version": 3
+                  },
+                  "eventId": "6b222a31c28a1383c28e6ed3"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Missing API key",
+                  "message": "Please provide an API key via Authorization: Bearer <token> header or x-api-key header"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (insufficient project role, org service key on memory route, or scoped key).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Not found",
+                  "code": "NOT_FOUND"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until window resets."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Rate limit exceeded",
+                  "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6429,6 +7982,434 @@
             }
           }
         }
+      },
+      "ArchitectureNode": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "level",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "other"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "filePath": {
+            "type": "string"
+          },
+          "parentContainerId": {
+            "type": "string"
+          },
+          "parentComponentId": {
+            "type": "string"
+          },
+          "hasChildren": {
+            "type": "boolean"
+          },
+          "side": {
+            "type": "string"
+          }
+        }
+      },
+      "ArchitectureEdge": {
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "edgeType": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "ArchitectureGraphResponse": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "side",
+          "version",
+          "reverseEngineered",
+          "totalNodes",
+          "returnedNodes",
+          "truncated",
+          "levels",
+          "nodes",
+          "edges"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "graphId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "side": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "reverseEngineered": {
+            "type": "boolean"
+          },
+          "totalNodes": {
+            "type": "integer"
+          },
+          "returnedNodes": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "levels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "mermaid": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureNode"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureEdge"
+            }
+          }
+        }
+      },
+      "ArchitectureChildrenResponse": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "graphId",
+          "parentId",
+          "nodes",
+          "edges",
+          "nextOffset"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "graphId": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureNode"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureEdge"
+            }
+          },
+          "nextOffset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "ArchitectureSearchResponse": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "query",
+          "totalMatches",
+          "nodes"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "totalMatches": {
+            "type": "integer"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchitectureNode"
+            }
+          }
+        }
+      },
+      "MemoryEntry": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "project",
+              "team"
+            ]
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "preference",
+              "decision",
+              "fact",
+              "howto",
+              "correction",
+              null
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suggested",
+              "archived"
+            ]
+          },
+          "alwaysUse": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        }
+      },
+      "MemoryListResponse": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "memories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryEntry"
+            }
+          },
+          "project": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryEntry"
+            }
+          },
+          "personal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryEntry"
+            }
+          },
+          "team": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryEntry"
+            }
+          }
+        }
+      },
+      "MemorySearchResponse": {
+        "type": "object",
+        "required": [
+          "query",
+          "count",
+          "memories"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "memories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryEntry"
+            }
+          }
+        }
+      },
+      "MemoryWriteResponse": {
+        "type": "object",
+        "required": [
+          "memory",
+          "eventId"
+        ],
+        "properties": {
+          "memory": {
+            "$ref": "#/components/schemas/MemoryEntry"
+          },
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deduplicated": {
+            "type": "boolean"
+          },
+          "notice": {
+            "type": "string"
+          }
+        }
+      },
+      "MemoryDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "memory": {
+            "$ref": "#/components/schemas/MemoryEntry"
+          },
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MemoryGraphResponse": {
+        "type": "object",
+        "required": [
+          "mode",
+          "nodes",
+          "edges",
+          "stats"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "project",
+              "workspace"
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "nodeCount": {
+                "type": "integer"
+              },
+              "edgeCount": {
+                "type": "integer"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -6444,6 +8425,12 @@
     },
     {
       "name": "Account"
+    },
+    {
+      "name": "Architecture"
+    },
+    {
+      "name": "Memory"
     }
   ]
 }

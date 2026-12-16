@@ -49,6 +49,29 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 
 See the [Agent API overview](/agent-api/overview) for the flow, access, and limits.
 
+## Architecture API
+
+| Method | Path | Reference |
+| --- | --- | --- |
+| GET | `/agent/projects/{id}/architecture` | [Get architecture graph (C1–C4 JSON or Mermaid)](/architecture-api/get-architecture) |
+| GET | `/agent/projects/{id}/architecture/nodes/{nodeId}/children` | [Drill down node children](/architecture-api/node-children) |
+| GET | `/agent/projects/{id}/architecture/search` | [Search architecture nodes and symbols](/architecture-api/search) |
+
+See the [Architecture API overview](/architecture-api/overview) for C1–C4 levels and reverse-engineering workflows.
+
+## Memory API
+
+| Method | Path | Reference |
+| --- | --- | --- |
+| GET | `/memories` | [List personal, project, or team memories](/memory-api/list) |
+| GET | `/memories/search` | [Hybrid BM25 + vector memory search](/memory-api/search) |
+| GET | `/memories/graph` | [Unified Memory Graph](/memory-api/graph) |
+| POST | `/memories` | [Create a memory](/memory-api/create) |
+| PATCH | `/memories/{id}` | [Update a memory](/memory-api/update) |
+| DELETE | `/memories/{id}` | [Archive or delete a memory](/memory-api/delete) |
+
+See the [Memory API overview](/memory-api/overview) for scopes, personal API key rules, and built-in secret and prompt-injection protection.
+
 ## Browser Agents
 
 | Method | Path | Reference |
