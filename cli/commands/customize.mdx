@@ -1,0 +1,61 @@
+---
+title: "Customize, keys & account"
+seoTitle: "predev CLI: customize, sandbox, keyboard shortcuts, account, and env vars"
+description: "Slash commands for skills, MCP, Chrome, local microVM sandboxes, billing, keyboard shortcuts, and CI environment variables."
+---
+
+## Customize & sandbox
+
+| Command | Does |
+| --- | --- |
+| `/integrations` **web** | Your connected accounts, MCP servers, and skills |
+| `/skills` | Lists, toggles, or removes your [skills](/coding-agent/integrations/skills). `/skills add <name> <instructions>` |
+| `/mcp` | Lists, toggles, or removes your [MCP servers](/coding-agent/integrations/mcp-servers). `/mcp add <name> <url or command>`, `/mcp import` from Claude Code |
+| `/chrome`, `/chrome off` | Lets the agent use your own Chrome, with your tabs and logins. See [Browser Agents Local](/browser-agents/local#use-it-in-the-cli) |
+| `/agents` | Your custom agents from `.claude/agents` and `.predev/agents`. `/agents trust` lets a repository's agent pick its model |
+| `/hooks` | Your hooks, in Claude Code's `settings.json` format: what runs and from which file |
+| `/permissions` | What pre.dev asks before doing, and your own allow, ask, and deny rules |
+| `/sandbox [doctor \| microvm \| host \| net outbound\|none \| image <oci-image>]` | Views or switches local shell isolation (`host` vs `libkrun` `microvm`), runs microVM readiness diagnostics inline, toggles offline mode (`net none`), or sets the guest OCI image |
+
+Your own slash commands and skills appear in the `/` menu with the built-in ones. Hooks and agents that come from a repository stay off until you trust them.
+
+## Account
+
+| Command | Does |
+| --- | --- |
+| `/balance` **web**, `/usage` **web** | Credits left, and what this project spent them on, turn by turn, with plain labels (the session counter stays in sync with the project total) |
+| `/topup`, `/upgrade`, `/autopay` | Opens credits, plans, or auto-recharge in the browser |
+| `/login`, `/logout` | Signs in or switches accounts, or signs this computer out |
+| `/doctor` | Checks the install: version, sign-in, connection, Git, and editor |
+| `/feedback <note>`, `/release-notes` | Sends the team a note, or shows what is new |
+
+## Keyboard shortcuts
+
+| Key | Does |
+| --- | --- |
+| `/` | Opens the command menu |
+| Enter | Sends your message. While the agent works, it reads the message at its next step |
+| `\` + Enter, Ctrl+J | New line |
+| `!command` | Runs a shell command here. Its output goes with your next message |
+| `@path` | Attaches a file to your message |
+| Ctrl+R | Searches earlier prompts |
+| Ctrl+E | When the input is empty, opens the newest work summary (its tool calls, then every full card with diffs and output, then closes). While typing, moves the cursor to the end of the line |
+| Ctrl+G | Writes the message in your `$EDITOR` |
+| Ctrl+V | Pastes an image |
+| Esc | Stops the running agent, an in-flight session move (`/local`, `/cloud`) and its app data transfer, a followed `/publish`, or a `/reverse` scan (or its cloud phase when its progress row is at the bottom of an empty prompt). When a cloud run is in flight at launch, requests a step-boundary takeover (press again to cancel) |
+| Ctrl+T, Ctrl+X | New empty session tab (next message runs as chat, not a sprint), close a session tab (merge or discard) |
+| Ctrl+N, Ctrl+P | Next or previous session tab |
+| Shift+Tab | Cycles views: chat, board, roadmap, architecture |
+| Ctrl+C | During a run or session move, stops it; press again within 2 seconds to quit. Otherwise clears what you typed, or quits when nothing is typed |
+
+## Environment variables (CI & automation)
+
+| Variable | Effect |
+| --- | --- |
+| `PREDEV_API_KEY` | Signs in with an [API key](/api-reference/api-keys) when the computer has no saved login. Rotate or revoke such a key on the web |
+| `PREDEV_ALLOW` | What scripted runs may do beyond the folder, as with [`--allow`](/cli/scripts#what-a-run-may-do-beyond-this-folder) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Optional OTLP/HTTP collector base URL; pushes turn traces automatically (`POST /v1/traces`, non-blocking 3s timeout) |
+| `CI` | When set, a scripted run never pulls the session's files into the checkout |
+| `PREDEV_CLAUDE_MEMORY` | `1` uses Claude Code's memory in every folder without asking, `0` never |
+| `PREDEV_NO_AUTORUN` | `1` installs without starting the CLI |
+| `PREDEV_NO_TELEMETRY` | `1` turns off usage telemetry |

@@ -1,0 +1,38 @@
+---
+title: "Memory API"
+sidebarTitle: "Overview"
+seoTitle: "pre.dev Memory API: list, search, write, and graph"
+description: "Read, search, create, update, archive, and visualize personal, project, and team memories over REST."
+---
+
+The Memory API gives programmatic access to pre.dev's Master Memory — the persistent preferences, decisions, facts, how-tos, and rules that travel with your projects, your account, and your team across web, CLI, MCP, and API runs.
+
+## Memory scopes
+
+| Scope | Visibility | Who can write |
+| --- | --- | --- |
+| `personal` | Only your user account across your projects | You |
+| `project` | Everyone with access to that project | Project editors/admins |
+| `team` | Everyone in the organization (supports `required: true`) | Organization admins |
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/memories` | List personal, project, or team memories |
+| `GET` | `/memories/search` | Hybrid BM25 + vector search in a project or across your workspace |
+| `GET` | `/memories/graph` | Unified Memory Graph for a project or your entire workspace |
+| `POST` | `/memories` | Create a memory (auto-deduplicated per layer) |
+| `PATCH` | `/memories/{id}` | Edit title, body, kind, `alwaysUse`, or `required` |
+| `DELETE` | `/memories/{id}` | Archive (undoable) or permanently delete (`?permanent=true`) |
+
+## Security and prompt-injection protection
+
+Because saved memories are injected into agent context, every write path (`POST /memories` and `PATCH /memories/{id}`) enforces strict guards:
+
+- **Personal API key required**: Every Memory endpoint requires a personal `pdk_…` key (`Authorization: Bearer <key>`). Organization service keys (`403`) and scoped gateway/sandbox/storage keys (`403`) are rejected.
+- **Tenant RBAC**: Project writes require project edit permission; team writes require organization admin role and respect organization memory policies.
+- **Secret blocking**: Passwords, API keys, and tokens are rejected (`400`, `BAD_USER_INPUT`).
+- **Prompt-injection blocking**: Hidden or Trojan-Source Unicode (zero-width characters, bidirectional overrides, Unicode tag blocks, control characters), XML/chat-template delimiter breakouts (such as `</project_rules>`, `<system>`, `<|im_start|>`), instruction-override phrases, and env/secret exfiltration directives are rejected (`400`, `BAD_USER_INPUT`).
+- **Audit trail**: Every API write is logged in `memory_events` with `surface: "api"`.
+- **Rate limits**: 120 reads/min and 60 writes/min per account.

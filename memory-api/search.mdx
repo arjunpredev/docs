@@ -1,0 +1,28 @@
+---
+title: "Search memories"
+seoTitle: "Memory API: hybrid memory search"
+openapi: "/api-reference/openapi.json GET /memories/search"
+description: "Hybrid BM25 + vector search across a project, your other projects, or your entire workspace."
+---
+
+```bash
+# Search across your entire workspace
+curl --fail-with-body "https://api.pre.dev/memories/search?q=postgres+migrations&limit=10" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+
+# Search inside one project (or pass where=other_projects for cross-project recall)
+curl --fail-with-body \
+  "https://api.pre.dev/memories/search?q=auth+cookies&projectId=6b222a31c28a1383c28e6ec8&where=here" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `q` | *required* | Search query (1–500 characters) |
+| `projectId` | — | Restrict or anchor search to a project |
+| `orgId` | — | Organization scope when searching workspace-wide |
+| `where` | `here` | With `projectId`: `here` or `other_projects` |
+| `scope` | all | Filter results to `personal`, `project`, or `team` |
+| `kind` | all | Filter results to `preference`, `decision`, `fact`, `howto`, or `correction` |
+| `limit` | `20` | Maximum results (`1`–`100`) |
+| `recall` | `false` | When `true` with `projectId`, stamps `lastRecalledAt` on returned entries |

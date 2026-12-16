@@ -1,0 +1,28 @@
+---
+title: "List memories"
+seoTitle: "Memory API: list memories"
+openapi: "/api-reference/openapi.json GET /memories"
+description: "List personal, project, or team memories with optional scope and kind filters."
+---
+
+```bash
+# List your personal memories
+curl --fail-with-body "https://api.pre.dev/memories" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+
+# List all memories active for a project (project, personal, and team bundles)
+curl --fail-with-body "https://api.pre.dev/memories?projectId=6b222a31c28a1383c28e6ec8&kind=decision" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+
+# List team memories for an organization
+curl --fail-with-body "https://api.pre.dev/memories?scope=team&orgId=6b222a31c28a1383c28e6e00" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Description |
+| --- | --- |
+| `projectId` | 24-character project ID; returns `{ project, personal, team, settings, policy }` |
+| `orgId` | Organization ID for team scope |
+| `scope` | Filter to `personal`, `project`, or `team` |
+| `kind` | Filter to `preference`, `decision`, `fact`, `howto`, or `correction` |
+| `includeArchived` | `true` to include archived entries (default `false`) |

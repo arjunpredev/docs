@@ -516,7 +516,11 @@
           {
             "group": "Reference",
             "pages": [
-              "cli/commands"
+              "cli/commands",
+              "cli/commands/agent",
+              "cli/commands/workspace",
+              "cli/commands/memory",
+              "cli/commands/customize"
             ]
           }
         ]
@@ -567,6 +571,27 @@
               "architect-agent/api/get-plan",
               "architect-agent/api/list-specs",
               "architect-agent/api/find-specs"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture-api/overview",
+              "architecture-api/get-architecture",
+              "architecture-api/node-children",
+              "architecture-api/search"
+            ]
+          },
+          {
+            "group": "Memory",
+            "pages": [
+              "memory-api/overview",
+              "memory-api/list",
+              "memory-api/search",
+              "memory-api/create",
+              "memory-api/update",
+              "memory-api/delete",
+              "memory-api/graph"
             ]
           },
           {
