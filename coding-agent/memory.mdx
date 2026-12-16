@@ -21,7 +21,7 @@ Short plain-language entries, such as `we use pnpm, not npm`. You can read, edit
 
 Project and team memory win over personal memory. Rule files already in your repository (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`) are read too, with no import.
 
-**To save one:** say "remember ...", add it on the Memory page, or choose **Remember** on a message. pre.dev also learns lasting preferences and corrections from what you type, shows each save under the reply, and offers **Undo**. It never saves secrets, or instructions that came from a web page or a file instead of from you. Entries saved or removed with `remember` and `forget` project into the project graph, so the agent searches your rules and graph notes together.
+**To save one:** say "remember ...", add it on the Memory page, or choose **Remember** on a message. pre.dev also learns lasting preferences and corrections from what you type, shows each save under the reply, and offers **Undo**. Automatic learning filters sensitive content. Keep credentials in [environment variables](/coding-agent/integrations/env-vars). Entries saved or removed with `remember` and `forget` project into the project graph, so the agent searches your rules and graph notes together.
 
 ## The project graph
 
@@ -48,11 +48,7 @@ You use it by asking: "which stories touch billing?", "what did you try for the 
 
 ## Controls
 
-| Switch | Where |
-| --- | --- |
-| **Learn from my chats** | Memory page. `/memory pause` in the CLI |
-| **Use my personal memory**, **Use team memory**, **Learn here** | Project setup, **Memory** tab |
-| **Use memory in this chat**, **Learn from this chat** | The composer's **+** menu |
+Choose a workspace and open **Memory** in the sidebar. Switch to **List** to review personal entries, open a project’s entries, or change **Learn from my chats** near the bottom of the page. Team workspaces also show team entries at the top. In the CLI, use `/memory pause` to pause learning.
 
 Team admins set policy for the whole team: see [team memory](/teams/memory).
 

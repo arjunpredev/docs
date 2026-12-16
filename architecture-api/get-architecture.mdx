@@ -11,7 +11,7 @@ curl --fail-with-body \
   -H "Authorization: Bearer $PREDEV_API_KEY"
 ```
 
-Request raw Mermaid text instead of JSON:
+To request the saved Mermaid diagram, use `format=mermaid`. This returns an empty string when no diagram is available. Level filters and pagination apply to JSON results.
 
 ```bash
 curl --fail-with-body \

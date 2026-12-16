@@ -9,59 +9,31 @@ Use this runbook to validate a fresh [Sovereign installation](/sovereign/setup),
 
 ## Health and license checks
 
-After starting the stack, confirm datastore connectivity, zero-egress enforcement, offline Ed25519 license verification, and model reachability:
+Check the local services and query your private gateway.
 
 ```bash
-# 1. Confirm gateway, MongoDB, Redis, and object storage health
-curl -fsS https://predev.internal.yourcompany.com/health
-
-# 2. Confirm Sovereign mode, offline license validity, and model endpoint status
+docker compose ps
 curl -fsS https://predev.internal.yourcompany.com/sovereign/status
 ```
 
-A healthy `GET /sovereign/status` response confirms zero-egress mode is active and the Ed25519 license verified offline:
+Look for `sovereign: true` and `license.valid: true`. Inspect `license.org`, `license.seats`, `license.expiresAt`, `license.airgapped` and `seatsUsed`. If the license is invalid, check `license.reason`.
 
-```json
-{
-  "sovereign": true,
-  "telemetry": "disabled",
-  "license": {
-    "valid": true,
-    "format": "pdl_v1",
-    "organization": "acme-corp",
-    "tier": "sovereign-vpc",
-    "expiresAt": "2027-06-30T00:00:00Z"
-  },
-  "model": {
-    "configured": true,
-    "protocol": "openai",
-    "reachable": true
-  }
-}
-```
+`modelConfigured` tells you whether a default model is saved. Test a completion in Sovereign Admin to check reachability. Inspect `sandboxMode` and `storageMode` for the selected services. Verify network isolation using your own egress controls and logs.
 
 ## License renewal workflow
 
-Offline licenses are verified strictly at startup and on reload — no external license server is ever contacted.
-
-| Tier | Cadence | How to renew |
-| --- | --- | --- |
-| **Sovereign VPC** *(20–50 seats)* | 35-day rolling offline license | Download the refreshed `predev.lic` (`pdl_v1…`) from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (or pull via your automated renewal job), replace the mounted file on disk or Kubernetes Secret, and restart the gateway container. |
-| **Sovereign Enterprise VPC** *(50+ seats)* | Contract-aligned offline license | Download the refreshed `predev.lic` from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) or receive your annual contract renewal, replace the mounted file or Kubernetes Secret, and restart the gateway container. |
-| **Air-Gap & Enclaves** | Annual offline license | Transfer the renewed `predev.lic` through your approved offline media workflow, replace the file at `PREDEV_LICENSE_PATH`, and reload the gateway container. |
-
-<Tip>
-  Keep your monitoring pointed at `GET /sovereign/status` and alert when `license.expiresAt` is within 10 days (for VPC) or 30 days (for annual Air-Gap) so renewals happen with zero service interruption.
-</Tip>
+1. Monitor `license.expiresAt` and renew before that time through [Billing → Sovereign](https://pre.dev/enterprise/dashboard?sovereign=1) or your enterprise contact. Transfer a new air-gap license using your approved offline process.
+2. An admin can choose **Replace license** in Sovereign Admin. Review the organization, seats and expiration before applying it. The new license takes effect without restarting the app.
+3. Keep your deployment’s mounted license current too. Update the host file (`SOVEREIGN_LICENSE_PATH` in Compose) or Kubernetes Secret used by the services. Recreate services as needed to pick up changed mounts, then confirm the new expiration in `/sovereign/status`.
 
 ## Troubleshooting playbook
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
-| **Startup fails with invalid or expired license error** | Missing `PREDEV_LICENSE_PATH`, whitespace or CRLF line-ending corruption on the `pdl_v1…` file, or license past `expiresAt` | Verify the license file is mounted readable inside the container, copy the raw file without reformatting, and check `GET /sovereign/status`. Download a refreshed license from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (VPC) or contact pre.dev (Air-Gap). |
+| **Startup fails with invalid or expired license error** | Missing `SOVEREIGN_LICENSE_PATH`, whitespace or CRLF line-ending corruption on the `pdl_v1…` file, or license past `expiresAt` | Verify the license file is mounted readable inside the container, copy the raw file without reformatting, and check `GET /sovereign/status`. Download a refreshed license from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) (VPC) or contact pre.dev (Air-Gap). |
 | **Model test returns `403` / host blocked by SSRF guard** | Internal model hostname, port, or subnet is missing from the allowlist, or resolves to a blocked cloud metadata IP | Add the exact hostname, `host:port`, or internal CIDR to `PREDEV_SOVEREIGN_ALLOWED_HOSTS` and restart the gateway. Cloud metadata IPs (`169.254.169.254`) are unconditionally blocked and cannot be allowlisted. |
-| **Artifact uploads fail with DNS errors like `predev-artifacts.minio`** | S3 client is defaulting to virtual-hosted-style bucket URLs against MinIO or an internal S3 gateway | Set `S3_FORCE_PATH_STYLE=true` in `.env` and confirm `S3_ENDPOINT` includes the full scheme and port (for example, `http://minio:9000`). |
+| **Artifact uploads fail with DNS errors like `predev-artifacts.minio`** | S3 client is defaulting to virtual-hosted-style bucket URLs against MinIO or an internal S3 gateway | Check your object storage endpoint and path-style configuration. Confirm `S3_ENDPOINT` includes the full scheme and port (for example, `http://minio:9000`). |
 | **HTTPS calls to internal models or SSO fail with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`** | Corporate private root or intermediate CA is not trusted by the container runtime | Mount your organization's root/intermediate CA PEM bundle into the containers and set `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem`, then restart the stack. |
 | **Web UI loads, but agent runs hang or fail to reach Redis / MongoDB** | Container network isolation or cluster firewall rules are blocking east-west traffic between services | Verify the Web/API Gateway, Agent Runtime, MongoDB, Redis, and model services share the expected Docker network or that cluster network policies allow intra-namespace traffic on their service ports. |
-| **Developer CLI opens public `pre.dev` login or fails DNS in air-gap** | CLI was installed from public npm or the public web installer without pinning your internal domain | Reinstall from `https://predev.internal.yourcompany.com/install-cli.sh` (see [CLI onboarding](/sovereign/setup#cli) and [CLI overview](/cli/overview)), or export `PREDEV_API_URL=https://predev.internal.yourcompany.com` in developer shell profiles and CI runners. |
+| **Developer CLI opens public `pre.dev` login or fails DNS in air-gap** | CLI was installed from public npm or the public web installer without pinning your internal domain | Reinstall from `https://predev.internal.yourcompany.com/install-cli.sh` (see [CLI onboarding](/sovereign/setup#cli) and [CLI overview](/cli/overview)), then source the generated `sovereign.env` before launching the CLI. |
 | **Local model runs are slow or time out on large repositories** | Under-sized context window (`max-model-len` / `num_ctx`), insufficient GPU VRAM / KV cache, or single-GPU contention across parallel sessions | Serve coding models with at least a 64k–128k context window (`--max-model-len` in vLLM or `num_ctx` in Ollama), enable tensor parallelism or prefix caching across GPUs, and configure a faster model for planning in [Integrations → Models](/coding-agent/integrations/custom-models). |

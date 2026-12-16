@@ -1,0 +1,31 @@
+---
+title: "Custom model endpoints"
+description: "Connect a model to your account, team or project, test it, and update the provider credential."
+---
+
+Authenticate the request with your [pre.dev API key](/api-reference/authentication). The optional `apiKey` in the JSON body is the credential for your model provider. For the web and CLI steps, see [Custom models](/coding-agent/integrations/custom-models).
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/agent/models` | List visible endpoints. Pass `projectId` to include project endpoints. |
+| POST | `/agent/models` | Create an endpoint. The response contains `model` and uses status `201`. |
+| PATCH | `/agent/models/{id}` | Change endpoint settings or replace its credential. |
+| POST | `/agent/models/{id}/test` | Probe the provider and inspect `ok`, `latencyMs` and any `errorCategory`. |
+| DELETE | `/agent/models/{id}` | Remove the endpoint. |
+
+## Add an endpoint
+
+Supply `name`, `slug`, `protocol` (`openai` or `anthropic`), `baseUrl` and `modelId`. The slug takes 2–48 lowercase letters, digits, underscores or hyphens, starting with a letter or digit. Use `id` from the returned model for later calls.
+
+```json
+{
+  "scope": "user",
+  "name": "Team research",
+  "slug": "research",
+  "protocol": "openai",
+  "baseUrl": "https://models.example.com/v1",
+  "modelId": "research-v2"
+}
+```
+
+Use `user` for a personal endpoint, `org` with `enterpriseOrganizationId` for a team, or `project` with `projectId` for one project. Managing a team or project endpoint requires admin access to that scope. Responses show `hasApiKey`, `apiKeyHint` and `headerNames` so you can check the configuration without retrieving secret values.

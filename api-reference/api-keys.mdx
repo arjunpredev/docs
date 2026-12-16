@@ -11,7 +11,7 @@ A pre.dev API key (`pdk_…`) lets your code, scripts, CI, MCP clients, and the 
 
 <Steps>
   <Step title="Choose your workspace">
-    Choose Personal or a team in the workspace switcher, then open **Developer tools → API keys**. You can also open **API keys** from the profile menu. Check the workspace name before you create a key. [Open personal API keys](https://pre.dev/projects/key).
+    Choose Personal or a team in the workspace switcher, then open **Integrations → API keys**. On mobile, open the workspace menu and tap **Integrations**, then **API keys**. The **API keys** shortcut in your profile menu opens this same tab. Check the workspace name before you create a key. [Open personal API keys](https://pre.dev/projects/integrations?tab=keys).
   </Step>
   <Step title="Create the key">
     Choose **Create key**, enter a name such as "CI deploys", and choose **Create**.
@@ -25,7 +25,7 @@ For a third-party service such as Resend, save its key in [Environment variables
 
 Signing in from the CLI or an MCP client also creates a key. `predev login` in the [CLI](/cli/commands) and `npx -y @predotdev/mcp setup` for the [MCP server](/architect-agent/mcp-setup) give that computer a key of its own and save it there, so there is nothing to copy.
 
-Use one key per app, server, or pipeline. Then you can rotate or revoke one without touching the others.
+Use one key per app, server, or pipeline so you can rotate or revoke it independently. Each person can have up to 50 named keys per workspace, including CLI and MCP sign-ins. At the limit, a new sign-in replaces your least recently used sign-in key. If all 50 were created by hand, revoke one first.
 
 ## What the list shows
 
@@ -53,7 +53,9 @@ Rotating, or regenerating, gives a key a new secret. Choose **Rotate** on the ke
 
 The new secret is shown once. The key keeps its name and its place in the list. Until the time you picked, both secrets work, and the row says **Previous secret works until** that time. To switch without downtime, put the new secret in your secret store, deploy, and confirm a request succeeds before the old secret stops.
 
-In the CLI, `predev keys rotate` rotates the key this computer signs in with and saves the new secret here. Add `--overlap <minutes>` (0 to 60) to keep the old secret working, and `--show` to print the new key once. Rotate a key you set as `PREDEV_API_KEY` on the web, then update the variable.
+`predev keys rotate` saves a new secret for this computer's CLI sign-in. **The previous secret works for at least 10 minutes**, even if you omit `--overlap` or request fewer minutes. Use `--overlap 30` for half an hour, up to 60 minutes. Add `--show` to print the new key once.
+
+For an immediate cutoff, rotate on the web and choose **Right away**, or revoke the key. A second rotation ends any earlier overlap. If you set `PREDEV_API_KEY` yourself, rotate on the web and update that variable.
 
 ## Revoke a key
 
@@ -63,31 +65,28 @@ In the CLI, `predev keys revoke` and `predev logout` revoke the key this compute
 
 ## Keys in a team
 
-A key you create in a team acts as you inside that team, and its calls use the team's credits. It stops working if you leave the team. There is no shared team key: each member uses keys of their own.
+A key you create in a team acts as you inside that team, and its calls use the team's credits. It stops working when you leave the team. Each member creates their own keys.
 
 - **Every member sees every key.** Your keys come first, then **Other members' keys**, each with its owner's email.
 - **Any member can rotate or revoke any key.** Only the key's owner or a team admin can rename it.
-- **Rotating a teammate's key makes it yours.** The button reads **Rotate and take over**, and a line before you confirm says what happens, for example "The new key will be yours; sam@example.com's copy stops in 15 minutes." The key keeps its name. Its new secret is shown once, to you, and acts as you. The old secret keeps acting as the previous owner until the time you picked, then stops.
+- **Rotating a teammate's key makes it yours.** Choose **Rotate and take over**. The confirmation shows when the previous secret will stop working. The key keeps its name. Its new secret is shown once, to you, and acts as you. The old secret keeps acting as the previous owner until the time you picked, then stops.
 - **The owner gets an email.** When a teammate rotates or revokes your key, pre.dev emails you who did it, which key, and when your copy stops.
 
-A team admin may still see a **Shared team key** in the list. It no longer works. Revoke it to clear it.
+If an admin sees a legacy **Shared team key**, migrate any scripts to named keys and revoke the old key.
 
 ### Keys for shared automations
 
-A key that the whole team relies on, such as one in a Zapier zap, a CI pipeline, or a shared server, still belongs to one member. When that member leaves the team, their keys are deleted and stop working. To keep the automation running:
-
-- Before they leave, a teammate chooses **Rotate and take over** on each key the automation uses and puts the new secret in the automation.
-- Or create those keys while signed in to a shared team login that no single person owns.
+A key that the whole team relies on, such as one in a Zapier zap, a CI pipeline, or a shared server, still belongs to one member. When that member leaves the team, their keys are deleted and stop working. Before they leave, have a teammate choose **Rotate and take over**, update the automation’s secret store, and test a request with the new key.
 
 ## Keys pre.dev uses for your projects
 
-Hosted projects receive their own `PREDEV_API_KEY` automatically. Check **Integrations → Built-in** for [AI, payments, and sign-in](/coding-agent/built-in). You can use these services without creating or copying an account key.
+Hosted projects receive their own server-side `PREDEV_API_KEY` automatically. Its `pdk_proj_` credential is scoped to model calls and the project’s own payments. For scripts that manage projects, use a named key. Check **Integrations → Built-in** for [AI, payments, and sign-in](/coding-agent/built-in). You can use these services without creating or copying an account key.
 
 **Advanced key settings** shows the default account key managed by pre.dev. Rotating it never reveals a new value. The previous value works for 15 minutes. Rotation also changes any active gateway key tied to it. If an install uses that gateway key, issue a new gateway key and update the install before the old one expires. Named API keys and hosted project keys stay the same.
 
 ## Set up Sovereign
 
-On hosted pre.dev, open **API keys → Advanced key settings → Set up Sovereign**. Choose only the service your [self-hosted install](/sovereign/setup) uses.
+On hosted pre.dev, open **Integrations → API keys → Advanced key settings → Set up Sovereign**. Choose only the service your [self-hosted install](/sovereign/setup) uses.
 
 | Service | Prefix | Where to use it |
 | --- | --- | --- |
@@ -95,7 +94,9 @@ On hosted pre.dev, open **API keys → Advanced key settings → Set up Sovereig
 | Managed Sandboxes | `pdk_sbx_` | Run code in pre.dev managed sandboxes. |
 | Managed Storage | `pdk_stg_` | Store build artifacts and cache files. |
 
-Choose **Create** for a new gateway key or **Rotate** to replace an existing key. Confirm, copy the new value once, and paste it in Sovereign Admin on your install. When you rotate, update every install using the old value within 15 minutes. In a team, admins manage the team's service keys. Other members manage their own.
+In a team, admins manage the team’s service keys. Other members see their own. For a shared install, have a team admin do the setup.
+
+Choose **Create** if available. If you see **Rotate**, the service already has a key. This can happen on your first visit for Sandboxes and Storage. Check which installs use it before rotating. Confirm, copy the value once, and paste it into the matching service in **Sovereign Admin**. Update every install using the old value within 15 minutes. Air-gapped installs use internal services and need none of these keys.
 
 For scripts that call your install directly, create a named API key on that install.
 

@@ -13,9 +13,13 @@ curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/co
   -d '{"question": "Which database migration added the webhooks table?"}'
 ```
 
+| Method | Path | Role | Limit (per min) |
+| --- | --- | --- | --- |
+| POST | `/agent/projects/{id}/commands/{name}` | Editor | 30 |
+
 ## Supported commands
 
-`POST /agent/projects/{id}/commands/{name}` accepts five safe commands (Editor access, limit: 30 requests per minute per account):
+Choose a command and supply its fields in a JSON object.
 
 | Command (`{name}`) | Body fields | What it does |
 | --- | --- | --- |

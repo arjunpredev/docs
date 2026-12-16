@@ -30,7 +30,7 @@ The Memory API gives programmatic access to pre.dev's Master Memory — the pers
 
 Because saved memories are injected into agent context, every write path (`POST /memories` and `PATCH /memories/{id}`) enforces strict guards:
 
-- **Personal API key required**: Every Memory endpoint requires a personal `pdk_…` key (`Authorization: Bearer <key>`). Organization service keys (`403`) and scoped gateway/sandbox/storage keys (`403`) are rejected.
+- **Use a [named API key](/api-reference/api-keys) that identifies you.** Team members use their own keys. Organization service keys and Sovereign service keys cannot access memories.
 - **Tenant RBAC**: Project writes require project edit permission; team writes require organization admin role and respect organization memory policies.
 - **Secret blocking**: Passwords, API keys, and tokens are rejected (`400`, `BAD_USER_INPUT`).
 - **Prompt-injection blocking**: Hidden or Trojan-Source Unicode (zero-width characters, bidirectional overrides, Unicode tag blocks, control characters), prompt-delimiter tags and chat-template control tokens, instruction-override phrases, and env/secret exfiltration directives are rejected (`400`, `BAD_USER_INPUT`).

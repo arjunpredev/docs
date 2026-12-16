@@ -34,12 +34,13 @@ curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/status" \
   -H "Authorization: Bearer $PREDEV_API_KEY"
 ```
 
-The TypeScript and Python [SDKs](/architect-agent/sdks/overview#build-with-the-agent) wrap every endpoint under `client.agent`. Their `stream()` reconnects and resumes for you.
+The TypeScript and Python [SDKs](/architect-agent/sdks/overview#build-with-the-agent) provide `client.agent` for the core flow. Use HTTP for operations your SDK version does not expose. Their `stream()` reconnects and resumes for you.
 
 ## Endpoints
 
 | Method | Path | Reference |
 | --- | --- | --- |
+| GET, POST, PATCH, DELETE | `/agent/models` and `/agent/models/{id}` | [Custom model endpoints](/agent-api/models) |
 | POST | `/agent/projects` | [Create a project](/agent-api/create-project) |
 | POST | `/agent/projects/{id}/messages` | [Send a message](/agent-api/send-message) |
 | GET | `/agent/projects/{id}/events` | [Stream agent events](/agent-api/events) |
@@ -56,9 +57,11 @@ The TypeScript and Python [SDKs](/architect-agent/sdks/overview#build-with-the-a
 | POST | `/agent/projects/{id}/commands/{name}` | [Run safe slash commands](/agent-api/commands) |
 | GET, POST, PATCH, DELETE | `/agent/projects/{id}/webhooks` (+ `/test`) | [Outbound webhooks](/agent-api/webhooks) |
 
+See [project management](/agent-api/projects), [messages and traces](/agent-api/history-and-traces), [files and environment variables](/agent-api/files-and-env) and [preview and publish](/agent-api/preview-and-publish) for the rest of the project lifecycle.
+
 ## Access, billing, and limits
 
-- **Key.** Use the same API key as every other endpoint (see [authentication](/api-reference/authentication)). It needs an active plan.
+- **Key.** Use your [named API key](/api-reference/authentication) for the workspace that contains the project.
 - **Projects.** A key can reach projects its account owns or is a member of. Mutating calls (messages, builds, stops, session writes, answering questions, schedules, commands, webhooks) need edit access. Status, events, session/sprint/todo/schedule/webhook reads need view access.
 - **Credits.** Agent runs are billed like runs on the web: to the project's owner, or to the team for a team project. `maxCredits` on [build](/agent-api/build) is durably persisted across restarts to cap one run.
 - **Rate limits** per account per minute: 10 new projects, 30 messages, 20 build-next and 10 build-all calls, 30 new event streams, 120 status/sessions/sprints/todos/schedules reads, 60 question answers, and 30 stops, session writes, schedule writes, or slash commands. A `429` carries `Retry-After`.

@@ -25,7 +25,7 @@ curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/files?pref
 
 | Query parameter | Default | Description |
 | --- | --- | --- |
-| `sessionId` | Main session | Optional session ID |
+| `sessionId` | All sessions | Pass a session ID to select one version of a path |
 | `prefix` | — | Optional relative path prefix filter (for example `src/`) |
 | `limit` | `500` | Maximum files (`1`–`1000`) |
 | `offset` | `0` | Pagination offset (`0`–`50000`) |
@@ -38,7 +38,7 @@ curl --fail-with-body \
   -H "Authorization: Bearer $PREDEV_API_KEY"
 ```
 
-Returns `{ projectId, path, size, updatedAt, content }` (up to 2 MB per file).
+Returns `{ projectId, path, size, updatedAt, content }`. Specify `sessionId` when more than one session contains that path. Text over 2 MiB returns `413`.
 
 <Note>
   For security, the Files API rejects path traversal (`..`, leading `/`, control characters) and blocks sensitive files (`.env*`, private keys such as `.pem`/`.key`/`id_rsa`, `.npmrc`, `.netrc`, and `.git/` internals).
@@ -55,7 +55,7 @@ curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/env" \
 
 ## Set or update an environment variable (`PUT /agent/projects/{id}/env/{name}`)
 
-Values are encrypted at rest with AES-256-GCM and applied to running previews (or deferred until next wake when paused). Reserved platform variable names are rejected (`400`).
+Use an uppercase name matching `^[A-Z_][A-Z0-9_]{0,127}$` and a string value up to 32,768 characters. Reserved platform names are rejected. Check `appliedToRunningPreview` and `message` to see whether the running app picked up the change. See [environment variables](/coding-agent/integrations/env-vars) for workspace defaults.
 
 ```bash
 curl --fail-with-body -X PUT "https://api.pre.dev/agent/projects/$PROJECT_ID/env/PUBLIC_API_URL" \

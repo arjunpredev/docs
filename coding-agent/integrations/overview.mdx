@@ -4,18 +4,19 @@ seoTitle: "Integrations: accounts, skills, MCP, keys"
 description: "Connect accounts, skills, MCP servers, and keys for your account and each project."
 ---
 
-[Integrations](https://pre.dev/projects/integrations) holds what your whole account reuses. In a project, `/integrations` or the composer's **+** menu opens **Project settings**, which has the same tabs for that project. A team account has its own Integrations page.
+[Integrations](https://pre.dev/projects/integrations) brings your workspace’s API keys, connected accounts and project defaults together. Choose Personal or a team in the workspace switcher to manage its settings. In a project, `/integrations` or the composer's **+** menu opens **Project settings**. The **API keys** tab is only available in workspace Integrations.
 
 | Tab | What it holds | Guide |
 | --- | --- | --- |
 | Built-in | AI, payments, and sign-in set up for every project | [Built into every app](/coding-agent/built-in) |
-| Environment variables | Shared defaults and project overrides for your apps | [Environment variables](/coding-agent/integrations/env-vars) |
+| API keys | Keys for your scripts, CLI and MCP clients to call pre.dev | [Manage API keys](/api-reference/api-keys) |
+| Environment variables | Values your apps use, including keys from other services | [Environment variables](/coding-agent/integrations/env-vars) |
 | Connections | Accounts the agent can act through, such as GitHub, Slack, or Linear | [Below](#connections) |
 | Models | Bring your own OpenAI- or Anthropic-compatible model endpoints (`$0` pre.dev token charge; `0.01 credits/step` hosted orchestration) | [Custom models](/coding-agent/integrations/custom-models) |
 | Agent skills | Reusable instructions for the agent | [Agent skills](/coding-agent/integrations/skills) |
 | MCP servers | Tools from external MCP servers | [External MCP servers](/coding-agent/integrations/mcp-servers) |
 
-To call pre.dev from your own code, [create a pre.dev API key](/api-reference/api-keys).
+To call pre.dev from a script, create a key in **API keys**. To let your app send email with Resend, put your Resend key in **Environment variables**.
 
 ## Connections
 

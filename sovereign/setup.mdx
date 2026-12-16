@@ -2,16 +2,27 @@
 title: "Installation and setup"
 sidebarTitle: "Setup"
 seoTitle: "Sovereign Setup: VPC Install, Helm & Air-Gap"
-description: "Deploy pre.dev Sovereign in your VPC with zero-credential 1-line install, Kubernetes Helm chart, or offline air-gap bundle, plus CLI and SDK setup."
+description: "Deploy pre.dev Sovereign in your VPC with Docker Compose, Kubernetes Helm chart, or offline air-gap bundle, plus CLI and SDK setup."
 ---
 
 This guide walks through installing the [Sovereign](/sovereign/overview) stack, configuring core environment variables, connecting internal model servers, and onboarding developers using your private domain. For threat model, allowlists, and enclave details, see [Security and compliance](/sovereign/security).
+
+## Which key do I need?
+
+| Task | Credential | Where it comes from |
+| --- | --- | --- |
+| Install or renew Sovereign | Signed `predev.lic` | Hosted team billing or your enterprise contact |
+| Connect your own model server | Provider token, if required | Your model server administrator |
+| Run a script against your private API | A named API key | Create it on your own install |
+| Opt into a hosted service from a connected VPC | One key per managed service | [Set up Sovereign on hosted pre.dev](/api-reference/api-keys#set-up-sovereign) |
+
+If you run models, sandboxes and storage inside your own network, you can skip hosted service keys. An air-gapped license requires local services.
 
 ## Prerequisites
 
 | Requirement | Specification |
 | --- | --- |
-| **Orchestration** | Docker Engine + Docker Compose v2, or Kubernetes with Helm (paired with your existing reverse proxy or load balancer for TLS termination) |
+| **Orchestration** | Linux x86-64 for the bundled images. Use Docker Engine + Docker Compose v2, or Kubernetes with Helm (paired with your existing reverse proxy or load balancer for TLS termination) |
 | **Datastores** | MongoDB 7+, Redis 7+, and S3-compatible object storage (AWS S3, MinIO, or GCS in S3 mode). The Compose bundle includes optional local containers for rapid evaluation |
 | **Model endpoint** | At least one OpenAI-compatible (`/v1/chat/completions`) or Anthropic-compatible (`/v1/messages`) endpoint reachable from the cluster |
 | **License file** | Signed Sovereign license file (`predev.lic`, `pdl_v1…`) downloaded from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) or issued under your Enterprise contract |
@@ -23,27 +34,29 @@ Choose the path that matches your network policy:
 
 <Tabs>
   <Tab title="Connected VPC install">
-    Use this path for **Sovereign VPC** environments that download signed container images during installation while maintaining zero external egress at runtime — **no container registry tokens or credentials required**.
+    For a connected VPC, run these commands in a new installation directory containing `predev.lic`. Your license authorizes the bundle download without a separate registry login.
 
     <Steps>
-      <Step title="Run the 1-line installer with your license file">
+      <Step title="Prepare the installation">
         ```bash
-        curl -fsSL https://api.pre.dev/sovereign/install.sh | sh -s -- --license ./predev.lic
+        curl -fsSL https://api.pre.dev/sovereign/install.sh -o install.sh
+        sh ./install.sh --license ./predev.lic --no-start \
+          --public-url https://predev.internal.yourcompany.com
         ```
 
-        The installer verifies your Ed25519 license offline, automatically authenticates the signed image bundle download with your `predev.lic` (`X-Sovereign-License`), verifies SHA-256 integrity, loads the container images locally, generates an AES-256-GCM encryption key if none is present, and writes `.env` and `docker-compose.yml`.
+        Replace the example URL with the HTTPS address developers will use. The installer downloads the archive and its checksum using the license, verifies SHA-256, loads the images and prepares Compose. `--no-start` lets you review the configuration first. Omit it to start immediately. The services verify the signed license at startup.
 
-        If you mirror Sovereign images in your own internal registry, pass `--pull --registry` instead of downloading the signed bundle:
+        If you mirror Sovereign images in your own internal registry, pass `--pull --registry` instead of downloading the bundle:
 
         ```bash
         curl -fsSL https://api.pre.dev/sovereign/install.sh | sh -s -- \
           --license ./predev.lic \
-          --pull \
+          --no-start --pull \
           --registry registry.internal.yourcompany.com
         ```
       </Step>
       <Step title="Review your environment configuration">
-        Open `.env` and set `PREDEV_PUBLIC_URL`, your datastore URIs (or keep the bundled MongoDB, Redis, and MinIO services), `PREDEV_SOVEREIGN_ALLOWED_HOSTS`, and your internal model endpoint.
+        Review [the generated settings](#core-environment-configuration). Keep `.env` private. The supplied Compose file runs MongoDB, Redis and, by default, local MinIO. To use external datastores, update the corresponding service settings in your Compose configuration.
       </Step>
       <Step title="Start the stack">
         ```bash
@@ -53,7 +66,7 @@ Choose the path that matches your network policy:
     </Steps>
   </Tab>
   <Tab title="Kubernetes (Helm)">
-    Use the Helm chart (`sovereign/helm/predev-sovereign`) to deploy Sovereign on **Amazon EKS**, **Google GKE**, **Azure AKS**, or any conformant Kubernetes cluster with built-in default-deny egress network policies.
+    If your distribution includes the Helm chart, use `sovereign/helm/predev-sovereign` to deploy Sovereign on **Amazon EKS**, **Google GKE**, **Azure AKS**, or a Kubernetes cluster that enforces NetworkPolicy. Configure datastore endpoints and egress rules first. Store the chart’s application secrets separately from the license. The example uses an existing Secret named `predev-runtime` for the application. See the `existingSecret` field in the chart’s `values.yaml` for the required names.
 
     <Steps>
       <Step title="Create a namespace and license Secret">
@@ -73,9 +86,11 @@ Choose the path that matches your network policy:
           --create-namespace \
           --set publicUrl="https://predev.internal.yourcompany.com" \
           --set license.existingSecret="predev-sovereign-license" \
+          --set existingSecret="predev-runtime" \
           --set model.url="http://vllm.internal.yourcompany.com:8000/v1" \
           --set model.id="Qwen/Qwen3-Coder-480B-A35B-Instruct" \
           --set model.protocol="openai" \
+          --set model.allowedHosts="vllm.internal.yourcompany.com:8000" \
           --set networkPolicy.enabled=true
         ```
 
@@ -84,7 +99,7 @@ Choose the path that matches your network policy:
         - **`license.existingSecret` / `license.token`**: Mount your signed `predev.lic` from an existing Kubernetes Secret (`license.existingSecret`), or pass the raw `pdl_v1…` token directly (`license.token`).
         - **`publicUrl`**: External HTTPS URL served by your reverse proxy, load balancer, or Ingress controller for TLS termination.
         - **`model.*`**: Configure your default internal inference endpoint (`model.url`, `model.id`, `model.protocol`, and optional `model.apiKey`).
-        - **`networkPolicy.enabled=true`**: Enables default-deny egress `NetworkPolicy` rules so pods only communicate with intra-namespace services and your allowlisted internal model endpoints on EKS, GKE, or AKS.
+        - **`networkPolicy.enabled=true`** enables the chart’s egress policy. If the model server is outside the namespace, configure network access separately, for example with `networkPolicy.allowedEgressCidrs`. The model host allowlist alone cannot grant network access.
       </Step>
       <Step title="Verify pods and network policies">
         ```bash
@@ -96,27 +111,28 @@ Choose the path that matches your network policy:
     </Steps>
   </Tab>
   <Tab title="True Air-Gap install">
-    Use this path for completely disconnected networks with zero internet or external registry access at both install time and runtime. Once Air-Gap is enabled on your organization, you can download `predev-sovereign-*.tar.gz`, `.sha256`, and `predev.lic` directly from [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1).
+    Before going offline, collect the release archive, its `.sha256` file, `install.sh`, the matching `docker-compose.yml` and your signed `predev.lic`. Transfer them together using your approved process. The archive contains the pre.dev app, agent, workspace and Docker runner images. Stage the additional images referenced by your Compose profiles, including MongoDB, Redis and local MinIO, in the disconnected environment.
 
     <Steps>
-      <Step title="Transfer and verify the signed offline bundle">
-        Move `predev-sovereign-v1.0.0.tar.gz`, `predev-sovereign-v1.0.0.tar.gz.sha256`, `install.sh`, and `predev.lic` into your air-gapped environment through your approved transfer workflow, then verify integrity:
+      <Step title="Verify the archive">
+        In a clean directory with exactly one release, check the SHA-256 digest before loading it.
 
         ```bash
-        sha256sum -c predev-sovereign-v1.0.0.tar.gz.sha256
+        sha256sum -c predev-sovereign-v*.tar.gz.sha256
         ```
       </Step>
-      <Step title="Load images and initialize configuration">
+      <Step title="Prepare Compose">
         ```bash
-        chmod +x ./install.sh
-        ./install.sh --bundle ./predev-sovereign-v1.0.0.tar.gz --license ./predev.lic
+        sh ./install.sh --bundle ./predev-sovereign-v*.tar.gz \
+          --license ./predev.lic --no-start --no-prompt \
+          --public-url https://predev.internal.yourcompany.com
         ```
 
-        The installer loads every container image directly from the local archive (or mirrors them to your internal registry with `--registry registry.internal.yourcompany.com`), verifies the offline license, and generates `.env` and `docker-compose.yml`.
+        Keep the Compose file beside the archive. `--bundle` loads local images and cannot be combined with `--pull` or `--registry`. Configure internal model access in `.env` or after startup in Sovereign Admin.
       </Step>
-      <Step title="Start the stack">
+      <Step title="Start from local images">
         ```bash
-        docker compose up -d
+        docker compose up -d --pull never
         ```
       </Step>
     </Steps>
@@ -129,30 +145,26 @@ Choose the path that matches your network policy:
 
 ### Core environment configuration
 
-Reference `.env` configuration for a Sovereign deployment:
+Keep the generated secrets and image versions in `.env`. Edit only the values you need. The default Compose setup uses these settings.
 
-```bash
-# Enabled by default in Sovereign images
-PREDEV_SOVEREIGN=1
-PREDEV_LICENSE_PATH=/etc/predev/predev.lic
-PREDEV_PUBLIC_URL=https://predev.internal.yourcompany.com
+| Setting | What to check |
+| --- | --- |
+| `SOVEREIGN_PUBLIC_URL` | Public address of your own gateway, including the scheme. Defaults to `http://localhost:8080` on the default port. |
+| `SOVEREIGN_LICENSE_PATH` | Host path to the signed license. Defaults to `./license/predev.lic` and mounts at `/etc/predev/sovereign/predev.lic`. |
+| `ENV_ENCRYPTION_KEY` | Generated encryption key. Back it up securely and preserve it across upgrades. |
+| `PREDEV_SOVEREIGN_ALLOWED_HOSTS` | Comma-separated internal model hosts with ports, such as `vllm.internal.yourcompany.com:8000,ollama:11434`. |
 
-# 64-character hex key for AES-256-GCM encryption at rest
-PREDEV_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+## Optional managed services
 
-# Explicit allowlist for internal model servers (cloud metadata stays blocked)
-PREDEV_SOVEREIGN_ALLOWED_HOSTS=vllm.internal.yourcompany.com:8000,ollama:11434
+Connected VPC installs can use any combination of these metered services. Configure only the services you want to send data to. Allow the corresponding outbound traffic. Use [the matching service key](/api-reference/api-keys#set-up-sovereign) in Sovereign Admin, or choose the relevant installer option.
 
-# Datastores and object storage
-MONGODB_URI=mongodb://mongodb:27017/predev
-REDIS_URL=redis://redis:6379
-S3_ENDPOINT=http://minio:9000
-S3_BUCKET=predev-artifacts
-S3_FORCE_PATH_STYLE=true
+| Service | Installer option | Credential |
+| --- | --- | --- |
+| AI Gateway | `--use-predev-gateway` | `--gateway-key` or the interactive prompt. Omit `--model-url`. |
+| [Managed Sandboxes](/platform/sandboxes) | `--use-predev-sandboxes` | `PREDEV_SANDBOX_KEY` or `--sandbox-key` |
+| [Managed Storage](/platform/storage) | `--use-predev-storage` | `PREDEV_STORAGE_KEY` or `--storage-key` |
 
-# Optional: corporate root CA bundle for private TLS endpoints
-NODE_EXTRA_CA_CERTS=/etc/ssl/certs/corp-ca.pem
-```
+Prefer the admin form or prompt to keep values out of shell history. Before switching services, review [what data leaves your network](/sovereign/security#zero-egress-air-gap-behavior).
 
 ## Connecting models
 
@@ -162,7 +174,7 @@ Sovereign includes a guided model setup wizard across both the installer and the
 
 <Steps>
   <Step title="During installation (install.sh)">
-    Running `install.sh` interactively auto-detects local **Ollama**, **vLLM**, **LiteLLM**, and **LM Studio** servers, probes `/v1/models`, runs a live test completion, and automatically writes `PREDEV_SOVEREIGN_MODEL_URL`, `PREDEV_SOVEREIGN_MODEL_ID`, and `PREDEV_SOVEREIGN_ALLOWED_HOSTS` into `.env`.
+    Interactive setup can discover local **Ollama**, **vLLM**, **LiteLLM**, and **LM Studio** servers, probe `/v1/models`, run a test completion, and write `PREDEV_SOVEREIGN_MODEL_URL`, `PREDEV_SOVEREIGN_MODEL_ID`, and `PREDEV_SOVEREIGN_ALLOWED_HOSTS` into `.env`.
 
     For automated or non-interactive setups, pass the model flags directly:
 
@@ -171,8 +183,7 @@ Sovereign includes a guided model setup wizard across both the installer and the
       --license ./predev.lic \
       --model-url http://vllm.internal.yourcompany.com:8000/v1 \
       --model-id Qwen/Qwen3-Coder-480B-A35B-Instruct \
-      --model-protocol openai \
-      --model-api-key sk-internal-gateway-token
+      --model-protocol openai --no-start
     ```
   </Step>
   <Step title="On first login (Web UI)">
@@ -215,29 +226,34 @@ PREDEV_SOVEREIGN_MODEL_API_KEY=sk-internal-gateway-token
 ```
 </CodeGroup>
 
-Admins and team members can add extra endpoints (for example, pairing a fast model for planning with a larger model for coding) in **Integrations → Models** inside the web app. Credentials are encrypted at rest with AES-256-GCM and tested directly against your allowlisted internal hosts. See [Custom models](/coding-agent/integrations/custom-models) for account and project-level overrides.
+You can add personal endpoints (for example, pairing a fast model for planning with a larger model for coding) in **Integrations → Models** inside the web app. Credentials are encrypted at rest with AES-256-GCM and tested directly against your allowlisted internal hosts. Team and project endpoints require admin permission for that scope. See [Custom models](/coding-agent/integrations/custom-models).
 
 ## Developer onboarding (CLI and SDKs)
 
 Once the stack passes [health and license verification](/sovereign/troubleshooting#health-and-license-checks), developers connect using the same [CLI](/cli/quickstart), [REST API](/api-reference/overview), and official [SDKs](/architect-agent/sdks/overview) — pointed at your internal domain.
 
-Each developer creates a named key on the install under **Developer tools → API keys**. Copy it when it appears. See [managing API keys](/api-reference/api-keys).
-
-If your install uses a pre.dev managed service, get the [Sovereign service key](/api-reference/api-keys#set-up-sovereign) from hosted pre.dev and paste it in Sovereign Admin.
+On **your own install**, [create a named key](/api-reference/api-keys#create-a-key) for each script. Store it as `PREDEV_API_KEY` in the script’s secret environment. Use the private domain for requests. Keep hosted service credentials in Sovereign Admin.
 
 ### CLI
 
-Your Sovereign gateway serves a pre-configured CLI installer that automatically pins the CLI to your internal URL:
+If your gateway serves the CLI manifest and binaries, download the installer from your internal domain. Source the environment file it writes before starting the CLI in each shell.
 
 ```bash
 curl -fsSL https://predev.internal.yourcompany.com/install-cli.sh | sh
+. "$HOME/.predev/sovereign.env"
+predev
 ```
 
-For [CI runners](/cli/scripts) or developers who already have the [CLI](/cli/overview) installed, override the target host with `PREDEV_API_URL`:
+For an existing CLI or [CI runner](/cli/scripts), set these variables in the launching shell or CI configuration. Use a trusted HTTPS address for your own deployment. Supply the install’s named key separately through the runner’s secret store. A project’s `.env` cannot opt into a private endpoint.
 
 ```bash
-export PREDEV_API_URL="https://predev.internal.yourcompany.com"
-export PREDEV_API_KEY="pdk_your_internal_key"
+export PREDEV_API_BASE="https://predev.internal.yourcompany.com"
+export PREDEV_TURN_URL="$PREDEV_API_BASE"
+export PREDEV_APP_URL="$PREDEV_API_BASE"
+export PREDEV_WEB_BASE="$PREDEV_API_BASE"
+export PREDEV_MANIFEST_URL="$PREDEV_API_BASE/api/tui/manifest"
+export PREDEV_DEV_ENDPOINTS=1
+export PREDEV_NO_TELEMETRY=1
 predev run "Add integration tests for the payments webhook handler"
 ```
 

@@ -1,7 +1,7 @@
 ---
 title: "Authentication"
 seoTitle: "API authentication: pre.dev API keys"
-description: "One kind of pre.dev API key for REST, the AI Gateway, the SDKs, and MCP: where to create it, how to send it, and which accounts each interface accepts."
+description: "Choose the right key for a pre.dev API, send it from your server, and check which features your workspace can use."
 ---
 
 import ApiKeyLocation from "/snippets/api-key-location.mdx";
@@ -9,7 +9,9 @@ import AuthHeaders from "/snippets/auth-headers.mdx";
 import BaseUrls from "/snippets/base-urls.mdx";
 import McpUrl from "/snippets/mcp-url.mdx";
 
-Every pre.dev interface takes the same kind of key, a pre.dev API key (`pdk_…`): specifications and browser tasks over REST, the AI Gateway, the SDKs, the MCP server, and plain-words actions in [Browser Agents Local](/browser-agents/local).
+Use a named pre.dev API key (`pdk_…`) for the Agent, Architecture, Memory, Specs and Browser Agents APIs, the AI Gateway, SDKs, MCP and [Browser Agents Local](/browser-agents/local).
+
+[Managed Sandboxes](/platform/sandboxes) and [Managed Storage](/platform/storage) each require a separate [service key](/api-reference/api-keys#set-up-sovereign). Send those keys only to the matching service using `Authorization: Bearer`.
 
 <BaseUrls />
 
@@ -36,7 +38,7 @@ The OpenAI SDKs send `Authorization: Bearer` and the Anthropic SDK sends `x-api-
 
 ## Rotate or revoke a key
 
-**Rotate** gives a key a new secret, shown once. You choose when the old secret stops: right away, in 15 minutes, or in 1 hour, so running apps can switch without a gap. **Revoke** stops a key at once. Lost a key? Rotate it or create a new one. See [managing API keys](/api-reference/api-keys).
+See [managing API keys](/api-reference/api-keys) for replacement, overlap times on the web and CLI, revocation, and team ownership.
 
 ## Which accounts each interface accepts
 
@@ -46,7 +48,9 @@ Authentication and feature access are separate checks.
 | --- | --- |
 | Browser Agents REST | Every account, with a small allowance before you subscribe. Task submission then applies its own trial, credit, and queue checks. |
 | AI Gateway | Every account. An account without a plan has a small lifetime allowance for gateway calls. |
-| Specs API and the MCP server | Personal accounts on a paid plan, and team accounts. The MCP server also accepts accounts without a plan, for the memory tools |
+| Agent, Architecture, Memory and Specs REST APIs | Personal accounts with an active plan, or a team key belonging to a current member. Project and team permissions still apply. |
+| MCP | The memory tools work on free accounts. Other tools have [plan and usage limits](/coding-agent/plans-and-credits#api-and-mcp-access). |
+| Managed Sandboxes and Managed Storage | Use the dedicated service key for the requested service. The API checks limits and credits separately. |
 
 An account without a plan can call Browser Agents, the AI Gateway, and the MCP memory tools, while a Specs API call returns `401` and the other MCP tools return an error result with a link to subscribe. Which plans can generate specifications is covered in [plans, credits, and pricing](/coding-agent/plans-and-credits#api-and-mcp-access). Read the response message for the required action.
 

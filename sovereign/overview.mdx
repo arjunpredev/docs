@@ -5,7 +5,7 @@ seoTitle: "Self-Hosted AI Coding Agent: VPC & Air-Gap"
 description: "Self-hosted AI coding agent in your private VPC or air-gapped network. Self-serve VPC from $5,000/mo (up to 50 seats), Enterprise VPC (50+), or Air-Gap."
 ---
 
-**pre.dev Enterprise Sovereign Deployment** runs the entire pre.dev stack — control plane, agent, web app, [CLI](/cli/overview), [API](/api-reference/overview), [SDKs](/architect-agent/sdks/overview), databases, and model routing — inside your own VPC or air-gapped network. No source code, prompts, or telemetry ever leave your perimeter. Tiers and prices are on [pre.dev/sovereign](https://pre.dev/sovereign).
+**pre.dev Enterprise Sovereign Deployment** runs the entire pre.dev stack — control plane, agent, web app, [CLI](/cli/overview), [API](/api-reference/overview), [SDKs](/architect-agent/sdks/overview), databases, and model routing — inside your own VPC or air-gapped network. Use internal services to keep code, prompts and artifacts inside your network. Connected VPCs can also opt into [managed services](/sovereign/setup#optional-managed-services). Tiers and prices are on [pre.dev/sovereign](https://pre.dev/sovereign).
 
 <CardGroup cols={3}>
   <Card
@@ -43,15 +43,15 @@ description: "Self-hosted AI coding agent in your private VPC or air-gapped netw
 | **Prompts, sessions & memory** | pre.dev Cloud | Your MongoDB & Redis | Your MongoDB & Redis | Your air-gapped MongoDB & Redis |
 | **Object & artifact storage** | pre.dev Cloud | Your S3, MinIO, or GCS | Your S3, MinIO, or GCS | Your internal S3 / MinIO |
 | **Model inference** | Hosted or [BYO models](/coding-agent/integrations/custom-models) | Internal or VPC-peered endpoints | Internal or VPC-peered endpoints | Strictly local inference servers |
-| **External egress** | Standard cloud | **Zero runtime egress** (default) | **Zero runtime egress** (default) | **Zero install-time & runtime egress** |
+| **External egress** | Standard cloud | Internal services by default | Internal services by default | **Zero install-time & runtime egress** |
 | **Identity & SSO** | Cloud SSO / OAuth | Local auth or OIDC | **Enterprise SSO & SCIM** | Local auth or internal IdP |
-| **Delivery & licensing** | Managed SaaS | Zero-credential signed bundle (or Helm chart) + 35-day offline license | Zero-credential signed bundle / Helm chart + annual contract | Signed offline `.tar.gz` + annual license |
+| **Delivery & licensing** | Managed SaaS | License-authenticated bundle (or Helm chart) + 35-day offline license | License-authenticated bundle / Helm chart + annual contract | Checksummed offline `.tar.gz` + annual license |
 | **SLA & security review** | Standard | Standard | **Dedicated SLA & security-review support** | **Dedicated SLA & security-review support** |
 | **Confidential Compute** | — | Optional | Optional | **AWS Nitro / AMD SEV-SNP / Intel TDX** |
 
 ## Stack inside your perimeter
 
-Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by default across every service.
+This diagram shows a deployment using only internal services. The app and agent images enable Sovereign mode by default.
 
 <img className="block dark:hidden" src="/images/diagrams/sovereign-architecture-light.svg" alt="pre.dev Sovereign architecture inside your VPC or air-gapped network: Web App, CLI/TUI, and API/SDK/MCP clients connect to your self-hosted Web App and API Gateway, which coordinates the Agent Brain and isolated sandboxes, backed by your MongoDB, Redis, and S3 or MinIO storage and your internal model endpoints (vLLM, Ollama, Bedrock, Vertex) with zero external egress." />
 <img className="hidden dark:block" src="/images/diagrams/sovereign-architecture-dark.svg" alt="pre.dev Sovereign architecture inside your VPC or air-gapped network: Web App, CLI/TUI, and API/SDK/MCP clients connect to your self-hosted Web App and API Gateway, which coordinates the Agent Brain and isolated sandboxes, backed by your MongoDB, Redis, and S3 or MinIO storage and your internal model endpoints (vLLM, Ollama, Bedrock, Vertex) with zero external egress." />
@@ -71,10 +71,10 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
 | --- | --- | --- | --- |
 | **Sovereign VPC** *(Self-Serve · 20–50 seats)* | **$5,000/mo** (20 seats included) + **$199/extra seat/mo**, capped at **50 seats**; annual prepay **$54,000/yr** (~10% off, $4,500/mo billed annually; +$179/extra seat/mo billed annually) | Instant Stripe checkout in [**Billing → Sovereign**](https://pre.dev/enterprise/dashboard?sovereign=1) ([Team billing](/teams/billing)) | 35-day rolling Ed25519 offline license (`pdl_v1…`), zero-credential 1-line `install.sh`, Docker Compose & Kubernetes Helm chart |
 | **Sovereign Enterprise VPC** *(Contact Sales · 50+ seats)* | Custom annual contract | [Contact sales](https://calendly.com/pre_dev/pre-dev-for-enterprise) | Everything in Sovereign VPC, **50+ seats**, **annual contracts**, **volume pricing**, **SLA**, **SSO/SCIM**, and **security-review support** |
-| **Air-Gap & Enclaves** *(Contact Sales)* | Custom annual contract | [Contact sales](https://calendly.com/pre_dev/pre-dev-for-enterprise) | Everything in Sovereign Enterprise VPC, signed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX**, dedicated SLA |
+| **Air-Gap & Enclaves** *(Contact Sales)* | Custom annual contract | [Contact sales](https://calendly.com/pre_dev/pre-dev-for-enterprise) | Everything in Sovereign Enterprise VPC, checksummed offline `.tar.gz` bundle, annual offline `.lic`, **AWS Nitro / AMD SEV-SNP / Intel TDX**, dedicated SLA |
 
 <Note>
-  Model inference runs directly on your own endpoints — **self-hosted Sovereign deployments (`PREDEV_SOVEREIGN=1`) consume `0` pre.dev model or orchestration credits**.
+  Inference on your own endpoints uses no pre.dev model credits. Optional hosted AI Gateway, Managed Sandboxes and Managed Storage usage draws on your pre.dev credit balance.
 </Note>
 
 ## Next steps
@@ -96,5 +96,5 @@ Sovereign images ship with zero-egress mode (`PREDEV_SOVEREIGN=1`) enabled by de
   cta="Contact sales"
   href="https://calendly.com/pre_dev/pre-dev-for-enterprise"
 >
-  Talk with our team about annual contracts, volume pricing, SLAs, SSO/SCIM, security reviews, signed offline `.tar.gz` bundles, and hardware-attested enclaves.
+  Talk with our team about annual contracts, volume pricing, SLAs, SSO/SCIM, security reviews, checksummed offline `.tar.gz` bundles, and hardware-attested enclaves.
 </CallToAction>

@@ -43,7 +43,7 @@ Type `/` in the app for the command menu and `/help` in the terminal. Built-in s
 | `predev login` | Signs in from the terminal, in the browser or with a code. This computer gets an API key of its own |
 | `predev keys [--json]` | This computer's API key: name, first characters and last four, when it was created and last used |
 | `predev keys list [--json]` | Your API keys in this account. `*` marks this computer's |
-| `predev keys rotate [--overlap <minutes>] [--show] [--json]` | Replaces this computer's key and saves the new one here. `--overlap` keeps the old one working up to 60 minutes; `--show` prints the new key once. See [rotate a key](/api-reference/api-keys#rotate-a-key) |
+| `predev keys rotate [--overlap <minutes>] [--show] [--json]` | Replaces this computer's key and saves the new one here. The old key works for 10 minutes by default. `--overlap` can extend that to 60 minutes; `--show` prints the new key once. See [rotate a key](/api-reference/api-keys#rotate-a-key) |
 | `predev keys revoke [--json]` | Revokes this computer's key and signs out here |
 | `predev logout` | Revokes this computer's API key and forgets the saved login |
 | `predev --version`, `predev --help` | The installed version, and launch help |
