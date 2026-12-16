@@ -75,19 +75,20 @@
 - [Outbound webhooks](https://docs.pre.dev/agent-api/webhooks.md): Register webhooks, HMAC verification, events, 3x retry.
 - [Specs API](https://docs.pre.dev/architect-agent/overview.md): Fast and Deep specs, and a quickstart: submit, poll, read the result.
 - [Spec inputs and outputs](https://docs.pre.dev/architect-agent/inputs-and-outputs.md): Context and files in; specs, graphs, and doc archives out.
-- [Generate a Fast Spec](https://docs.pre.dev/architect-agent/api/fast-spec.md): POST /fast-spec: architecture, milestones, stories, acceptance criteria.
-- [Generate a Deep Spec](https://docs.pre.dev/architect-agent/api/deep-spec.md): POST /deep-spec: a detailed specification with subtasks.
-- [Get specification status](https://docs.pre.dev/architect-agent/api/spec-status.md): Progress, failures, or the finished specification.
-- [Get a project's plan](https://docs.pre.dev/architect-agent/api/get-plan.md): GET /get-plan: what is built, what works, what is left, and where.
-- [List specifications](https://docs.pre.dev/architect-agent/api/list-specs.md): Specification summaries with filters and pagination.
-- [Search specifications](https://docs.pre.dev/architect-agent/api/find-specs.md): Search specification inputs.
-- [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Browser workflows and structured extraction via REST, SDKs, or MCP.
-- [Browser Agents quickstart](https://docs.pre.dev/browser-agents/quickstart.md): Extract a page heading and inspect the result.
-- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Use your open Chrome and logins via `npx -y @predotdev/mcp setup`.
-- [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Move to Browser Agents Local with tool map.
-- [Migrate a browser workflow](https://docs.pre.dev/browser-agents/migrate-from-browser-use.md): Move a local browser workflow to pre.dev.
-- [Run browser tasks](https://docs.pre.dev/browser-agents/api/run-task.md): POST /browser-agent: JSON, an async run ID, or a live SSE stream.
-- [Get run status and results](https://docs.pre.dev/browser-agents/api/task-status.md): A run's task outcomes, retries, and optional timeline.
+- [Generate a Fast Spec](https://docs.pre.dev/architect-agent/api/fast-spec.md): POST /fast-spec: architecture, stories, criteria.
+- [Generate a Deep Spec](https://docs.pre.dev/architect-agent/api/deep-spec.md): POST /deep-spec: detailed spec with subtasks.
+- [Reverse-engineer a repository](https://docs.pre.dev/architect-agent/api/reverse-engineer.md): POST /reverse-engineer: GitHub repos to C1-C4 graphs & spec.
+- [Get specification status](https://docs.pre.dev/architect-agent/api/spec-status.md): Progress, errors, or completed spec.
+- [Get a project's plan](https://docs.pre.dev/architect-agent/api/get-plan.md): GET /get-plan: status, progress, and code map.
+- [List specifications](https://docs.pre.dev/architect-agent/api/list-specs.md): Spec summaries with filters and pagination.
+- [Search specifications](https://docs.pre.dev/architect-agent/api/find-specs.md): Search spec inputs.
+- [Browser Agents overview](https://docs.pre.dev/browser-agents/overview.md): Browser workflows via REST, SDKs, or MCP.
+- [Browser Agents quickstart](https://docs.pre.dev/browser-agents/quickstart.md): Extract a heading and inspect the result.
+- [Browser Agents Local](https://docs.pre.dev/browser-agents/local.md): Use local Chrome via `npx -y @predotdev/mcp setup`.
+- [Switch from Claude in Chrome](https://docs.pre.dev/browser-agents/switch-from-claude-in-chrome.md): Tool map for Browser Agents Local.
+- [Migrate a browser workflow](https://docs.pre.dev/browser-agents/migrate-from-browser-use.md): Move a local browser workflow.
+- [Run browser tasks](https://docs.pre.dev/browser-agents/api/run-task.md): POST /browser-agent: JSON, async ID, or SSE.
+- [Get run status and results](https://docs.pre.dev/browser-agents/api/task-status.md): Task outcomes, retries, and timeline.
 - [Stream an existing run](https://docs.pre.dev/browser-agents/api/stream-task.md): Snapshot, live SSE updates, and terminal status.
 - [Watch the live browser](https://docs.pre.dev/browser-agents/api/live-browser.md): A WebSocket URL for live browser frames.
 - [List browser runs](https://docs.pre.dev/browser-agents/api/list-tasks.md): Browser run history with filters and pagination.
