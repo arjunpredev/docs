@@ -228,7 +228,7 @@ The MCP tool has no `stream` or `idempotencyKey` input and no cancellation opera
 ```json
 {
   "tasks": [{
-    "url": "https://example.com",
+    "url": "https://www.iana.org/help/example-domains",
     "instruction": "Extract the main page heading.",
     "output": {
       "type": "object",
@@ -358,7 +358,7 @@ To receive `notifications/progress`, include a `progressToken` in the `tools/cal
   "params": {
     "name": "browser_agent",
     "arguments": {
-      "tasks": [{ "url": "https://example.com", "instruction": "Read the page heading." }]
+      "tasks": [{ "url": "https://www.iana.org/help/example-domains", "instruction": "Read the page heading." }]
     },
     "_meta": { "progressToken": "heading-run" }
   }

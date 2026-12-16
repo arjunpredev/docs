@@ -38,7 +38,7 @@ const diagnostics = ts.getPreEmitDiagnostics(program);
 assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {getCurrentDirectory:()=>process.cwd(),getCanonicalFileName:f=>f,getNewLine:()=> '\n'}));
 const id = '507f1f77bcf86cd799439011';
 const spec = {_id:id,status:'completed',codingAgentSpecMarkdown:'# Example plan'};
-const batch = {id,status:'completed',total:1,completed:1,results:[{status:'SUCCESS',data:{heading:'Example Domain'},creditsUsed:0.1}],totalCreditsUsed:0.1};
+const batch = {id,status:'completed',total:1,completed:1,results:[{status:'SUCCESS',data:{heading:'Example Domains'},creditsUsed:0.1}],totalCreditsUsed:0.1};
 const json = value => new Response(JSON.stringify(value), {headers:{'Content-Type':'application/json'}});
 let calls = 0;
 let uploads = 0;
@@ -97,7 +97,7 @@ globalThis.fetch = async (url, options = {}) => {
       return json(body.async ? {specId:id,status:'pending'} : spec);
     }
     assert.equal(parsed.pathname, '/browser-agent');
-    assert.equal(body.tasks[0].url, 'https://example.com');
+    assert.equal(body.tasks[0].url, 'https://www.iana.org/help/example-domains');
     assert.ok(body.tasks[0].output.required.includes('heading'));
     if (body.stream) {
       streams++;

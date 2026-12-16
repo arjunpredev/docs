@@ -16,7 +16,7 @@ IDENTIFIER = "507f1f77bcf86cd799439011"
 SPEC = {"_id": IDENTIFIER, "status": "completed", "codingAgentSpecMarkdown": "# Plan"}
 BATCH = {
     "id": IDENTIFIER, "status": "completed", "total": 1, "completed": 1,
-    "results": [{"status": "SUCCESS", "data": {"heading": "Example Domain"}, "creditsUsed": 0.1}],
+    "results": [{"status": "SUCCESS", "data": {"heading": "Example Domains"}, "creditsUsed": 0.1}],
     "totalCreditsUsed": 0.1,
 }
 private_calls = []
@@ -75,7 +75,7 @@ def send(method, url, **kwargs):
             assert body["input"]
             return response({"specId": IDENTIFIER, "status": "pending"} if body.get("async") else SPEC)
         assert parsed.path == "/browser-agent"
-        assert body["tasks"][0]["url"] == "https://example.com"
+        assert body["tasks"][0]["url"] == "https://www.iana.org/help/example-domains"
         if body.get("stream"):
             streams.append(True)
             result = response({})
