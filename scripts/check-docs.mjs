@@ -93,7 +93,7 @@ for (const [slug, text] of pages) {
     }
   }
   if (slug !== 'changelog') {
-    check(!/Integrations\s*→\s*(API Keys|Built-in\s*→\s*Sovereign managed keys)/i.test(text),
+    check(!/Developer tools\s*→\s*API keys|Integrations\s*→\s*Built-in\s*→\s*Sovereign managed keys|pre\.dev\/projects\/key\b/i.test(text),
       `Outdated key location on ${slug}. Link to /api-reference/api-keys.`);
   }
   for (const match of text.matchAll(/```json[^\n]*\n([\s\S]*?)\n\s*```/g)) {

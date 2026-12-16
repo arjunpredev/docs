@@ -14,7 +14,7 @@ pre.dev is a long-horizon optimized coding harness for any model, open or closed
 
 ## Authenticate
 
-- A pre.dev API key, `pdk_…`. The user creates it in the desired workspace under Developer tools → API keys (https://pre.dev/projects/key for Personal). It is shown once and pre.dev cannot show it again: if it is lost, rotate it or create a new one. See https://docs.pre.dev/api-reference/api-keys.md. Projects built on pre.dev already have a key as `PREDEV_API_KEY`.
+- A pre.dev API key, `pdk_…`. The user creates it in the desired workspace under Integrations → API keys (https://pre.dev/projects/integrations?tab=keys for Personal). It is shown once and pre.dev cannot show it again: if it is lost, rotate it or create a new one. See https://docs.pre.dev/api-reference/api-keys.md. Projects built on pre.dev already have a key as `PREDEV_API_KEY`.
 - A key created in a team acts as its owner inside that team and uses the team's credits. An account, team, or user ID is not a key.
 - Send a named key as `Authorization: Bearer $PREDEV_API_KEY`. `x-api-key` also works on the product APIs.
 - Managed Sandboxes and Managed Storage require separate bearer keys. See https://docs.pre.dev/api-reference/api-keys.md#set-up-sovereign. Only configure the service the install uses.

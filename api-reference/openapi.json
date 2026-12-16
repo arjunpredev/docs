@@ -8628,7 +8628,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "API key",
-        "description": "A pre.dev API key (pdk_...) you create under Developer tools → API keys (https://pre.dev/projects/key for Personal). It is shown once, when it is created or rotated. See https://docs.pre.dev/api-reference/api-keys"
+        "description": "A pre.dev API key (pdk_...) you create under Integrations → API keys (https://pre.dev/projects/integrations?tab=keys for Personal). It is shown once, when it is created or rotated. See https://docs.pre.dev/api-reference/api-keys"
       },
       "xApiKey": {
         "type": "apiKey",
