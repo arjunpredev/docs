@@ -44,6 +44,8 @@ How it reads the Mintlify-format content, and where:
 
 Worker secrets (`wrangler secret put`): `ASK_AI_KEY` and `ASK_AI_CHAT_URL` (the writer model's key and its OpenAI-compatible chat completions URL), `ASK_AI_JEV_KEY`, and `TURNSTILE_SECRET`. Without `ASK_AI_JEV_KEY`, or with the `ASK_AI_JEV` variable set to `off`, Ask AI answers from keyword search alone. The GitHub workflow deploys from `main` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets in the `production` environment, which only `main` can use, and reads the `TURNSTILE_SITE_KEY` repository variable. `docs.pre.dev` is a zone route (`site/wrangler.jsonc`) on a proxied placeholder record (`AAAA 100::`); the Worker answers every request, so no origin server is involved.
 
+The **Docs site** workflow publishes a new version of the existing `predev-docs` Worker after a push to `main`. The `production` environment allows only `main`. Its `CLOUDFLARE_API_TOKEN` needs **Editor** on the individual `predev-docs` Worker. Keep `CLOUDFLARE_ACCOUNT_ID` in the same environment. The workflow leaves routes and DNS unchanged. Manage changes to the `docs.pre.dev/*` route separately with an authorized operator account.
+
 To roll back a bad deploy, run `npx wrangler rollback` in `site/` (it restores the previous version; pass a version ID from `npx wrangler versions list` for an older one), then revert the commit on `main` so the next deploy does not bring it back.
 
 When sibling product repositories are available, also run:
