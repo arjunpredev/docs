@@ -1,7 +1,7 @@
 ---
 title: "Create a project"
 openapi: "/api-reference/openapi.json POST /agent/projects"
-description: "Start a project from a prompt; the coding agent begins on it right away."
+description: "Start a project from a prompt or import and reverse-engineer one or more GitHub repositories."
 ---
 
 ```bash
@@ -11,12 +11,29 @@ curl --fail-with-body https://api.pre.dev/agent/projects \
   -d '{"prompt": "A habit tracker with daily streaks", "mode": "plan"}'
 ```
 
-The call returns `201` with `projectId` and the Main `sessionId` as soon as the project exists. Planning and building continue in the background: follow them with [the event stream](/agent-api/events) or poll [status](/agent-api/status).
+### Import and reverse-engineer a GitHub repository
+
+Pass `githubRepo` (or `githubRepos` for up to 10 repositories) to clone the codebase, build the C1–C4 architecture graph and discovered stories, and open an interactive agent session on it:
+
+```bash
+curl --fail-with-body https://api.pre.dev/agent/projects \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "githubRepo": "your-org/your-repo",
+    "prompt": "Reverse-engineer the backend API and auth flows"
+  }'
+```
+
+The call returns `201` with `projectId` and the Main `sessionId` as soon as the project exists (plus `githubRepos`, `reverseEngineering: true`, and `predevUrl` for repository imports). Planning, reverse engineering, and building continue in the background: follow them with [the event stream](/agent-api/events) or poll [status](/agent-api/status).
 
 | Field | Meaning |
 | --- | --- |
-| `prompt` | What to build. Up to 100,000 characters. |
-| `mode` | `build` (default) builds right away. `plan` writes the plan first; build it with [build](/agent-api/build). |
+| `prompt` | What to build or focus on. Required for greenfield projects; optional when `githubRepo` or `githubRepos` is provided. Up to 100,000 characters. |
+| `githubRepo` | Single GitHub repository (`owner/repo` or `https://github.com/owner/repo`) to import and reverse-engineer. |
+| `githubRepos` | Array of up to 10 GitHub repositories to import and reverse-engineer together. |
+| `projectName` | Optional display name for the project (up to 80 characters). |
+| `mode` | `build` builds right away (default for prompt projects); `plan` writes the plan first (default for GitHub imports). |
 | `model` | A model key. Omit it to use the default. |
 | `idempotencyKey` | Send the same key on a retry and you get the same project back, not a second one. |
 

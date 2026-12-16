@@ -24,6 +24,7 @@ Read [authentication](/api-reference/authentication) and [errors](/api-reference
 | --- | --- | --- |
 | POST | `/fast-spec` | [Generate a Fast Spec](/architect-agent/api/fast-spec) |
 | POST | `/deep-spec` | [Generate a Deep Spec](/architect-agent/api/deep-spec) |
+| POST | `/reverse-engineer` | [Reverse-engineer a repository](/architect-agent/api/reverse-engineer) |
 | GET | `/spec-status/{specId}` | [Status and full artifacts](/architect-agent/api/spec-status) |
 | GET | `/get-plan` | [A project's verified plan](/architect-agent/api/get-plan) |
 | GET | `/list-specs` | [List specifications](/architect-agent/api/list-specs) |
@@ -73,7 +74,7 @@ Specifications, browser runs, and video generation run as jobs. All three follow
 
 | Job | Submit | Save | Poll or stream | Terminal status |
 | --- | --- | --- | --- | --- |
-| Specification | `POST /fast-spec` or `/deep-spec` with `async: true` | `specId` | `GET /spec-status/{specId}` | `completed` returns the Markdown, JSON, and available graphs; `failed` returns `errorMessage` |
+| Specification / Reverse engineering | `POST /fast-spec`, `/deep-spec`, or `/reverse-engineer` with `async: true` | `specId` | `GET /spec-status/{specId}` | `completed` returns the Markdown, JSON, and available graphs; `failed` returns `errorMessage` |
 | Browser run | `POST /browser-agent` with `async: true` | `id` | `GET /browser-agent/{id}`, or stream `GET /browser-agent/{id}/stream` | `completed` or `failed`; read each task's `status` before its data |
 | Video | `POST /v1/videos` | `id` | `GET /v1/videos/{jobId}` | `completed`, then download `GET /v1/videos/{jobId}/content`; or `failed` |
 

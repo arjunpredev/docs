@@ -138,6 +138,10 @@
       "destination": "/architect-agent/api/deep-spec"
     },
     {
+      "source": "/api-reference/reverse-engineer",
+      "destination": "/architect-agent/api/reverse-engineer"
+    },
+    {
       "source": "/api-reference/spec-status",
       "destination": "/architect-agent/api/spec-status"
     },
@@ -558,6 +562,7 @@
               "architect-agent/inputs-and-outputs",
               "architect-agent/api/fast-spec",
               "architect-agent/api/deep-spec",
+              "architect-agent/api/reverse-engineer",
               "architect-agent/api/spec-status",
               "architect-agent/api/get-plan",
               "architect-agent/api/list-specs",

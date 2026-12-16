@@ -615,7 +615,8 @@
               "type": "string",
               "enum": [
                 "fast_spec",
-                "deep_spec"
+                "deep_spec",
+                "reverse_engineer"
               ]
             }
           },
@@ -2298,8 +2299,8 @@
         "tags": [
           "Agent"
         ],
-        "summary": "Create a project from a prompt",
-        "description": "Creates a project and starts the coding agent on it. Returns at once; follow the work with GET /agent/projects/{id}/events.",
+        "summary": "Create a project from a prompt or GitHub repository",
+        "description": "Creates a project from a prompt or imports and reverse-engineers one or more GitHub repositories. Returns at once; follow the work with GET /agent/projects/{id}/events or GET /agent/projects/{id}/status.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3302,6 +3303,140 @@
           }
         ]
       }
+    },
+    "/reverse-engineer": {
+      "post": {
+        "operationId": "reverseEngineerRepository",
+        "tags": [
+          "Specs API"
+        ],
+        "summary": "Reverse-engineer one or more GitHub repositories",
+        "description": "Imports one or more GitHub repositories, runs AST parsing and the full C1-C4 architecture, user-flow, and specification reverse-engineering pipeline, and returns the job or completed artifacts.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseEngineerRequest"
+              },
+              "example": {
+                "githubRepo": "https://github.com/your-org/your-repo",
+                "input": "Focus on authentication, billing, and API routes.",
+                "async": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Async job started (when async=true) or completed reverse-engineering specification (when async=false).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReverseEngineerAsyncResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SpecResponse"
+                    }
+                  ]
+                },
+                "example": {
+                  "specId": "64b7f3e1c2a9d5e6f8a01234",
+                  "projectId": "64b7f3e1c2a9d5e6f8a05678",
+                  "status": "processing",
+                  "predevUrl": "https://pre.dev/projects/64b7f3e1c2a9d5e6f8a05678",
+                  "githubRepos": [
+                    "your-org/your-repo"
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Synchronous request exceeded the wait window and is still processing; poll GET /spec-status/{specId}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReverseEngineerAsyncResponse"
+                },
+                "example": {
+                  "specId": "64b7f3e1c2a9d5e6f8a01234",
+                  "projectId": "64b7f3e1c2a9d5e6f8a05678",
+                  "status": "processing",
+                  "predevUrl": "https://pre.dev/projects/64b7f3e1c2a9d5e6f8a05678",
+                  "githubRepos": [
+                    "your-org/your-repo"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid GitHub repository reference.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid repository input",
+                  "message": "Provide githubRepo (e.g. \"owner/repo\" or \"https://github.com/owner/repo\") or githubRepos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Authentication failed",
+                  "message": "Invalid API key"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient credits or no active plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Insufficient credits",
+                  "message": "You have insufficient credits to reverse-engineer a repository. Please purchase more credits or upgrade your plan."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to start reverse engineering.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Failed to start reverse engineering",
+                  "message": "Unexpected error"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "source": "curl --fail-with-body https://api.pre.dev/reverse-engineer \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"githubRepo\": \"https://github.com/your-org/your-repo\",\n  \"async\": true\n}'"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3409,7 +3544,8 @@
             "type": "string",
             "enum": [
               "fast_spec",
-              "deep_spec"
+              "deep_spec",
+              "reverse_engineer"
             ],
             "description": "Which endpoint was used"
           },
@@ -3699,6 +3835,17 @@
           "plan": {
             "$ref": "#/components/schemas/ProjectPlan",
             "description": "The project's verified plan, once the spec is completed and its project has something planned or built. Absent otherwise."
+          },
+          "projectId": {
+            "type": "string",
+            "description": "Associated pre.dev project ID."
+          },
+          "githubRepos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Imported GitHub repositories (owner/repo) for reverse_engineer jobs."
           }
         },
         "description": "Full specification/status record. Fields may be absent or null until available. Terminal status is completed or failed. executionTime is milliseconds."
@@ -5866,16 +6013,13 @@
       },
       "AgentCreateProjectRequest": {
         "type": "object",
-        "required": [
-          "prompt"
-        ],
         "additionalProperties": false,
         "properties": {
           "prompt": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100000,
-            "description": "What to build, in plain words."
+            "description": "What to build or focus on. Required when neither githubRepo nor githubRepos is provided."
           },
           "mode": {
             "type": "string",
@@ -5895,6 +6039,23 @@
             "type": "string",
             "maxLength": 200,
             "description": "Retrying with the same key returns the same project instead of creating another."
+          },
+          "githubRepo": {
+            "type": "string",
+            "description": "Single GitHub repository (owner/repo or https://github.com/owner/repo) to import and reverse-engineer."
+          },
+          "githubRepos": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 10 GitHub repositories to import and reverse-engineer together."
+          },
+          "projectName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional display name for the created project."
           }
         }
       },
@@ -5915,6 +6076,22 @@
               "null"
             ],
             "description": "The project's Main chat session."
+          },
+          "githubRepos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Imported GitHub repositories when created via repo import."
+          },
+          "reverseEngineering": {
+            "type": "boolean",
+            "description": "True when the project launched GitHub reverse engineering."
+          },
+          "predevUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Direct link to the project on pre.dev."
           }
         }
       },
@@ -6150,6 +6327,10 @@
           "creditsUsed": {
             "type": "number",
             "description": "Credits spent on this project so far."
+          },
+          "reverseEngineered": {
+            "type": "boolean",
+            "description": "True once GitHub reverse engineering has completed."
           }
         }
       },
@@ -6177,6 +6358,75 @@
           },
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "ReverseEngineerRequest": {
+        "type": "object",
+        "properties": {
+          "githubRepo": {
+            "type": "string",
+            "description": "Single GitHub repository (owner/repo or https://github.com/owner/repo)."
+          },
+          "githubRepos": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 10 GitHub repositories to import and reverse-engineer together."
+          },
+          "input": {
+            "type": "string",
+            "description": "Optional focus instructions or context for the reverse-engineering pass."
+          },
+          "projectName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional display name for the created project."
+          },
+          "async": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, returns specId and projectId immediately for polling GET /spec-status/{specId}."
+          }
+        }
+      },
+      "ReverseEngineerAsyncResponse": {
+        "type": "object",
+        "required": [
+          "specId",
+          "projectId",
+          "status",
+          "githubRepos"
+        ],
+        "properties": {
+          "specId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          },
+          "projectId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "predevUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "githubRepos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

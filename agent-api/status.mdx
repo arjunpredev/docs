@@ -12,7 +12,8 @@ curl --fail-with-body "https://api.pre.dev/agent/projects/$PROJECT_ID/status" \
 
 | Field | Meaning |
 | --- | --- |
-| `state` | `running` while the agent works; otherwise `idle` |
+| `state` | `running` while the agent or GitHub reverse engineering is active; otherwise `idle` |
+| `reverseEngineered` | `true` once a GitHub repository import has finished reverse engineering |
 | `agentStatus` | What the agent is doing now, in a few words |
 | `progress` | `percent`, `done`, `total`, `left`; `ready` counts built work whose feature checks pass |
 | `features` | Each planned feature with its status and story counts |

@@ -1,0 +1,57 @@
+---
+title: "Reverse-engineer a repository"
+openapi: "/api-reference/openapi.json POST /reverse-engineer"
+description: "Import one or more GitHub repositories and run the full AST, C1–C4 architecture graph, user-story, and spec reverse-engineering pipeline."
+---
+
+Reverse-engineer an existing GitHub codebase (or up to 10 repositories together) into a pre.dev project with C1–C4 architecture graphs, user flows, discovered features/stories, detected tech stack, and a full specification.
+
+Public repositories work without additional setup. Private repositories use the GitHub integration connected to your account or organization.
+
+## Example
+
+```bash
+curl --fail-with-body https://api.pre.dev/reverse-engineer \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "githubRepo": "https://github.com/your-org/your-repo",
+    "input": "Focus on authentication, billing, and API architecture.",
+    "async": true
+  }'
+```
+
+Save `specId` and `projectId` from the response, then [poll status](/architect-agent/api/spec-status) (`GET /spec-status/{specId}`) or read the [verified plan](/architect-agent/api/get-plan) (`GET /get-plan?specId={specId}`). Async submission (`"async": true`) is recommended because cloning, AST parsing, and reverse engineering larger repositories can take several minutes.
+
+## Multi-repository import
+
+Pass `githubRepos` to analyze related services (for example, frontend + backend) in one combined architecture graph:
+
+```bash
+curl --fail-with-body https://api.pre.dev/reverse-engineer \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "githubRepos": ["your-org/web-app", "your-org/api-server"],
+    "async": true
+  }'
+```
+
+| Field | Meaning |
+| --- | --- |
+| `githubRepo` | Single GitHub repository (`owner/repo` or `https://github.com/owner/repo`). |
+| `githubRepos` | Array of up to 10 GitHub repositories to import and analyze together. |
+| `input` | Optional focus instructions or context for the reverse-engineering pass. |
+| `projectName` | Optional display name for the created project (defaults to the primary repository name). |
+| `async` | Set `true` to return `{ specId, projectId, status, predevUrl, githubRepos }` immediately and poll `GET /spec-status/{specId}`. Defaults to `false` (waits up to 10 minutes). |
+
+## Errors
+
+| Status | When |
+| --- | --- |
+| `400` | Missing or invalid `githubRepo` / `githubRepos`, non-GitHub URL, or more than 10 repositories |
+| `401` | Missing or invalid API key |
+| `402` | Insufficient credits or no active plan |
+| `500` | Failed to start reverse engineering |
+
+See [errors and retries](/api-reference/errors). You can also import and reverse-engineer repositories directly through the [Agent API (`POST /agent/projects`)](/agent-api/create-project) if you plan to chat with or build on the imported codebase right away.
