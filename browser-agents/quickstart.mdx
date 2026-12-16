@@ -6,9 +6,19 @@ description: "Extract a page heading, inspect the result, and choose a response 
 
 import ApiKeyLocation from "/snippets/api-key-location.mdx";
 
-Extract the main heading from a page and read it as structured data. This example uses `https://example.com` and an output schema with one required field: `heading`.
+Extract the main heading from a page and read it as structured data. This example uses `https://www.iana.org/help/example-domains` and an output schema with one required field: `heading`.
 
 Want your coding agent to work in your own Chrome, with your logins? See [Browser Agents Local](/browser-agents/local).
+
+## Try it in the app
+
+Open [Browser agents](https://pre.dev/projects/browser-agents) from the workspace sidebar. Paste `https://www.iana.org/help/example-domains` in **Website**, press Enter, and enter this instruction.
+
+```text
+Extract the main page heading. Return JSON with one field named heading.
+```
+
+Choose **Run task**. Expect `{"heading":"Example Domains"}`. Watch the live view while the task runs, or open the completed run to inspect saved frames. A static page can have just one saved frame. [Usage charges apply](/browser-agents/overview#credits).
 
 ## Before you start
 
@@ -27,7 +37,7 @@ curl --fail-with-body https://api.pre.dev/browser-agent \
   -H "Content-Type: application/json" \
   -d '{
     "tasks": [{
-      "url": "https://example.com",
+      "url": "https://www.iana.org/help/example-domains",
       "instruction": "Extract the main page heading.",
       "output": {
         "type": "object",
@@ -43,7 +53,7 @@ import { PredevAPI } from 'predev-api';
 
 const client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });
 const run = await client.browserAgent([{
-  url: 'https://example.com',
+  url: 'https://www.iana.org/help/example-domains',
   instruction: 'Extract the main page heading.',
   output: {
     type: 'object',
@@ -64,7 +74,7 @@ from predev_api import PredevAPI
 
 client = PredevAPI(api_key=os.environ["PREDEV_API_KEY"])
 run = client.browser_agent([{
-    "url": "https://example.com",
+    "url": "https://www.iana.org/help/example-domains",
     "instruction": "Extract the main page heading.",
     "output": {
         "type": "object",
@@ -81,7 +91,7 @@ print(task["data"])
 
 ## Read the response
 
-A successful task has `status: "SUCCESS"` and, for this example, data shaped like `{ "heading": "Example Domain" }`. The run also has an `id`, lowercase batch `status`, `results`, and `totalCreditsUsed`.
+A successful task has `status: "SUCCESS"` and, for this example, data shaped like `{ "heading": "Example Domains" }`. The run also has an `id`, lowercase batch `status`, `results`, and `totalCreditsUsed`.
 
 An illustrative response excerpt:
 
@@ -92,7 +102,7 @@ An illustrative response excerpt:
   "results": [
     {
       "status": "SUCCESS",
-      "data": { "heading": "Example Domain" }
+      "data": { "heading": "Example Domains" }
     }
   ]
 }
@@ -117,7 +127,7 @@ Follow [MCP setup](/architect-agent/mcp-setup), then ask your assistant:
 
 ```text
 Use pre.dev browser_agent to extract the main heading from
-https://example.com into an object with a heading string.
+https://www.iana.org/help/example-domains into an object with a heading string.
 Retrieve the full result using browser_agent_get.
 ```
 

@@ -1389,7 +1389,7 @@
               "example": {
                 "tasks": [
                   {
-                    "url": "https://example.com",
+                    "url": "https://www.iana.org/help/example-domains",
                     "instruction": "Extract the main page heading.",
                     "output": {
                       "type": "object",
@@ -1440,10 +1440,10 @@
                       "completed": 1,
                       "results": [
                         {
-                          "url": "https://example.com",
+                          "url": "https://www.iana.org/help/example-domains",
                           "status": "SUCCESS",
                           "data": {
-                            "heading": "Example Domain"
+                            "heading": "Example Domains"
                           },
                           "creditsUsed": 0.1
                         }
@@ -1458,7 +1458,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "event: task_event\ndata: {\"taskIndex\":0,\"type\":\"navigation\",\"timestamp\":1788739200000,\"data\":{\"url\":\"https://example.com\"}}\n\nevent: task_result\ndata: {\"taskIndex\":0,\"status\":\"SUCCESS\",\"data\":{\"title\":\"Example Domain\"},\"creditsUsed\":0.1}\n\nevent: done\ndata: {\"id\":\"64b7f3e1c2a9d5e6f8a01234\",\"status\":\"completed\",\"total\":1,\"completed\":1,\"results\":[{\"status\":\"SUCCESS\",\"data\":{\"title\":\"Example Domain\"},\"creditsUsed\":0.1}],\"totalCreditsUsed\":0.1}\n\n"
+                "example": "event: task_event\ndata: {\"taskIndex\":0,\"type\":\"navigation\",\"timestamp\":1788739200000,\"data\":{\"url\":\"https://www.iana.org/help/example-domains\"}}\n\nevent: task_result\ndata: {\"taskIndex\":0,\"status\":\"SUCCESS\",\"data\":{\"title\":\"Example Domains\"},\"creditsUsed\":0.1}\n\nevent: done\ndata: {\"id\":\"64b7f3e1c2a9d5e6f8a01234\",\"status\":\"completed\",\"total\":1,\"completed\":1,\"results\":[{\"status\":\"SUCCESS\",\"data\":{\"title\":\"Example Domains\"},\"creditsUsed\":0.1}],\"totalCreditsUsed\":0.1}\n\n"
               }
             }
           },
@@ -1619,17 +1619,17 @@
         "x-codeSamples": [
           {
             "lang": "cURL",
-            "source": "curl --fail-with-body https://api.pre.dev/browser-agent \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"tasks\": [\n    {\n      \"url\": \"https://example.com\",\n      \"instruction\": \"Extract the main page heading.\",\n      \"output\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"heading\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"heading\"\n        ]\n      },\n      \"mode\": \"extract\",\n      \"maxSteps\": 10,\n      \"maxDurationSeconds\": 60\n    }\n  ],\n  \"async\": true\n}'"
+            "source": "curl --fail-with-body https://api.pre.dev/browser-agent \\\n  -H \"Authorization: Bearer $PREDEV_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n  \"tasks\": [\n    {\n      \"url\": \"https://www.iana.org/help/example-domains\",\n      \"instruction\": \"Extract the main page heading.\",\n      \"output\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"heading\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"heading\"\n        ]\n      },\n      \"mode\": \"extract\",\n      \"maxSteps\": 10,\n      \"maxDurationSeconds\": 60\n    }\n  ],\n  \"async\": true\n}'"
           },
           {
             "lang": "TypeScript",
             "label": "TypeScript SDK",
-            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst run = await client.browserAgent(\n  [{\n    url: 'https://example.com',\n    instruction: 'Extract the main page heading.',\n    output: { type: 'object', properties: { heading: { type: 'string' } }, required: ['heading'] },\n  }],\n  { async: true },\n);\nconsole.log(run.id); // poll with getBrowserAgent(run.id)"
+            "source": "import { PredevAPI } from 'predev-api';\n\nconst client = new PredevAPI({ apiKey: process.env.PREDEV_API_KEY! });\n\nconst run = await client.browserAgent(\n  [{\n    url: 'https://www.iana.org/help/example-domains',\n    instruction: 'Extract the main page heading.',\n    output: { type: 'object', properties: { heading: { type: 'string' } }, required: ['heading'] },\n  }],\n  { async: true },\n);\nconsole.log(run.id); // poll with getBrowserAgent(run.id)"
           },
           {
             "lang": "Python",
             "label": "Python SDK",
-            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nrun = client.browser_agent(\n    [{\n        \"url\": \"https://example.com\",\n        \"instruction\": \"Extract the main page heading.\",\n        \"output\": {\"type\": \"object\", \"properties\": {\"heading\": {\"type\": \"string\"}}, \"required\": [\"heading\"]},\n    }],\n    run_async=True,\n)\nprint(run[\"id\"])  # poll with get_browser_agent(run[\"id\"])"
+            "source": "import os\nfrom predev_api import PredevAPI\n\nclient = PredevAPI(api_key=os.environ[\"PREDEV_API_KEY\"])\n\nrun = client.browser_agent(\n    [{\n        \"url\": \"https://www.iana.org/help/example-domains\",\n        \"instruction\": \"Extract the main page heading.\",\n        \"output\": {\"type\": \"object\", \"properties\": {\"heading\": {\"type\": \"string\"}}, \"required\": [\"heading\"]},\n    }],\n    run_async=True,\n)\nprint(run[\"id\"])  # poll with get_browser_agent(run[\"id\"])"
           }
         ]
       }
@@ -1680,7 +1680,7 @@
                       "completed": 1,
                       "results": [
                         {
-                          "url": "https://example.com",
+                          "url": "https://www.iana.org/help/example-domains",
                           "status": "RUNNING",
                           "queuePosition": 0,
                           "attempts": 1
@@ -1698,10 +1698,10 @@
                       "completed": 1,
                       "results": [
                         {
-                          "url": "https://example.com",
+                          "url": "https://www.iana.org/help/example-domains",
                           "status": "SUCCESS",
                           "data": {
-                            "heading": "Example Domain"
+                            "heading": "Example Domains"
                           },
                           "creditsUsed": 0.1
                         }
@@ -2213,7 +2213,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "event: snapshot\ndata: {\"id\":\"64b7f3e1c2a9d5e6f8a01234\",\"status\":\"processing\",\"total\":1,\"completed\":1,\"results\":[{\"status\":\"PENDING\"}]}\n\nevent: batch_meta\ndata: {\"name\":\"Example lookup\",\"taskNames\":[\"Read title\"]}\n\nevent: task_result\ndata: {\"taskIndex\":0,\"status\":\"SUCCESS\",\"data\":{\"title\":\"Example Domain\"},\"creditsUsed\":0.1}\n\nevent: done\ndata: {\"status\":\"completed\"}\n\n"
+                "example": "event: snapshot\ndata: {\"id\":\"64b7f3e1c2a9d5e6f8a01234\",\"status\":\"processing\",\"total\":1,\"completed\":1,\"results\":[{\"status\":\"PENDING\"}]}\n\nevent: batch_meta\ndata: {\"name\":\"Example lookup\",\"taskNames\":[\"Read title\"]}\n\nevent: task_result\ndata: {\"taskIndex\":0,\"status\":\"SUCCESS\",\"data\":{\"title\":\"Example Domains\"},\"creditsUsed\":0.1}\n\nevent: done\ndata: {\"status\":\"completed\"}\n\n"
               }
             }
           },

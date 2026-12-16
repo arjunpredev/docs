@@ -18,7 +18,7 @@ Every task needs a full HTTP(S) `url` and either a nonblank `instruction` or a n
 ```json
 {
   "tasks": [{
-    "url": "https://example.com",
+    "url": "https://www.iana.org/help/example-domains",
     "instruction": "Extract the main page heading.",
     "output": {
       "type": "object",
@@ -74,7 +74,7 @@ curl --fail-with-body -N https://api.pre.dev/browser-agent \
   -H "Authorization: Bearer $PREDEV_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "tasks": [{"url":"https://example.com","instruction":"Read the main heading."}],
+    "tasks": [{"url":"https://www.iana.org/help/example-domains","instruction":"Read the main heading."}],
     "stream": true
   }'
 ```
