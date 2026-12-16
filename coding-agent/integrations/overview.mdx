@@ -4,27 +4,28 @@ seoTitle: "Integrations: accounts, skills, MCP, keys"
 description: "Connect accounts, skills, MCP servers, and keys for your account and each project."
 ---
 
-[Integrations](https://pre.dev/projects/integrations) holds what your whole account reuses. In a project, `/integrations` or the composer's **+** menu opens **Project setup**, which has the same tabs for that project. A team account has its own Integrations page.
+[Integrations](https://pre.dev/projects/integrations) holds what your whole account reuses. In a project, `/integrations` or the composer's **+** menu opens **Project settings**, which has the same tabs for that project. A team account has its own Integrations page.
 
 | Tab | What it holds | Guide |
 | --- | --- | --- |
-| Built-in | Your pre.dev API keys, plus AI, payments, and sign-in set up for every project | [Managing API keys](/api-reference/api-keys), [Built into every app](/coding-agent/built-in) |
+| Built-in | AI, payments, and sign-in set up for every project | [Built into every app](/coding-agent/built-in) |
+| Environment variables | Shared defaults and project overrides for your apps | [Environment variables](/coding-agent/integrations/env-vars) |
 | Connections | Accounts the agent can act through, such as GitHub, Slack, or Linear | [Below](#connections) |
 | Models | Bring your own OpenAI- or Anthropic-compatible model endpoints (`$0` pre.dev token charge; `0.01 credits/step` hosted orchestration) | [Custom models](/coding-agent/integrations/custom-models) |
-| Agent Skills | Reusable instructions for the agent | [Agent skills](/coding-agent/integrations/skills) |
-| MCP Servers | Tools from external MCP servers | [External MCP servers](/coding-agent/integrations/mcp-servers) |
-| API Keys | Third-party keys and environment variables for your apps | [Keys and environment variables](/coding-agent/integrations/env-vars) |
-| Memory (Project setup only) | Whether this project uses and adds to memory | [Memory](/coding-agent/memory#controls) |
+| Agent skills | Reusable instructions for the agent | [Agent skills](/coding-agent/integrations/skills) |
+| MCP servers | Tools from external MCP servers | [External MCP servers](/coding-agent/integrations/mcp-servers) |
+
+To call pre.dev from your own code, [create a pre.dev API key](/api-reference/api-keys).
 
 ## Connections
 
 A connection lets the agent use a service through your account. The catalog covers code hosts, project management, chat, documents, design, CRM, deployment, and monitoring: GitHub, GitLab, Bitbucket, Linear, Jira, Slack, Notion, Google Workspace, Microsoft 365, Figma, HubSpot, Vercel, Supabase, Sentry, and more.
 
-1. Open **Connections** in Integrations or Project setup.
+1. Open **Connections** in Integrations or Project settings.
 2. Pick the provider and finish its sign-in.
 3. In the project, leave the provider on the account default or pin an account.
 
-An account can hold several accounts for one provider, for example two GitHub accounts. A project's pinned account wins over the account default. Connecting an account from Project setup pins it for that project.
+An account can hold several accounts for one provider, for example two GitHub accounts. A project's pinned account wins over the account default. Connecting an account from Project settings pins it for that project.
 
 A connection only grants access. The agent acts when you ask it to, within the permissions the provider granted.
 
