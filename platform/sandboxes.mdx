@@ -1,0 +1,30 @@
+---
+title: "Managed Sandboxes"
+seoTitle: "pre.dev Managed Sandboxes API (/v1/sandboxes)"
+description: "Isolated, credit-metered cloud execution sandboxes via /v1/sandboxes with dedicated pdk_sbx_ keys."
+---
+
+The **Managed Sandboxes API** (`/v1/sandboxes`) provides isolated cloud workspace sandboxes metered per running minute from your pre.dev credit balance. It is designed for [Enterprise Sovereign](/sovereign/overview) deployments and external orchestrators that want to run their own control plane while offloading ephemeral sandbox compute to pre.dev.
+
+<Note>
+  Looking for local laptop isolation instead of cloud sandboxes? Use `predev --sandbox microvm` or `/sandbox` in the CLI — see [The local workspace](/cli/local-workspace#local-microvm-isolation-libkrun).
+</Note>
+
+## Authentication & isolation
+
+- **Dedicated key scope**: Requires a sandbox-scoped API key (`pdk_sbx_…`) sent via `Authorization: Bearer <key>`. General workspace keys (`pdk_…`), gateway keys (`pdk_gw_…`), and storage keys (`pdk_stg_…`) are rejected (`403`).
+- **Tenant isolation**: Every sandbox is bound to the authenticated caller's subject; accessing another tenant's sandbox ID returns `404`.
+- **Safe environment filtering**: Reserved platform environment variables are stripped before container start.
+- **Concurrency & billing**: Enforces a per-account concurrent running sandbox cap (`429` when reached) and settles runtime credits deterministically on stop or destroy (`0.05` credits/minute, 1-minute minimum per running interval; stopped sandboxes incur `0` credits).
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/v1/sandboxes` | Provision a new isolated workspace sandbox |
+| `GET` | `/v1/sandboxes/{id}` | Inspect sandbox status, endpoint URL, and runtime metadata |
+| `POST` | `/v1/sandboxes/{id}/exec` | Execute a command inside the sandbox |
+| `POST` | `/v1/sandboxes/{id}/stop` | Stop a running sandbox and settle elapsed runtime credits |
+| `DELETE` | `/v1/sandboxes/{id}` | Destroy a sandbox permanently and settle any remaining runtime |
+
+Create and manage `pdk_sbx_…` keys from **Integrations → Built-in → Sovereign managed keys** in the pre.dev dashboard. See [Sovereign setup](/sovereign/setup) for wiring `/v1/sandboxes` into a self-hosted VPC deployment.

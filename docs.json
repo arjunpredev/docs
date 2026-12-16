@@ -543,24 +543,7 @@
             ]
           },
           {
-            "group": "Agent",
-            "pages": [
-              "agent-api/overview",
-              "agent-api/create-project",
-              "agent-api/send-message",
-              "agent-api/events",
-              "agent-api/build",
-              "agent-api/status",
-              "agent-api/stop",
-              "agent-api/sessions",
-              "agent-api/workflow",
-              "agent-api/schedules",
-              "agent-api/commands",
-              "agent-api/webhooks"
-            ]
-          },
-          {
-            "group": "Specs",
+            "group": "Planning & Architecture",
             "pages": [
               "architect-agent/overview",
               "architect-agent/inputs-and-outputs",
@@ -570,16 +553,37 @@
               "architect-agent/api/spec-status",
               "architect-agent/api/get-plan",
               "architect-agent/api/list-specs",
-              "architect-agent/api/find-specs"
+              "architect-agent/api/find-specs",
+              {
+                "group": "Architecture graphs (C1-C4)",
+                "pages": [
+                  "architecture-api/overview",
+                  "architecture-api/get-architecture",
+                  "architecture-api/node-children",
+                  "architecture-api/search"
+                ]
+              }
             ]
           },
           {
-            "group": "Architecture",
+            "group": "Coding Agent",
             "pages": [
-              "architecture-api/overview",
-              "architecture-api/get-architecture",
-              "architecture-api/node-children",
-              "architecture-api/search"
+              "agent-api/overview",
+              "agent-api/projects",
+              "agent-api/create-project",
+              "agent-api/send-message",
+              "agent-api/history-and-traces",
+              "agent-api/events",
+              "agent-api/build",
+              "agent-api/status",
+              "agent-api/stop",
+              "agent-api/sessions",
+              "agent-api/workflow",
+              "agent-api/schedules",
+              "agent-api/commands",
+              "agent-api/webhooks",
+              "agent-api/files-and-env",
+              "agent-api/preview-and-publish"
             ]
           },
           {
@@ -595,7 +599,7 @@
             ]
           },
           {
-            "group": "Browser tasks",
+            "group": "Browser Agents",
             "pages": [
               "browser-agents/overview",
               "browser-agents/quickstart",
@@ -612,8 +616,10 @@
             ]
           },
           {
-            "group": "Models",
+            "group": "Platform Infrastructure (/v1)",
             "pages": [
+              "platform/sandboxes",
+              "platform/storage",
               "ai-gateway/overview",
               "ai-gateway/quickstart",
               "ai-gateway/models",
