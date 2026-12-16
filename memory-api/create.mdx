@@ -1,0 +1,33 @@
+---
+title: "Create a memory"
+seoTitle: "Memory API: create a memory"
+openapi: "/api-reference/openapi.json POST /memories"
+description: "Save a personal, project, or team memory with automatic deduplication, secret blocking, and prompt-injection guards."
+---
+
+```bash
+curl --fail-with-body -X POST "https://api.pre.dev/memories" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "scope": "project",
+    "projectId": "6b222a31c28a1383c28e6ec8",
+    "title": "Package manager",
+    "body": "Always use bun instead of npm or yarn in this repository.",
+    "kind": "preference",
+    "alwaysUse": true
+  }'
+```
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `body` | Yes | Memory text (1–1000 characters; alias `text` also accepted) |
+| `title` | No | Optional short label (up to 80 characters) |
+| `scope` | No | `personal` (default), `project` (requires `projectId`), or `team` (requires `orgId`, org admin only) |
+| `projectId` | For `project` | 24-character project ID |
+| `orgId` | For `team` | Organization ID |
+| `kind` | No | `preference`, `decision`, `fact`, `howto`, or `correction` |
+| `alwaysUse` | No | Pin so the memory loads on every turn (layer pin cap applies) |
+| `required` | No | Team scope only (org admin): always loaded even when a project disables team memory |
+
+Duplicate text in the same layer returns `200` with `deduplicated: true` instead of creating a second copy; new entries return `201`. Secrets and prompt-injection payloads are rejected with `400`.

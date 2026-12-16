@@ -1,0 +1,23 @@
+---
+title: "Search architecture"
+seoTitle: "Architecture API: search C1-C4 nodes and symbols"
+openapi: "/api-reference/openapi.json GET /agent/projects/{id}/architecture/search"
+description: "Ranked multi-token search across a project's C1-C4 architecture nodes, file paths, and code symbols."
+---
+
+```bash
+curl --fail-with-body \
+  "https://api.pre.dev/agent/projects/$PROJECT_ID/architecture/search?q=loadNotes&level=C4" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+## Query parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `q` | *required* | Search query (1–200 characters; multi-word queries rank nodes matching all tokens highest) |
+| `side` | `system` | Graph perspective (`system`, `user_flow`, `database`, `frontend`, `backend`, or `all`) |
+| `level` | all levels | Comma-separated C4 levels: `C1`, `C2`, `C3`, `C4` |
+| `limit` | `50` | Maximum matches returned (`1`–`200`) |
+
+Matches are ranked by exact label/id match, prefix match, file path match, and description match.

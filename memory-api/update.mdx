@@ -1,0 +1,27 @@
+---
+title: "Update a memory"
+seoTitle: "Memory API: update a memory"
+openapi: "/api-reference/openapi.json PATCH /memories/{id}"
+description: "Edit a memory's title, body, kind, alwaysUse, or required flag with optional optimistic concurrency."
+---
+
+```bash
+curl --fail-with-body -X PATCH "https://api.pre.dev/memories/6b222a31c28a1383c28e6ed0" \
+  -H "Authorization: Bearer $PREDEV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "body": "Use bun for scripts and tests; never commit package-lock.json.",
+    "expectedVersion": 1
+  }'
+```
+
+| Field | Description |
+| --- | --- |
+| `title` | Updated title (up to 80 characters) or `null` to clear |
+| `body` | Updated memory text (1–1000 characters) |
+| `kind` | `preference`, `decision`, `fact`, `howto`, or `correction` |
+| `alwaysUse` | Pin or unpin from always-loaded context |
+| `required` | Team memory only (org admin) |
+| `expectedVersion` | Optional positive integer for optimistic concurrency control |
+
+Every update runs the same secret and prompt-injection guards as `POST /memories` (`400` on violation).

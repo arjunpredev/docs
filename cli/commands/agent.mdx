@@ -1,0 +1,40 @@
+---
+title: "Agent, build & sessions"
+seoTitle: "predev CLI: agent, build, and session slash commands"
+description: "Slash commands for build modes, sprints, models, autonomous schedules, sessions, diffs, and OTel traces."
+---
+
+## Build
+
+| Command | Does |
+| --- | --- |
+| `/plan` **web** | Plan mode: messages change the plan and no code runs |
+| `/auto` **web** | Auto mode, the default: the agent answers, builds, or plans first |
+| `/sprint <feature>` **web** | Starts a sprint for a feature in a new session |
+| `/fork <prompt>` | Opens a new session and sends the prompt as a regular chat message (not a sprint). `/fork cloud <prompt>` starts it in the cloud while this computer keeps going. A message starting with `>>` forks as a chat message too |
+| `/model` **web** | Opens the model picker (one model for every phase, one per phase, automatic, or custom endpoints). In the CLI, also accepts `list`, `add <slug> --url <url> --model <id>`, `test <slug>`, `use <slug\|default>`, and `remove <slug>` — see [Custom models](/coding-agent/integrations/custom-models) |
+| `/effort [auto\|low\|medium\|high]` **web** | Sets sprint effort directly, or opens the picker with no argument |
+| `/goal <condition>` | Keeps the agent working until the condition is met |
+| `/loop [interval\|cron] <prompt>` | Runs a prompt repeatedly while `predev` is open: an interval (such as `5m`), a 5-field cron expression (such as `*/15 * * * *`), or no schedule for the agent to pick each next run |
+| `/schedule add <when> <prompt>` **web** | Runs a prompt in the cloud at set times |
+| `/review [base]` **web**, `/security-review [base]` **web** | Reviews your changes for bugs or security holes |
+
+[Modes, sprints and effort](/coding-agent/building/build-modes) explains each of these. `/goal`, `/loop`, `/schedule`, and the Monitor tool start runs on their own, so they need a plan with auto-recharge on.
+
+## Session
+
+| Command | Does |
+| --- | --- |
+| `/resume [name]` | Switches to another of the project's sessions |
+| `/rename <name>` | Renames the current session tab (including `main`, updating the tab bar and `/resume`) |
+| `/clear` | Clears the visible chat in the current tab and keeps it cleared. History is kept |
+| `/undo`, `/redo` | Puts the files back to before your last message or sprint, and brings the change back |
+| `/rewind` **web** | Goes back to before an earlier message: the conversation, the files, or both |
+| `/diff` | Your uncommitted changes, or what each message's run changed |
+| `/trace [traceId \| list \| ascii [id] \| export [file]]` | Opens the interactive OpenTelemetry waterfall trace modal for the latest turn (or `<traceId>`), lists recent session traces, prints an ASCII waterfall to the feed, or exports OTLP/JSON v1 (`resourceSpans`) |
+| `/compact [what to keep]` **web** | Condenses the older conversation now |
+| `/context` **web** | What is filling the agent's context |
+| `/btw <question>` **web** | A side question that is not added to the session |
+| `/export [file]` **web**, `/copy [N]` **web** | The conversation as text, or one reply to the clipboard |
+| `/monitor` | Processes the agent is watching. `/monitor stop <id\|all>` |
+| `/notify on\|off` | Desktop notifications (macOS and Linux; not yet supported on Windows) when a run, sprint, Autopilot run, `/reverse` scan, monitor, or background job completes, or when the agent asks you something |

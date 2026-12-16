@@ -1,0 +1,37 @@
+---
+title: "Architecture API"
+sidebarTitle: "Overview"
+seoTitle: "pre.dev Architecture API: C1-C4 graphs and code search"
+description: "Read, drill down, and search a project's C1-C4 architecture graphs over REST."
+---
+
+The Architecture API exposes every project's architecture graphs — whether generated from a prompt (`POST /fast-spec`, `POST /deep-spec`, `POST /agent/projects`) or reverse-engineered from GitHub repositories (`POST /reverse-engineer` or `POST /agent/projects` with `githubRepo`).
+
+## C1–C4 hierarchy
+
+| Level | Represents | Example |
+| --- | --- | --- |
+| `C1` | System context (actors, external systems) | End User, GitHub OAuth |
+| `C2` | Containers (deployable services, apps, stores) | Web App, API Server, PostgreSQL |
+| `C3` | Components / modules inside a container | Auth Service, Billing Routes |
+| `C4` | Code files and symbols (functions, classes, components, types) | `src/App.tsx`, `loadNotes` |
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/agent/projects/{id}/architecture` | Read a project's graph (`json` or `mermaid`), filterable by `side` and `level` |
+| `GET` | `/agent/projects/{id}/architecture/nodes/{nodeId}/children` | Lazy drill-down from C2 → C3 → C4 files → C4 symbols |
+| `GET` | `/agent/projects/{id}/architecture/search` | Ranked multi-token search across C1–C4 nodes, files, and symbols |
+
+## Typical flow after reverse engineering
+
+1. Start reverse engineering with `POST /reverse-engineer` (get `projectId` from `GET /spec-status/{specId}`) or `POST /agent/projects` with `githubRepo`.
+2. Wait until `GET /agent/projects/{id}/status` reports `reverseEngineered: true` and `state: "idle"`.
+3. Fetch the high-level graph (`GET /agent/projects/{id}/architecture?level=C1,C2,C3`), drill into any node with `hasChildren: true` via `/nodes/{nodeId}/children`, or jump directly to files and symbols with `/architecture/search?q=...`.
+
+## Access and limits
+
+- **Authentication**: Personal or member API key (`pdk_…`) via `Authorization: Bearer <key>`. Scoped gateway, sandbox, and storage keys are rejected (`403`).
+- **Authorization**: Caller must be the project owner or have at least `VIEWER` access (`403` otherwise; `404` for unknown IDs).
+- **Rate limit**: 120 architecture reads per minute per account.

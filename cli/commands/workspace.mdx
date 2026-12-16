@@ -1,0 +1,33 @@
+---
+title: "Project, laptop & cloud"
+seoTitle: "predev CLI: project, architecture, and cloud handoff commands"
+description: "Slash commands for reverse engineering, architecture views, publishing, laptop-to-cloud handoff, previews, databases, and .env."
+---
+
+## Project & architecture
+
+| Command | Does |
+| --- | --- |
+| `/reverse [repo \| stop]` | Maps an existing codebase into the project's architecture. In a multi-repo folder, `/reverse <repo>` registers and syncs that repository; `/reverse stop` stops an in-progress run (both the local scan and its cloud phase) |
+| `/init` | Writes or refreshes `CLAUDE.md` for the repository |
+| `/kanban`, `/roadmap`, `/arch` **web** | Opens the board, the roadmap, or the architecture graph. Esc returns to the chat |
+| `/publish [what changed]`, `/unpublish` | [Publishes](/coding-agent/building/publish) the app, or takes it down |
+| `/share` **web** | Opens sharing |
+| `/project` | In a [chat-only folder](/cli/local-workspace#a-folder-is-a-project): says how to start a project in a folder of its own |
+
+## Laptop and cloud
+
+| Command | Does |
+| --- | --- |
+| `/status` | Where the session runs and which local processes are up |
+| `/cloud` | Syncs this folder up and runs the session in the cloud |
+| `/local` | Pulls the session's latest files and runs it here |
+| `/push` | Sends files you edited here to the session in the cloud, while the cloud is idle |
+| `/merge review\|accept\|keep` | Handles a merge that a cloud copy brought back |
+| `/requests [run\|cloud\|dismiss] [n]` | Teammates' messages for a session this computer runs |
+| `/preview share [minutes]`, `/preview stop` | Shares the app running on this computer with the project's members |
+| `/app` | Starts your app on this computer again after it stopped |
+| `/db` | Your app's database follows the session. `/db pull` brings the cloud's, `/db undo` puts back what was here |
+| `/env` | Compares the project's keys with this folder's `.env`. `/env pull`, `/env push`, `/env show NAME` |
+
+See [Laptop and cloud](/cli/laptop-and-cloud) for how sync and session handoff work.

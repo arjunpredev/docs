@@ -1,0 +1,20 @@
+---
+title: "Memory commands"
+sidebarTitle: "Memory"
+seoTitle: "predev CLI: memory slash commands"
+description: "Slash commands for listing, adding, searching, importing, exporting, pausing, and undoing memories."
+---
+
+| Command | Does |
+| --- | --- |
+| `/memory` | The list: this project's memory, yours, and your team's. Enter on an entry edits, moves, or forgets it |
+| `/remember <text>`, `/memory add <text>` | Saves an entry for this project. `/remember --me <text>` saves it for all your projects |
+| `/forget <words>` | Finds an entry by its words and forgets it. `/memory undo` brings it back |
+| `/memory search <words>` | Searches this project's memory. `--all` searches your other projects too |
+| `/memory import [file]` | Reviews and imports what your other coding agents remember, or one file |
+| `/memory export [--me]` | Writes the project's memory into `AGENTS.md` at the repository root |
+| `/memory claude on\|off` | Uses [Claude Code's memory](/coding-agent/memory#import-and-export) in this folder, or stops |
+| `/memory pause`, `/memory resume` | Turns learning from your chats off or on, for all your chats |
+| `/memory undo` | Takes back the newest memory change from this chat |
+
+When pre.dev saves something from the chat, a line under the reply reads `Remembered · <text> · /memory undo`. See [Memory](/coding-agent/memory) and the [Memory API](/memory-api/overview).

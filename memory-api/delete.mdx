@@ -1,0 +1,20 @@
+---
+title: "Archive or delete a memory"
+seoTitle: "Memory API: archive or permanently delete a memory"
+openapi: "/api-reference/openapi.json DELETE /memories/{id}"
+description: "Archive a memory (undoable) or permanently delete it with ?permanent=true."
+---
+
+```bash
+# Archive (default — undoable in the Memory UI)
+curl --fail-with-body -X DELETE "https://api.pre.dev/memories/6b222a31c28a1383c28e6ed0" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+
+# Permanently delete
+curl --fail-with-body -X DELETE "https://api.pre.dev/memories/6b222a31c28a1383c28e6ed0?permanent=true" \
+  -H "Authorization: Bearer $PREDEV_API_KEY"
+```
+
+| Query parameter | Default | Description |
+| --- | --- | --- |
+| `permanent` | `false` | When `false`, archives the entry (`archived: true`, undoable). When `true`, permanently deletes the entry and scrubs its text from event history |
