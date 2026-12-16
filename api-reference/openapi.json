@@ -8620,6 +8620,426 @@
           }
         }
       }
+    },
+    "/agent/projects/{id}/search": {
+      "get": {
+        "tags": [
+          "Agent"
+        ],
+        "description": "Requires Viewer access or higher. Both methods share a limit of 60 requests per minute per user.",
+        "responses": {
+          "200": {
+            "description": "Matching project nodes, plan items and edges.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "resultCount": {
+                      "type": "integer"
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sowItems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "stats": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "mode": "semantic",
+                  "resultCount": 0,
+                  "nodes": [],
+                  "sowItems": [],
+                  "edges": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        },
+        "operationId": "searchAgentProject",
+        "summary": "Search project",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "semantic",
+                "traverse",
+                "neighborhood",
+                "path",
+                "fuzzy",
+                "filter",
+                "stats"
+              ],
+              "default": "semantic"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "maxLength": 500,
+              "description": "Required for semantic search. Also accepted as query."
+            }
+          },
+          {
+            "in": "query",
+            "name": "filters",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "user_flow",
+                  "system_level",
+                  "container_level",
+                  "component_level",
+                  "code_level",
+                  "milestones",
+                  "stories",
+                  "subtasks",
+                  "exclude_auto_generated",
+                  "memory_nodes",
+                  "commits"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "in": "query",
+            "name": "nodeId",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "Required for traverse and neighborhood."
+            }
+          },
+          {
+            "in": "query",
+            "name": "fromId",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "Starting node for path."
+            }
+          },
+          {
+            "in": "query",
+            "name": "toId",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "description": "Destination node for path."
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in",
+                "out",
+                "both"
+              ],
+              "default": "both"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depth",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4,
+              "default": 2
+            }
+          },
+          {
+            "in": "query",
+            "name": "collection",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nodes",
+                "milestones",
+                "stories",
+                "subtasks",
+                "todos",
+                "commits"
+              ],
+              "description": "Required for filter and fuzzy."
+            }
+          },
+          {
+            "in": "query",
+            "name": "pattern",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Required for fuzzy."
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Agent"
+        ],
+        "description": "Requires Viewer access or higher. Both methods share a limit of 60 requests per minute per user.",
+        "responses": {
+          "200": {
+            "description": "Matching project nodes, plan items and edges.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "resultCount": {
+                      "type": "integer"
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "sowItems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "stats": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "projectId": "507f1f77bcf86cd799439011",
+                  "mode": "semantic",
+                  "resultCount": 0,
+                  "nodes": [],
+                  "sowItems": [],
+                  "edges": []
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/RequestError"
+          }
+        },
+        "operationId": "searchAgentProjectWithBody",
+        "summary": "Search project with structured filters",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "semantic",
+                      "traverse",
+                      "neighborhood",
+                      "path",
+                      "fuzzy",
+                      "filter",
+                      "stats"
+                    ],
+                    "default": "semantic"
+                  },
+                  "q": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Required for semantic search. Also accepted as query."
+                  },
+                  "filters": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "user_flow",
+                        "system_level",
+                        "container_level",
+                        "component_level",
+                        "code_level",
+                        "milestones",
+                        "stories",
+                        "subtasks",
+                        "exclude_auto_generated",
+                        "memory_nodes",
+                        "commits"
+                      ]
+                    }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                  },
+                  "nodeId": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "description": "Required for traverse and neighborhood."
+                  },
+                  "fromId": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "description": "Starting node for path."
+                  },
+                  "toId": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "description": "Destination node for path."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ],
+                    "default": "both"
+                  },
+                  "depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4,
+                    "default": 2
+                  },
+                  "collection": {
+                    "type": "string",
+                    "enum": [
+                      "nodes",
+                      "milestones",
+                      "stories",
+                      "subtasks",
+                      "todos",
+                      "commits"
+                    ],
+                    "description": "Required for filter and fuzzy."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Required for fuzzy."
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "edgeTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "maxItems": 20
+                  },
+                  "where": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  },
+                  "crossSession": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "mode": "semantic",
+                "q": "authentication login",
+                "filters": [
+                  "code_level",
+                  "stories"
+                ],
+                "limit": 15
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

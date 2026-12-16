@@ -13,6 +13,8 @@ Query across a project's full context — architecture nodes, C4 files and symbo
 | `GET` | `/agent/projects/{id}/search` | Viewer | 60 |
 | `POST` | `/agent/projects/{id}/search` | Viewer | 60 |
 
+Both methods share the same per-user rate limit.
+
 ## Semantic search (`GET`)
 
 ```bash
@@ -30,10 +32,13 @@ curl --fail-with-body \
 | `nodeId` | — | Starting node ID for `traverse` or `neighborhood` |
 | `depth` | `2` | Maximum hop depth for `traverse` or `neighborhood` (`1`–`4`) |
 | `fromId`, `toId` | — | Source and target node IDs for `path` |
+| `direction` | `both` | `in`, `out`, or `both` |
+| `collection` | — | Required for `filter` and `fuzzy`. Choose `nodes`, `milestones`, `stories`, `subtasks`, `todos`, or `commits`. |
+| `pattern` | — | Required for `fuzzy` (up to 200 characters) |
 
 ## Structured search & graph traversal (`POST`)
 
-Use `POST` when combining structured filters, graph traversal, or collection queries:
+Send `filters` as a JSON array with `POST`. For collection queries, `where` accepts field names with string, number or boolean values. For graph traversal, replace `mod_auth` below with a node ID from your project.
 
 ```bash
 curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/search" \
@@ -46,4 +51,4 @@ curl --fail-with-body -X POST "https://api.pre.dev/agent/projects/$PROJECT_ID/se
   }'
 ```
 
-Returns `{ projectId, mode, resultCount, nodes, sowItems, edges }` with matching nodes, plan items, and connecting relationships.
+Returns `{ projectId, mode, resultCount, nodes, sowItems, edges }` with matching nodes, plan items, and connecting relationships. The response can also include `stats`.
