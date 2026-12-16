@@ -4,17 +4,24 @@ seoTitle: "Publish your app to a permanent address"
 description: "Put your app at a permanent address that stays up while your sandbox sleeps, and choose who can open it."
 ---
 
-Publish builds your app and serves it at its own address: `<name>.pre.dev`, or your custom domain. The published version stays up while the project's sandbox sleeps, and it changes only when you publish again. Preview keeps showing your latest changes, the draft.
+Publish builds your app and serves it at its own address: `<name>.pre.dev`, or your custom domain. The published frontend stays up while the project's sandbox sleeps, and it changes only when you publish again. Preview keeps showing your latest changes, the draft.
 
 ## Publish your app
 
 1. Open **Publish**, the rocket in the project header. It appears once the project has a build.
-2. Choose **Publish**. pre.dev runs the app's `build` script in the sandbox and deploys the output.
-3. Open or copy the link when the app is live.
+2. For same-site API routes, enable **Connect this site to the cloud server**.
+3. Choose **Publish**. pre.dev runs the app's `build` script in the sandbox and deploys the output.
+4. Open or copy the link when the app is live.
 
 When newer changes are ready, the header shows it; choose **Publish update** to ship them to the same address. Every publish is kept as a version, listed under **Versions** with its note.
 
 People who can edit the project can publish. You can also ask the agent to publish. In the CLI, `/publish` publishes (add a short note to describe the version, as in `/publish new pricing page`) and `/unpublish` takes the app down.
+
+## Check the published app
+
+Connecting the server routes `/api/` requests to the main cloud preview. Visitors get the same access policy as the site. Authorize each request in your app and remove diagnostic routes. Changes to the server are visible immediately, including before you republish. A sleeping server can take time to wake. Static files stay available during startup.
+
+Open the published link in a fresh browser. Check that a signed-out visitor cannot read private data. Sign in, reload and check that you still have access. If you use [payments](/payments/overview), complete a test purchase, confirm delivery and check the order after reloading.
 
 ## Who can open it
 
