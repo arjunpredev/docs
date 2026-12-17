@@ -193,7 +193,7 @@ Sovereign includes a guided model setup wizard across both the installer and the
 
 ### Environment variables
 
-You can also configure your cluster default model via environment variables, and optionally register additional team or project endpoints in the account **Models** tab.
+You can also configure your cluster default model via environment variables, and optionally register additional team or project endpoints under **Custom models** in Integrations or Project settings.
 
 | Variable | Description | Example |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ PREDEV_SOVEREIGN_MODEL_API_KEY=sk-internal-gateway-token
 ```
 </CodeGroup>
 
-You can add personal endpoints (for example, pairing a fast model for planning with a larger model for coding) in **Integrations → Models** inside the web app. Credentials are encrypted at rest with AES-256-GCM and tested directly against your allowlisted internal hosts. Team and project endpoints require admin permission for that scope. See [Custom models](/coding-agent/integrations/custom-models).
+You can add personal endpoints (for example, pairing a fast model for planning with a larger model for coding) in **Integrations → Custom models** inside the web app. Credentials are encrypted at rest with AES-256-GCM and tested directly against your allowlisted internal hosts. Team and project endpoints require admin permission for that scope. See [Custom models](/coding-agent/integrations/custom-models).
 
 ## Developer onboarding (CLI and SDKs)
 
